@@ -24,22 +24,22 @@ const MODE_COPY: Record<
   }
 > = {
   login: {
-    formHeading: "Log in to UniDesk",
-    formSubheading: "Enter your university ID or email address to continue.",
-    welcomeTitle: "Hello, Student!",
+    formHeading: "Log In",
+    formSubheading: "",
+    welcomeTitle: "Ready To Level Up?",
     welcomeBody:
-      "Register with your university ID and email to browse internships and track every deadline.",
+      "Start Your Next Chapter & Discover New Opportunities",
     switchHref: "/signup",
-    switchLabel: "Sign up",
+    switchLabel: "Sign Up",
   },
   signup: {
-    formHeading: "Create your account",
-    formSubheading: "Free for university and institute students in Sri Lanka.",
+    formHeading: "Create Your Account",
+    formSubheading: "",
     welcomeTitle: "Welcome Back!",
     welcomeBody:
-      "Already have a UniDesk account? Log in with your university ID or email to open your desk.",
+      "Already Have a UniDesk Account? Log In",
     switchHref: "/login",
-    switchLabel: "Log in",
+    switchLabel: "Log In",
   },
 };
 
@@ -59,6 +59,7 @@ export function AuthSplitLayout({
   const prevModeRef = useRef<AuthMode | null>(activeMode);
   const welcomePanelRef = useRef<HTMLElement | null>(null);
   const formPanelRef = useRef<HTMLElement | null>(null);
+  const tileBgRef = useRef<HTMLDivElement | null>(null);
 
   useLayoutEffect(() => {
     if (!activeMode) {
@@ -82,6 +83,7 @@ export function AuthSplitLayout({
 
     const welcomeEl = welcomePanelRef.current;
     const formEl = formPanelRef.current;
+    const tileBgEl = tileBgRef.current;
     if (
       !welcomeEl ||
       !formEl ||
@@ -100,14 +102,14 @@ export function AuthSplitLayout({
           {
             transform: toSignUp ? "translateX(100%)" : "translateX(-100%)",
             borderRadius: toSignUp
-              ? "104px 12px 12px 104px"
-              : "12px 104px 104px 12px",
+              ? "144px 0px 0px 144px"
+              : "0px 144px 144px 0px",
           },
           {
             transform: "translateX(0%)",
             borderRadius: toSignUp
-              ? "12px 104px 104px 12px"
-              : "104px 12px 12px 104px",
+              ? "0px 144px 144px 0px"
+              : "144px 0px 0px 144px",
           },
         ],
         {
@@ -115,6 +117,25 @@ export function AuthSplitLayout({
           easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         },
       );
+
+      if (tileBgEl && typeof tileBgEl.animate === "function") {
+        tileBgEl.animate(
+          [
+            {
+              transform: toSignUp ? "translateX(85%)" : "translateX(-85%)",
+              opacity: 0.35,
+            },
+            {
+              transform: "translateX(0%)",
+              opacity: 1,
+            },
+          ],
+          {
+            duration: 250,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          },
+        );
+      }
 
       formEl.animate(
         [
@@ -177,21 +198,38 @@ export function AuthSplitLayout({
       aria-label={isSignUp ? "Switch to log in" : "Switch to sign up"}
       data-panel="welcome"
       data-side={isSignUp ? "left" : "right"}
-      className={`relative z-10 flex flex-col items-center justify-center gap-4 bg-[var(--surface-2)] px-6 py-8 text-center sm:px-10 lg:py-12 ${
+      className={`acrylic-panel relative z-20 flex flex-col items-center justify-center gap-5 overflow-hidden px-6 py-10 text-center sm:px-12 lg:min-h-screen lg:py-16 ${
         isSignUp
-          ? "max-lg:rounded-b-[36px] max-lg:border-b-2 max-lg:border-[var(--accent)] lg:rounded-r-[104px] lg:border-r-2 lg:border-[var(--accent)] lg:shadow-[10px_0_30px_-14px_rgba(184,240,30,0.3)]"
-          : "max-lg:rounded-t-[36px] max-lg:border-t-2 max-lg:border-[var(--accent)] lg:rounded-l-[104px] lg:border-l-2 lg:border-[var(--accent)] lg:shadow-[-10px_0_30px_-14px_rgba(184,240,30,0.3)]"
+          ? "max-lg:rounded-b-[40px] max-lg:border-b-2 max-lg:border-[var(--accent)] lg:rounded-r-[144px] lg:border-r-2 lg:border-[var(--accent)] lg:shadow-[18px_0_48px_-18px_rgba(184,240,30,0.28)]"
+          : "max-lg:rounded-t-[40px] max-lg:border-t-2 max-lg:border-[var(--accent)] lg:rounded-l-[144px] lg:border-l-2 lg:border-[var(--accent)] lg:shadow-[-18px_0_48px_-18px_rgba(184,240,30,0.28)]"
       }`}
     >
-      <h2 className="text-[24px] font-bold leading-tight tracking-tight text-[var(--text)] sm:text-[32px]">
+      <div
+        aria-hidden="true"
+        className="acrylic-noise pointer-events-none absolute inset-0"
+      />
+
+      {/* Localized readability scrim behind copy so WCAG AAA contrast holds over bright wireframe lines */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute h-[340px] w-[420px] max-w-full rounded-full bg-[radial-gradient(closest-side,rgba(15,16,20,0.78)_0%,rgba(15,16,20,0.42)_65%,transparent_100%)]"
+      />
+
+      <span className="relative inline-flex items-center rounded-[999px] border border-[rgba(242,242,240,0.14)] bg-[rgba(15,16,20,0.68)] px-3.5 py-1 font-mono text-[12px] font-medium text-[var(--text-muted)] backdrop-blur-md">
+        UniDesk · Sri Lanka
+      </span>
+
+      <h2 className="relative text-[32px] font-bold leading-tight tracking-tight text-[var(--text)] drop-shadow-[0_2px_12px_rgba(15,16,20,0.75)] sm:text-[40px]">
         {copy.welcomeTitle}
       </h2>
-      <p className="max-w-[30ch] text-[16px] leading-relaxed text-[var(--text-muted)]">
+
+      <p className="relative max-w-[32ch] text-[16px] leading-relaxed text-[var(--text-muted)] drop-shadow-[0_1px_8px_rgba(15,16,20,0.85)]">
         {copy.welcomeBody}
       </p>
+
       <Link
         href={copy.switchHref}
-        className="mt-2 inline-flex min-h-[44px] min-w-[148px] items-center justify-center rounded-[8px] border border-[var(--accent)] bg-[var(--surface)] px-7 py-2.5 text-[16px] font-semibold text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+        className="relative mt-2 inline-flex min-h-[44px] min-w-[164px] items-center justify-center rounded-[8px] border border-[var(--accent)] bg-[rgba(15,16,20,0.8)] px-8 py-2.5 text-[16px] font-semibold text-[var(--text)] no-underline backdrop-blur-md transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
       >
         {copy.switchLabel}
       </Link>
@@ -203,10 +241,15 @@ export function AuthSplitLayout({
       ref={formPanelRef}
       data-panel="form"
       data-side={isSignUp ? "right" : "left"}
-      className="flex flex-col justify-center bg-[var(--surface)] px-6 py-8 sm:px-10 lg:py-10"
+      className="relative z-10 flex flex-col items-center justify-center px-4 py-8 sm:px-8 lg:min-h-screen lg:px-14 lg:py-12"
     >
-      <div className="mx-auto flex w-full max-w-[380px] flex-col gap-6">
-        <div className="flex flex-col items-center gap-3 text-center">
+      <div className="acrylic-card relative flex w-full max-w-[440px] flex-col gap-6 overflow-hidden rounded-[12px] border border-[rgba(242,242,240,0.09)] p-6 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="acrylic-noise pointer-events-none absolute inset-0"
+        />
+
+        <div className="relative flex flex-col items-center gap-3 text-center">
           <Logo variant="lockup" size="md" href="/" />
           <div className="flex flex-col gap-1">
             <h1 className="text-[24px] font-semibold leading-tight text-[var(--text)]">
@@ -218,29 +261,74 @@ export function AuthSplitLayout({
           </div>
         </div>
 
-        {children}
+        <div className="relative">{children}</div>
       </div>
     </main>
   );
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 py-6 text-[var(--text)] sm:px-6 sm:py-10">
+    <div
+      data-auth-mode={activeMode}
+      className="auth-panel-enter relative grid min-h-screen w-full grid-cols-1 overflow-x-clip bg-[var(--bg)] text-[var(--text)] lg:grid-cols-2"
+    >
+      {/* Unified backdrop: existing architectural grid on the form side + isometric artwork behind the acrylic tile side */}
       <div
-        data-auth-mode={activeMode}
-        className="auth-panel-enter grid w-full max-w-[920px] grid-cols-1 overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)] lg:min-h-[580px] lg:grid-cols-2"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
-        {isSignUp ? (
-          <>
-            {welcomePanel}
-            {formPanel}
-          </>
-        ) : (
-          <>
-            {formPanel}
-            {welcomePanel}
-          </>
-        )}
+        <div className="acrylic-grid-backdrop absolute inset-0" />
+
+        {/* Half-canvas artwork positioned behind the curved acrylic welcome tile and feathered into --bg */}
+        <div
+          ref={tileBgRef}
+          className={`absolute inset-x-0 bg-[var(--bg)] lg:inset-y-0 lg:w-[55%] ${
+            isSignUp
+              ? "auth-tile-bg-left top-0 h-[44%] lg:right-auto lg:left-0 lg:h-full"
+              : "auth-tile-bg-right bottom-0 h-[46%] lg:right-0 lg:left-auto lg:h-full"
+          }`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/auth-acrylic-bg.jpg"
+            alt=""
+            className={`h-full w-full object-cover object-left-bottom ${
+              isSignUp ? "" : "lg:scale-x-[-1]"
+            }`}
+          />
+          {/* Subtle inner-seam match blending the artwork edge into #0F1014 */}
+          <div
+            className={`absolute inset-0 ${
+              isSignUp
+                ? "bg-gradient-to-r from-transparent from-70% to-[var(--bg)]"
+                : "bg-gradient-to-l from-transparent from-70% to-[var(--bg)]"
+            }`}
+          />
+        </div>
+
+        {/* Soft ambient glow on the form half matching the artwork's lime & slate tones */}
+        <div
+          className={`absolute bottom-10 h-[360px] w-[360px] rounded-full bg-[var(--accent)] opacity-[0.06] blur-[120px] ${
+            isSignUp ? "right-[10%]" : "left-[10%]"
+          }`}
+        />
+        <div
+          className={`absolute top-16 h-[340px] w-[340px] rounded-full bg-[var(--surface-2)] opacity-85 blur-[96px] ${
+            isSignUp ? "right-[14%]" : "left-[14%]"
+          }`}
+        />
       </div>
+
+      {isSignUp ? (
+        <>
+          {welcomePanel}
+          {formPanel}
+        </>
+      ) : (
+        <>
+          {formPanel}
+          {welcomePanel}
+        </>
+      )}
     </div>
   );
 }

@@ -16,7 +16,7 @@ This document defines the tokens, typography, brand lockups, UI primitives, univ
 - **16px minimum body and input text (`--font-ui`):** Keeps form fields comfortable to read on desktop and prevents automatic viewport zoom on mobile browsers at `375px`.
 - **Monospace (`JetBrains Mono`) for university IDs, counts, and dates:** Makes structured registration numbers (`EN121385`) easy to scan character-by-character so students catch typos immediately.
 - **8px spacing grid & `44×44px` minimum interactive targets:** Prevents accidental taps on mobile screens (`375×812`) and satisfies WCAG 2.2 Target Size requirements.
-- **Separate `/login` and `/signup` routes in a persistent sliding curved-panel card (`src/app/(auth)/layout.tsx`):** Preserves real browser URLs, history navigation, and single-form DOM accessibility while playing the reference video's `250ms` horizontal curved-panel slide swap (`form left / curved panel right` on `/login` ↔ `curved panel left / form right` on `/signup`) using UniDesk dark tokens. See [UX-PATTERNS.md](./UX-PATTERNS.md) for the full timestamped pattern audit.
+- **Full-screen sliding curved acrylic layout (`src/app/(auth)/layout.tsx` & `.acrylic-panel` / `.acrylic-card`):** Expands `/login` and `/signup` edge-to-edge across the viewport (`100vw × 100vh`) with dark frosted acrylic (`backdrop-filter: blur(5–24px) saturate(140–155%)`, micro-grain noise, specular 1px inner border, and `/brand/auth-acrylic-bg.jpg` refracting behind the curved welcome tile half while feathering seamlessly into the `#0F1014` architectural grid on the form half) and a `250ms` horizontal curved-panel slide swap while preserving `7.08:1–16.96:1` WCAG contrast. See [UX-PATTERNS.md](./UX-PATTERNS.md).
 - **Flexible, case-insensitive university ID rule (`src/lib/university-id.ts`):** Accepts any `3–20` character alphanumeric student ID after `normalizeUniversityId()` (trim, remove spaces/hyphens, uppercase), replacing the earlier fixed-format regex so students from any Sri Lankan university or institute can sign up and log in as printed on their card.
 - **Focus-on-first-invalid-field & `role="alert"` feedback:** Failed submits move keyboard focus to the first invalid field (both client validation and server/mock field errors such as a taken ID) and announce errors via `role="alert"` / `aria-describedby`.
 - **`150ms–250ms` transitions with `prefers-reduced-motion: reduce` override:** Keeps hover, panel entrance, and collapse feedback snappy while disabling movement for motion-sensitive users.
@@ -69,6 +69,10 @@ All ratios below are computed from exact sRGB relative luminance values:
 | `--focus` (`#B8F01E`) | `--surface` (`#171920`) | Keyboard focus outline inside cards/sidebar | **12.98 : 1** | Passes 1.4.11 (3:1+) |
 | `--danger` (`#D92D20`) | `--bg` (`#0F1014`) | Invalid control border on canvas | **3.93 : 1** | Passes 1.4.11 (3:1+) |
 | `--danger` (`#D92D20`) | `--surface` (`#171920`) | Invalid control border inside cards | **3.63 : 1** | Passes 1.4.11 (3:1+) |
+| `--text` (`#F2F2F0`) | `.acrylic-card` (`rgba(23,25,32,0.76)` on `#0F1014`) | Headings and labels on frosted auth form card | **16.00 : 1** | AAA (Normal & Large) |
+| `--text-muted` (`#9CA3AF`) | `.acrylic-card` (`rgba(23,25,32,0.76)` on `#0F1014`) | Subtitles and helper copy on frosted auth form card | **7.08 : 1** | AAA (Normal & Large) |
+| `--text` (`#F2F2F0`) | `.acrylic-panel` (`rgba(15,16,20,0.26)` + `0.78` text scrim on `#0F1014`) | Welcome title and CTA text on sliding curved acrylic panel | **16.96 : 1** | AAA (Normal & Large) |
+| `--text-muted` (`#9CA3AF`) | `.acrylic-panel` (`rgba(15,16,20,0.26)` + `0.78` text scrim on `#0F1014`) | Secondary copy on sliding curved acrylic panel | **7.49 : 1** | AAA (Normal & Large) |
 
 ---
 
