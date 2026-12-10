@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+
+# Environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Editors and IDEs
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Antigravity and other AI tool caches
+.antigravity/
+.gemini/
+.copilot/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local database data (Docker volumes are stored outside the repo, but be safe)
+pgdata/
+*.sql.bak
+*.dump
+
+# Uploads and local storage
+uploads/
+local-storage/
+
+# Drizzle Studio and tooling caches
+.drizzle/
+
+# Vercel
+.vercel
+
+# Cloudflare Wrangler (if used later)
+.wrangler/
+
+# Local reference material that should not ship
+docs/prototype/*.html
+!docs/prototype/README.md
