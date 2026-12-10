@@ -4,9 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { universityConfig } from "@/config/university";
 import { logIn, type AuthResult, type LoginField } from "@/lib/api/auth";
-import type { MockUserPublic } from "@/lib/mock/auth";
+import type { MockUserPublic } from "@/lib/mock/users";
 import {
   loginSchema,
   type LoginFormValues,
@@ -31,9 +30,11 @@ export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
   const {
     register,
     handleSubmit,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues, unknown, LoginInput>({
     resolver: zodResolver(loginSchema),
+    shouldFocusError: true,
     defaultValues: {
       identifier: "",
       password: "",
@@ -47,6 +48,7 @@ export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
     const result = await onAuthenticate(data);
     if (!result.ok) {
       setServerError(result.error);
+      setFocus("identifier");
       return;
     }
 
@@ -64,10 +66,12 @@ export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
       {authenticatedUser && (
         <div
           role="status"
+          aria-live="polite"
           className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-[14px] text-[var(--text)]"
         >
-          Signed in as <span className="font-semibold">{authenticatedUser.fullName}</span>{" "}
-          (<span className="font-mono">{authenticatedUser.universityId}</span>).
+          Signed in as{" "}
+          <span className="font-semibold">{authenticatedUser.fullName}</span> (
+          <span className="font-mono">{authenticatedUser.universityId}</span>).
         </div>
       )}
 
@@ -75,8 +79,8 @@ export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
         label="University ID or email"
         inputMode="text"
         autoComplete="username"
-        placeholder={`${universityConfig.example} or you@university.lk`}
-        helperText={`Use your university ID (for example, ${universityConfig.example}) or your registered email.`}
+        placeholder="EN121385 or you@university.lk"
+        helperText="Enter your university ID (upper or lower case) or your registered email."
         error={errors.identifier?.message}
         disabled={isSubmitting}
         {...register("identifier")}

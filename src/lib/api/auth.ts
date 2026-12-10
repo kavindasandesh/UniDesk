@@ -11,10 +11,13 @@ import {
   toPublicMockUser,
   verifyMockUserSecret,
   type MockUserPublic,
-} from "@/lib/mock/auth";
+} from "@/lib/mock/users";
 
 export const GENERIC_LOGIN_ERROR =
   "University ID/email or password is incorrect.";
+
+export const TAKEN_UNIVERSITY_ID_ERROR =
+  "This university ID is already registered. If it is yours, log in or reset your password.";
 
 const MOCK_NETWORK_DELAY_MS = 600;
 
@@ -76,9 +79,9 @@ export async function signUp(
   if (conflict === "universityId") {
     return {
       ok: false,
-      error: "An account with this university ID already exists.",
+      error: TAKEN_UNIVERSITY_ID_ERROR,
       fieldErrors: {
-        universityId: "This university ID is already registered.",
+        universityId: TAKEN_UNIVERSITY_ID_ERROR,
       },
     };
   }

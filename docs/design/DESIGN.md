@@ -1,6 +1,6 @@
 # UniDesk Design System (`v1` — Dark Baseline)
 
-This document defines the tokens, typography, brand lockups, UI primitives, and accessibility contrast ratios implemented in Step 1 (`feat/frontend-auth-screens`).
+This document defines the tokens, typography, brand lockups, UI primitives, university ID rules, UX pattern decisions, and accessibility contrast ratios for UniDesk (`feat/web-ux-and-uni-id`).
 
 ---
 
@@ -16,8 +16,10 @@ This document defines the tokens, typography, brand lockups, UI primitives, and 
 - **16px minimum body and input text (`--font-ui`):** Keeps form fields comfortable to read on desktop and prevents automatic viewport zoom on mobile browsers at `375px`.
 - **Monospace (`JetBrains Mono`) for university IDs, counts, and dates:** Makes structured registration numbers (`EN121385`) easy to scan character-by-character so students catch typos immediately.
 - **8px spacing grid & `44×44px` minimum interactive targets:** Prevents accidental taps on mobile screens (`375×812`) and satisfies WCAG 2.2 Target Size requirements.
-- **Separate `/login` and `/signup` routes in a responsive split shell:** Preserves real browser URLs, history navigation, and password-manager autofill while collapsing cleanly to a single column on `375px` viewports.
-- **`150ms–250ms` transitions with `prefers-reduced-motion: reduce` override:** Keeps hover and collapse feedback snappy while disabling movement for motion-sensitive users.
+- **Separate `/login` and `/signup` routes in a persistent sliding curved-panel card (`src/app/(auth)/layout.tsx`):** Preserves real browser URLs, history navigation, and single-form DOM accessibility while playing the reference video's `250ms` horizontal curved-panel slide swap (`form left / curved panel right` on `/login` ↔ `curved panel left / form right` on `/signup`) using UniDesk dark tokens. See [UX-PATTERNS.md](./UX-PATTERNS.md) for the full timestamped pattern audit.
+- **Flexible, case-insensitive university ID rule (`src/lib/university-id.ts`):** Accepts any `3–20` character alphanumeric student ID after `normalizeUniversityId()` (trim, remove spaces/hyphens, uppercase), replacing the earlier fixed-format regex so students from any Sri Lankan university or institute can sign up and log in as printed on their card.
+- **Focus-on-first-invalid-field & `role="alert"` feedback:** Failed submits move keyboard focus to the first invalid field (both client validation and server/mock field errors such as a taken ID) and announce errors via `role="alert"` / `aria-describedby`.
+- **`150ms–250ms` transitions with `prefers-reduced-motion: reduce` override:** Keeps hover, panel entrance, and collapse feedback snappy while disabling movement for motion-sensitive users.
 
 ---
 

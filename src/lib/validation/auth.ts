@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { universityConfig } from "@/config/university";
+import {
+  normalizeUniversityId,
+  validateUniversityId,
+} from "@/lib/university-id";
 
 export const fullNameSchema = z
   .string()
@@ -9,13 +12,16 @@ export const fullNameSchema = z
 
 export const universityIdSchema = z
   .string()
-  .transform((value) => universityConfig.normalise(value))
-  .refine((value) => value.length > 0, {
-    message: "Enter your university ID.",
+  .superRefine((raw, ctx) => {
+    const result = validateUniversityId(raw);
+    if (!result.ok) {
+      ctx.addIssue({
+        code: "custom",
+        message: result.message,
+      });
+    }
   })
-  .refine((value) => universityConfig.pattern.test(value), {
-    message: `Enter a valid university ID (for example, ${universityConfig.example}).`,
-  });
+  .transform((raw) => normalizeUniversityId(raw));
 
 export const emailSchema = z
   .string()
@@ -39,6 +45,14 @@ export const passwordSchema = z
 export const loginIdentifierSchema = z
   .string()
   .superRefine((raw, ctx) => {
+    if (raw.length > 254) {
+      ctx.addIssue({
+        code: "custom",
+        message: "University ID or email is too long.",
+      });
+      return;
+    }
+
     const trimmed = raw.trim();
     if (trimmed.length === 0) {
       ctx.addIssue({
@@ -61,18 +75,16 @@ export const loginIdentifierSchema = z
       return;
     }
 
-    const result = universityIdSchema.safeParse(raw);
-    if (!result.success) {
-      for (const issue of result.error.issues) {
-        ctx.addIssue({
-          code: "custom",
-          message: issue.message,
-        });
-      }
+    const result = validateUniversityId(raw);
+    if (!result.ok) {
+      ctx.addIssue({
+        code: "custom",
+        message: result.message,
+      });
     }
   })
   .transform((raw) =>
-    raw.includes("@") ? emailSchema.parse(raw) : universityIdSchema.parse(raw),
+    raw.includes("@") ? emailSchema.parse(raw) : normalizeUniversityId(raw),
   );
 
 export const loginSchema = z.object({
