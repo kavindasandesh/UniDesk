@@ -19,7 +19,8 @@ declare module "next-auth" {
 }
 
 export const authConfig = {
-  trustHost: process.env.NODE_ENV !== "production",
+  // In production, omit unconditional trustHost so Auth.js validates against AUTH_URL.
+  trustHost: process.env.NODE_ENV !== "production" ? true : undefined,
   session: {
     strategy: "jwt",
   },
