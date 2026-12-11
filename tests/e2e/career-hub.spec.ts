@@ -70,6 +70,13 @@ test.describe("Step 2: Dashboard and Career Hub", () => {
     ).toBeVisible();
   });
 
+  test("student session cannot access /admin/vacancies and is redirected to /dashboard", async ({
+    page,
+  }) => {
+    await page.goto("/admin/vacancies");
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
+
   test("search, type filter, field filter, and sort work on Career Hub mock data", async ({
     page,
   }) => {
