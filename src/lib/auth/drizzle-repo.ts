@@ -1,4 +1,4 @@
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { authTokens, users } from "@/db/schema";
 import type {
@@ -18,6 +18,7 @@ function mapUser(row: typeof users.$inferSelect): DbUserRecord {
     emailVerifiedAt: row.emailVerifiedAt,
     failedLogins: row.failedLogins,
     lockedUntil: row.lockedUntil,
+    tokenVersion: row.tokenVersion,
   };
 }
 
@@ -103,7 +104,10 @@ export function createDrizzleAuthRepo(): AuthRepository {
     async updatePassword(userId, passwordHash) {
       await db
         .update(users)
-        .set({ passwordHash })
+        .set({
+          passwordHash,
+          tokenVersion: sql`${users.tokenVersion} + 1`,
+        })
         .where(eq(users.id, userId));
     },
 
@@ -120,25 +124,20 @@ export function createDrizzleAuthRepo(): AuthRepository {
       return mapToken(row);
     },
 
-    async findValidToken(purpose, tokenHash) {
+    async consumeAuthToken(purpose, tokenHash, now) {
       const [row] = await db
-        .select()
-        .from(authTokens)
+        .update(authTokens)
+        .set({ usedAt: now })
         .where(
           and(
             eq(authTokens.purpose, purpose),
             eq(authTokens.tokenHash, tokenHash),
+            isNull(authTokens.usedAt),
+            gt(authTokens.expiresAt, now),
           ),
         )
-        .limit(1);
+        .returning();
       return row ? mapToken(row) : null;
-    },
-
-    async markTokenUsed(tokenId, usedAt) {
-      await db
-        .update(authTokens)
-        .set({ usedAt })
-        .where(eq(authTokens.id, tokenId));
     },
   };
 }

@@ -36,6 +36,7 @@ export interface DbUserRecord {
   emailVerifiedAt: Date | null;
   failedLogins: number;
   lockedUntil: Date | null;
+  tokenVersion: number;
 }
 
 export interface DbAuthTokenRecord {
@@ -53,6 +54,7 @@ export interface PublicAuthUser {
   universityId: string;
   email: string;
   role: "student" | "admin";
+  tokenVersion?: number;
 }
 
 export interface AuthRepository {
@@ -79,11 +81,11 @@ export interface AuthRepository {
     tokenHash: string;
     expiresAt: Date;
   }): Promise<DbAuthTokenRecord>;
-  findValidToken(
+  consumeAuthToken(
     purpose: "verify_email" | "reset_password",
     tokenHash: string,
+    now: Date,
   ): Promise<DbAuthTokenRecord | null>;
-  markTokenUsed(tokenId: string, usedAt: Date): Promise<void>;
 }
 
 export interface AuthServiceDeps {
@@ -118,6 +120,7 @@ function toPublicUser(user: DbUserRecord): PublicAuthUser {
     universityId: user.universityId,
     email: user.email,
     role: user.role,
+    tokenVersion: user.tokenVersion,
   };
 }
 
@@ -269,9 +272,9 @@ export async function verifyEmailTokenWithService(
 
   const now = (deps.now ?? (() => new Date()))();
   const tokenHash = hashAuthToken(trimmed);
-  const token = await deps.repo.findValidToken("verify_email", tokenHash);
+  const token = await deps.repo.consumeAuthToken("verify_email", tokenHash, now);
 
-  if (!token || token.usedAt !== null || token.expiresAt.getTime() <= now.getTime()) {
+  if (!token) {
     return {
       ok: false,
       error: "This verification link is invalid or has expired.",
@@ -279,7 +282,6 @@ export async function verifyEmailTokenWithService(
   }
 
   await deps.repo.markEmailVerified(token.userId, now);
-  await deps.repo.markTokenUsed(token.id, now);
   return { ok: true };
 }
 
@@ -337,9 +339,9 @@ export async function resetPasswordWithService(
 
   const now = (deps.now ?? (() => new Date()))();
   const tokenHash = hashAuthToken(parsed.data.token.trim());
-  const token = await deps.repo.findValidToken("reset_password", tokenHash);
+  const token = await deps.repo.consumeAuthToken("reset_password", tokenHash, now);
 
-  if (!token || token.usedAt !== null || token.expiresAt.getTime() <= now.getTime()) {
+  if (!token) {
     return {
       ok: false,
       error: "This password reset link is invalid or has expired.",
@@ -349,7 +351,6 @@ export async function resetPasswordWithService(
   const passwordHash = await hash(parsed.data.password);
   await deps.repo.updatePassword(token.userId, passwordHash);
   await deps.repo.resetLoginFailures(token.userId);
-  await deps.repo.markTokenUsed(token.id, now);
 
   return { ok: true };
 }

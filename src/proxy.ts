@@ -5,7 +5,7 @@ import { authConfig } from "@/auth.config";
 const { auth } = NextAuth(authConfig);
 
 export const proxy = auth((request) => {
-  if (!request.auth) {
+  if (!request.auth?.user?.id) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
