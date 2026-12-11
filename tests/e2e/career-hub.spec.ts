@@ -9,21 +9,21 @@ test.describe("Step 2: Dashboard and Career Hub", () => {
     await page.goto("/dashboard");
 
     await expect(
-      page.getByRole("heading", { name: /Welcome back, Kavinda/i }),
+      page.getByRole("heading", { name: /Welcome Back\.\. Kavinda/i }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Before getting started, set up your profile",
+        name: /Before Getting Started\.\. Set Up Your Profile/i,
       }),
     ).toBeVisible();
 
     await page.getByLabel("University").selectOption("University of Moratuwa");
-    await page.getByLabel("Faculty or school").selectOption("Engineering");
-    await page.getByLabel("Academic year").selectOption("3rd Year");
-    await page.getByRole("button", { name: "Save profile" }).click();
+    await page.getByLabel("Faculty / School").selectOption("Engineering");
+    await page.getByLabel("Academic Year").selectOption("3rd Year");
+    await page.getByRole("button", { name: "Save Profile" }).click();
 
     await expect(
-      page.getByText("Engineering · University of Moratuwa · EN121385"),
+      page.getByText("Engineering · University of Moratuwa"),
     ).toBeVisible();
     await expect(page.getByTestId("dashboard-saved-count")).toHaveText("2");
     await expect(
@@ -33,6 +33,9 @@ test.describe("Step 2: Dashboard and Career Hub", () => {
     await page
       .getByRole("button", { name: /Kavinda Perera/i })
       .click();
+    await expect(
+      page.getByRole("button", { name: "Edit profile" }),
+    ).toBeVisible();
     await expect(page.getByRole("link", { name: "Log out" })).toHaveAttribute(
       "href",
       "/login",
