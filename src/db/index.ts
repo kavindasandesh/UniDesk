@@ -21,4 +21,21 @@ function getPool(): Pool {
   return pool;
 }
 
-export const db = drizzle({ client: getPool(), schema });
+type DbInstance = ReturnType<typeof drizzle<typeof schema>>;
+
+let dbInstance: DbInstance | undefined;
+
+function getDb(): DbInstance {
+  if (!dbInstance) {
+    dbInstance = drizzle({ client: getPool(), schema });
+  }
+  return dbInstance;
+}
+
+export const db: DbInstance = new Proxy({} as DbInstance, {
+  get(_target, prop) {
+    const instance = getDb();
+    const value = Reflect.get(instance, prop, instance);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
