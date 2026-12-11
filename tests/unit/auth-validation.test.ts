@@ -2,13 +2,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  GENERIC_LOGIN_ERROR,
-  TAKEN_UNIVERSITY_ID_ERROR,
-  logIn,
-  signUp,
-} from "@/lib/api/auth";
-import { INITIAL_TAKEN_UNIVERSITY_IDS } from "@/lib/mock/users";
-import {
   UNIVERSITY_ID_MAX_LENGTH,
   UNIVERSITY_ID_MIN_LENGTH,
   normalizeUniversityId,
@@ -176,63 +169,5 @@ describe("clean removal of old university config and pattern", () => {
       expect(content).not.toContain("[A-Z]{2}\\d{3}\\d{3}");
       expect(content).not.toContain("[A-Z]{2}\\d{6}");
     }
-  });
-});
-
-describe("mock auth API & taken IDs", () => {
-  it('includes "EN121385" and "EN121" as taken and rejects "en121385" on sign-up', async () => {
-    expect(INITIAL_TAKEN_UNIVERSITY_IDS).toContain("EN121385");
-    expect(INITIAL_TAKEN_UNIVERSITY_IDS).toContain("EN121");
-
-    const takenResult = await signUp({
-      fullName: "Test Student",
-      universityId: "en121385",
-      email: "new-student@uom.lk",
-      password: "Password123",
-      confirmPassword: "Password123",
-      acceptTerms: true,
-    });
-
-    expect(takenResult).toEqual({
-      ok: false,
-      error: TAKEN_UNIVERSITY_ID_ERROR,
-      fieldErrors: {
-        universityId: TAKEN_UNIVERSITY_ID_ERROR,
-      },
-    });
-  });
-
-  it('finds an account stored as "EN121" when logging in with "en121"', async () => {
-    const result = await logIn({
-      identifier: "en121",
-      password: "UniDesk2026",
-    });
-
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.user.universityId).toBe("EN121");
-    }
-  });
-
-  it("returns one generic error message for every login failure without leaking passwords", async () => {
-    const secretAttempt = "WrongPass99";
-    const badPasswordResult = await logIn({
-      identifier: "EN121385",
-      password: secretAttempt,
-    });
-    const unknownUserResult = await logIn({
-      identifier: "nobody@unidesk.lk",
-      password: secretAttempt,
-    });
-
-    expect(badPasswordResult).toEqual({
-      ok: false,
-      error: GENERIC_LOGIN_ERROR,
-    });
-    expect(unknownUserResult).toEqual({
-      ok: false,
-      error: GENERIC_LOGIN_ERROR,
-    });
-    expect(JSON.stringify(badPasswordResult)).not.toContain(secretAttempt);
   });
 });

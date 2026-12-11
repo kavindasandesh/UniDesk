@@ -111,6 +111,21 @@ export const signUpSchema = z
     message: "Passwords do not match.",
   });
 
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+});
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(1, "Reset token is missing."),
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, "Confirm your password."),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });
+
 export type FullName = z.infer<typeof fullNameSchema>;
 export type UniversityId = z.infer<typeof universityIdSchema>;
 export type Email = z.infer<typeof emailSchema>;
@@ -120,3 +135,5 @@ export type LoginFormValues = z.input<typeof loginSchema>;
 export type LoginInput = z.output<typeof loginSchema>;
 export type SignUpFormValues = z.input<typeof signUpSchema>;
 export type SignUpInput = z.output<typeof signUpSchema>;
+export type ForgotPasswordFormValues = z.input<typeof forgotPasswordSchema>;
+export type ResetPasswordFormValues = z.input<typeof resetPasswordSchema>;

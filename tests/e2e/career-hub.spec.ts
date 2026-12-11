@@ -1,7 +1,36 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { encode } from "next-auth/jwt";
+
+const E2E_AUTH_SECRET =
+  process.env.AUTH_SECRET ?? "playwright-test-only-auth-secret-32chars";
 
 test.describe("Step 2: Dashboard and Career Hub", () => {
+  test.beforeEach(async ({ context }) => {
+    const cookieName = "authjs.session-token";
+    const token = await encode({
+      token: {
+        sub: "e2e-student-1",
+        name: "Kavinda Perera",
+        email: "kavinda@uom.lk",
+        universityId: "EN121385",
+        role: "student",
+      },
+      secret: E2E_AUTH_SECRET,
+      salt: cookieName,
+    });
+
+    await context.addCookies([
+      {
+        name: cookieName,
+        value: token,
+        domain: "127.0.0.1",
+        path: "/",
+        httpOnly: true,
+        sameSite: "Lax",
+      },
+    ]);
+  });
   test("dashboard renders greeting, first-login profile setup, saved count, and sidebar logout", async ({
     page,
   }) => {
@@ -36,10 +65,9 @@ test.describe("Step 2: Dashboard and Career Hub", () => {
     await expect(
       page.getByRole("button", { name: "Edit profile" }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Log out" })).toHaveAttribute(
-      "href",
-      "/login",
-    );
+    await expect(
+      page.getByRole("button", { name: "Log out" }),
+    ).toBeVisible();
   });
 
   test("search, type filter, field filter, and sort work on Career Hub mock data", async ({
