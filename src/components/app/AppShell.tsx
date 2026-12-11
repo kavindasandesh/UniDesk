@@ -7,7 +7,6 @@ import { Logo } from "@/components/ui/Logo";
 import { Sidebar, type SidebarNavItem } from "@/components/ui/Sidebar";
 import { useCareerState } from "@/components/app/CareerStateProvider";
 import { signOutAction } from "@/lib/api/auth";
-import { MOCK_VACANCIES } from "@/lib/mock/vacancies";
 
 const COMING_SOON_ITEMS: ReadonlyArray<{
   id: string;
@@ -89,12 +88,20 @@ const COMING_SOON_ITEMS: ReadonlyArray<{
   },
 ];
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  studentName = "Student",
+  studentId = "",
+}: {
+  children: ReactNode;
+  studentName?: string;
+  studentId?: string;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeSection = searchParams.get("section");
-  const { reopenProfileSetup } = useCareerState();
+  const { reopenProfileSetup, vacancies } = useCareerState();
 
   const navItems: SidebarNavItem[] = useMemo(() => {
     const coreItems: SidebarNavItem[] = [
@@ -116,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         id: "career-hub",
         label: "Career Hub",
         href: "/career-hub",
-        badge: MOCK_VACANCIES.length,
+        badge: vacancies.length,
         active: pathname.startsWith("/career-hub"),
         icon: (
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-5 w-5">
@@ -138,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }));
 
     return [...coreItems, ...deferredItems];
-  }, [pathname, activeSection]);
+  }, [pathname, activeSection, vacancies.length]);
 
   const mobileTabs = useMemo(
     () => [
@@ -157,8 +164,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="sticky top-6">
             <Sidebar
               items={navItems}
-              studentName="Kavinda Perera"
-              studentId="EN121385"
+              studentName={studentName}
+              studentId={studentId}
               logoutHref="/login"
               onLogout={() => {
                 void signOutAction();

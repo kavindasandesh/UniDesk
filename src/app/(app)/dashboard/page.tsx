@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FormError } from "@/components/ui/FormError";
 import {
+  APPLICATION_STATUS_LABELS,
   useCareerState,
   type UserIdentityRole,
 } from "@/components/app/CareerStateProvider";
@@ -13,11 +14,8 @@ import {
   DeadlineBadge,
   getCompanyInitials,
 } from "@/components/app/VacancyBadges";
-import {
-  APPLICATION_STATUSES,
-  MOCK_VACANCIES,
-  getDaysRemaining,
-} from "@/lib/mock/vacancies";
+import { getDaysRemaining } from "@/lib/vacancies/dates";
+import { APPLICATION_STATUS_VALUES } from "@/lib/validation/applications";
 
 const ROLE_OPTIONS: readonly UserIdentityRole[] = [
   "A student",
@@ -72,6 +70,7 @@ const ACADEMIC_YEARS: readonly string[] = [
 
 export default function DashboardPage() {
   const {
+    vacancies,
     savedCount,
     trackedCount,
     summaryCounts,
@@ -91,7 +90,7 @@ export default function DashboardPage() {
     event.preventDefault();
     if (!university || !faculty || !academicYear) {
       setSetupError(
-        "Please select your university, faculty or school, and academic year.",
+        "Please select your university, faculty/school and academic year.",
       );
       return;
     }
@@ -105,7 +104,7 @@ export default function DashboardPage() {
     });
   };
 
-  const openVacancies = MOCK_VACANCIES.filter((vacancy) => {
+  const openVacancies = vacancies.filter((vacancy) => {
     const days = getDaysRemaining(vacancy.deadline);
     return days === null || days >= 0;
   });
@@ -357,13 +356,13 @@ export default function DashboardPage() {
           </div>
 
           <dl className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-            {APPLICATION_STATUSES.map((status) => (
+            {APPLICATION_STATUS_VALUES.map((status) => (
               <div
                 key={status}
                 className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2 py-2 text-center"
               >
                 <dt className="text-[12px] text-[var(--text-muted)]">
-                  {status}
+                  {APPLICATION_STATUS_LABELS[status]}
                 </dt>
                 <dd className="mt-0.5 font-mono text-[16px] font-semibold text-[var(--text)]">
                   {summaryCounts[status]}
@@ -410,7 +409,7 @@ export default function DashboardPage() {
                 Upcoming deadlines
               </h2>
               <p className="text-[14px] text-[var(--text-muted)]">
-                Sorted by nearest closing date from mock Career Hub listings.
+                Sorted by nearest closing date from Career Hub listings.
               </p>
             </div>
             <Link

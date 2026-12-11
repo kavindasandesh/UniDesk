@@ -1,4 +1,4 @@
-import { formatDeadlineLabel, getDaysRemaining } from "@/lib/mock/vacancies";
+import { formatDeadlineLabel, getDaysRemaining } from "@/lib/vacancies/dates";
 
 export function getCompanyInitials(company: string): string {
   return (

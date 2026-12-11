@@ -9,9 +9,19 @@ import {
   type ReactNode,
 } from "react";
 import {
-  APPLICATION_STATUSES,
-  type ApplicationStatus,
-} from "@/lib/mock/vacancies";
+  deleteApplication,
+  saveVacancy,
+  trackApplication as trackApplicationAction,
+  unsaveVacancy,
+  updateApplicationStatus,
+  updateNote,
+} from "@/lib/api/applications";
+import type { DbApplicationRecord } from "@/lib/applications/service";
+import type { DbVacancyRecord } from "@/lib/vacancies/service";
+import {
+  APPLICATION_STATUS_VALUES,
+  type ApplicationStatusValue,
+} from "@/lib/validation/applications";
 
 export type UserIdentityRole =
   | "A student"
@@ -27,21 +37,45 @@ export interface StudentProfileSetup {
   completed: boolean;
 }
 
-export interface TrackedApplication {
-  vacancyId: string;
-  status: ApplicationStatus;
-  updatedAt: string;
-}
+export type ApplicationStatus = ApplicationStatusValue;
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatusValue, string> =
+  {
+    saved: "Saved",
+    applied: "Applied",
+    interview: "Interview",
+    offer: "Offer",
+    rejected: "Rejected",
+  };
 
 interface CareerStateContextValue {
+  vacancies: readonly DbVacancyRecord[];
   savedIds: readonly string[];
-  trackedApplications: Record<string, TrackedApplication>;
+  applications: readonly DbApplicationRecord[];
   isSaved: (vacancyId: string) => boolean;
-  toggleSave: (vacancyId: string) => void;
-  getApplicationStatus: (vacancyId: string) => ApplicationStatus | null;
-  trackApplication: (vacancyId: string, status?: ApplicationStatus) => void;
-  untrackApplication: (vacancyId: string) => void;
-  summaryCounts: Record<ApplicationStatus, number>;
+  toggleSave: (vacancyId: string) => Promise<void>;
+  getApplicationForVacancy: (
+    vacancyId: string,
+  ) => DbApplicationRecord | undefined;
+  trackVacancyApplication: (
+    vacancyId: string,
+    status?: ApplicationStatusValue,
+  ) => Promise<void>;
+  addExternalApplication: (input: {
+    externalTitle: string;
+    externalCompany: string;
+    externalUrl?: string;
+    status: ApplicationStatusValue;
+    deadline?: string;
+    note?: string;
+  }) => Promise<{ ok: true } | { ok: false; error: string }>;
+  changeApplicationStatus: (
+    applicationId: string,
+    status: ApplicationStatusValue,
+  ) => Promise<void>;
+  saveApplicationNote: (applicationId: string, note: string) => Promise<void>;
+  removeApplication: (applicationId: string) => Promise<void>;
+  summaryCounts: Record<ApplicationStatusValue, number>;
   savedCount: number;
   trackedCount: number;
   profileSetup: StudentProfileSetup;
@@ -51,33 +85,21 @@ interface CareerStateContextValue {
 
 const CareerStateContext = createContext<CareerStateContextValue | null>(null);
 
-const INITIAL_SAVED_IDS: readonly string[] = [
-  "vac-wso2-swe-intern",
-  "vac-mas-ie-training",
-];
-
-const INITIAL_TRACKED: Record<string, TrackedApplication> = {
-  "vac-wso2-swe-intern": {
-    vacancyId: "vac-wso2-swe-intern",
-    status: "Applied",
-    updatedAt: "2026-12-08",
-  },
-  "vac-mas-ie-training": {
-    vacancyId: "vac-mas-ie-training",
-    status: "Saved",
-    updatedAt: "2026-12-09",
-  },
-  "vac-lseg-grad-tech": {
-    vacancyId: "vac-lseg-grad-tech",
-    status: "Interview",
-    updatedAt: "2026-12-10",
-  },
-};
-
-export function CareerStateProvider({ children }: { children: ReactNode }) {
-  const [savedIds, setSavedIds] = useState<string[]>([...INITIAL_SAVED_IDS]);
-  const [trackedApplications, setTrackedApplications] =
-    useState<Record<string, TrackedApplication>>(INITIAL_TRACKED);
+export function CareerStateProvider({
+  children,
+  initialVacancies = [],
+  initialSavedIds = [],
+  initialApplications = [],
+}: {
+  children: ReactNode;
+  initialVacancies?: DbVacancyRecord[];
+  initialSavedIds?: string[];
+  initialApplications?: DbApplicationRecord[];
+}) {
+  const [vacancies] = useState<DbVacancyRecord[]>(initialVacancies);
+  const [savedIds, setSavedIds] = useState<string[]>(initialSavedIds);
+  const [applications, setApplications] =
+    useState<DbApplicationRecord[]>(initialApplications);
   const [profileSetup, setProfileSetup] = useState<StudentProfileSetup>({
     role: "A student",
     university: "",
@@ -103,83 +125,177 @@ export function CareerStateProvider({ children }: { children: ReactNode }) {
     [savedIds],
   );
 
-  const toggleSave = useCallback((vacancyId: string) => {
-    setSavedIds((prev) =>
-      prev.includes(vacancyId)
-        ? prev.filter((id) => id !== vacancyId)
-        : [...prev, vacancyId],
-    );
-  }, []);
+  const toggleSave = useCallback(
+    async (vacancyId: string) => {
+      const currentlySaved = savedIds.includes(vacancyId);
+      setSavedIds((prev) =>
+        currentlySaved
+          ? prev.filter((id) => id !== vacancyId)
+          : [...prev, vacancyId],
+      );
 
-  const getApplicationStatus = useCallback(
-    (vacancyId: string) => trackedApplications[vacancyId]?.status ?? null,
-    [trackedApplications],
+      if (currentlySaved) {
+        await unsaveVacancy(vacancyId);
+      } else {
+        await saveVacancy(vacancyId);
+      }
+    },
+    [savedIds],
   );
 
-  const trackApplication = useCallback(
-    (vacancyId: string, status: ApplicationStatus = "Applied") => {
-      const today = new Date().toISOString().slice(0, 10);
-      setTrackedApplications((prev) => ({
-        ...prev,
-        [vacancyId]: {
-          vacancyId,
-          status,
-          updatedAt: today,
-        },
-      }));
+  const getApplicationForVacancy = useCallback(
+    (vacancyId: string) =>
+      applications.find((app) => app.vacancyId === vacancyId),
+    [applications],
+  );
+
+  const trackVacancyApplication = useCallback(
+    async (vacancyId: string, status: ApplicationStatusValue = "applied") => {
+      const existing = applications.find((app) => app.vacancyId === vacancyId);
+      if (existing) {
+        const res = await updateApplicationStatus(existing.id, status);
+        if (res.ok) {
+          setApplications((prev) =>
+            prev.map((a) => (a.id === existing.id ? res.data : a)),
+          );
+        }
+        return;
+      }
+
+      const res = await trackApplicationAction({
+        vacancyId,
+        status,
+      });
+      if (res.ok) {
+        const vacancy = vacancies.find((v) => v.id === vacancyId);
+        setApplications((prev) => [
+          {
+            ...res.data,
+            vacancyTitle: vacancy?.title ?? null,
+            vacancyCompany: vacancy?.company ?? null,
+            vacancyDeadline: vacancy?.deadline ?? null,
+          },
+          ...prev,
+        ]);
+      }
+    },
+    [applications, vacancies],
+  );
+
+  const addExternalApplication = useCallback(
+    async (input: {
+      externalTitle: string;
+      externalCompany: string;
+      externalUrl?: string;
+      status: ApplicationStatusValue;
+      deadline?: string;
+      note?: string;
+    }): Promise<{ ok: true } | { ok: false; error: string }> => {
+      const res = await trackApplicationAction(input);
+      if (!res.ok) {
+        return { ok: false, error: res.error };
+      }
+      setApplications((prev) => [res.data, ...prev]);
+      return { ok: true };
     },
     [],
   );
 
-  const untrackApplication = useCallback((vacancyId: string) => {
-    setTrackedApplications((prev) => {
-      const next = { ...prev };
-      delete next[vacancyId];
-      return next;
-    });
+  const changeApplicationStatus = useCallback(
+    async (applicationId: string, status: ApplicationStatusValue) => {
+      setApplications((prev) =>
+        prev.map((app) =>
+          app.id === applicationId ? { ...app, status } : app,
+        ),
+      );
+      const res = await updateApplicationStatus(applicationId, status);
+      if (res.ok) {
+        setApplications((prev) =>
+          prev.map((app) =>
+            app.id === applicationId
+              ? {
+                  ...app,
+                  ...res.data,
+                  vacancyTitle: app.vacancyTitle,
+                  vacancyCompany: app.vacancyCompany,
+                  vacancyDeadline: app.vacancyDeadline,
+                }
+              : app,
+          ),
+        );
+      }
+    },
+    [],
+  );
+
+  const saveApplicationNote = useCallback(
+    async (applicationId: string, note: string) => {
+      const res = await updateNote(applicationId, note);
+      if (res.ok) {
+        setApplications((prev) =>
+          prev.map((app) =>
+            app.id === applicationId ? { ...app, note: res.data.note } : app,
+          ),
+        );
+      }
+    },
+    [],
+  );
+
+  const removeApplication = useCallback(async (applicationId: string) => {
+    setApplications((prev) => prev.filter((app) => app.id !== applicationId));
+    await deleteApplication(applicationId);
   }, []);
 
   const summaryCounts = useMemo(() => {
-    const counts: Record<ApplicationStatus, number> = {
-      Saved: 0,
-      Applied: 0,
-      Interview: 0,
-      Offer: 0,
-      Rejected: 0,
+    const counts: Record<ApplicationStatusValue, number> = {
+      saved: 0,
+      applied: 0,
+      interview: 0,
+      offer: 0,
+      rejected: 0,
     };
-    for (const status of APPLICATION_STATUSES) {
+    for (const status of APPLICATION_STATUS_VALUES) {
       counts[status] = 0;
     }
-    for (const app of Object.values(trackedApplications)) {
+    for (const app of applications) {
       counts[app.status] += 1;
     }
     return counts;
-  }, [trackedApplications]);
+  }, [applications]);
 
   const value = useMemo<CareerStateContextValue>(
     () => ({
+      vacancies,
       savedIds,
-      trackedApplications,
+      applications,
       isSaved,
       toggleSave,
-      getApplicationStatus,
-      trackApplication,
-      untrackApplication,
+      getApplicationForVacancy,
+      trackVacancyApplication,
+      addExternalApplication,
+      changeApplicationStatus,
+      saveApplicationNote,
+      removeApplication,
       summaryCounts,
       savedCount: savedIds.length,
-      trackedCount: Object.keys(trackedApplications).length,
+      trackedCount: applications.length,
       profileSetup,
       saveProfileSetup,
       reopenProfileSetup,
     }),
     [
+      vacancies,
       savedIds,
-      trackedApplications,
+      applications,
       isSaved,
       toggleSave,
-      getApplicationStatus,
-      trackApplication,
-      untrackApplication,
+      getApplicationForVacancy,
+      trackVacancyApplication,
+      addExternalApplication,
+      changeApplicationStatus,
+      saveApplicationNote,
+      removeApplication,
       summaryCounts,
       profileSetup,
       saveProfileSetup,

@@ -1,12 +1,53 @@
 import { Suspense, type ReactNode } from "react";
+import { auth } from "@/auth";
 import { AppShell } from "@/components/app/AppShell";
 import { CareerStateProvider } from "@/components/app/CareerStateProvider";
+import {
+  listMyApplications,
+  listMySavedVacancyIds,
+} from "@/lib/api/applications";
+import { listVacancies } from "@/lib/api/vacancies";
+import type { DbApplicationRecord } from "@/lib/applications/service";
+import type { DbVacancyRecord } from "@/lib/vacancies/service";
 
-export default function AppGroupLayout({ children }: { children: ReactNode }) {
+export default async function AppGroupLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const session = await auth();
+  const studentName = session?.user?.name || "Student";
+  const studentId = session?.user?.universityId || "";
+
+  let initialVacancies: DbVacancyRecord[] = [];
+  let initialSavedIds: string[] = [];
+  let initialApplications: DbApplicationRecord[] = [];
+
+  if (process.env.DATABASE_URL) {
+    try {
+      const [vacRes, savedRes, appsRes] = await Promise.all([
+        listVacancies({ limit: 50 }),
+        listMySavedVacancyIds(),
+        listMyApplications(),
+      ]);
+      initialVacancies = vacRes.items;
+      initialSavedIds = savedRes.ok ? savedRes.data : [];
+      initialApplications = appsRes.ok ? appsRes.data : [];
+    } catch {
+      // Keep empty initial state if DB is unreachable during build/CI
+    }
+  }
+
   return (
-    <CareerStateProvider>
+    <CareerStateProvider
+      initialVacancies={initialVacancies}
+      initialSavedIds={initialSavedIds}
+      initialApplications={initialApplications}
+    >
       <Suspense fallback={<div className="min-h-screen bg-[var(--bg)]" />}>
-        <AppShell>{children}</AppShell>
+        <AppShell studentName={studentName} studentId={studentId}>
+          {children}
+        </AppShell>
       </Suspense>
     </CareerStateProvider>
   );

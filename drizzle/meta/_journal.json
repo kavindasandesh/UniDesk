@@ -8,6 +8,13 @@
       "when": 1796978236872,
       "tag": "0000_burly_otto_octavius",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796998178788,
+      "tag": "0001_magical_butterfly",
+      "breakpoints": true
     }
   ]
 }
