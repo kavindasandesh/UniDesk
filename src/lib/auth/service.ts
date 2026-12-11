@@ -36,6 +36,7 @@ export interface DbUserRecord {
   emailVerifiedAt: Date | null;
   failedLogins: number;
   lockedUntil: Date | null;
+  tokenVersion: number;
 }
 
 export interface DbAuthTokenRecord {
@@ -53,6 +54,7 @@ export interface PublicAuthUser {
   universityId: string;
   email: string;
   role: "student" | "admin";
+  tokenVersion?: number;
 }
 
 export interface AuthRepository {
@@ -79,11 +81,11 @@ export interface AuthRepository {
     tokenHash: string;
     expiresAt: Date;
   }): Promise<DbAuthTokenRecord>;
-  findValidToken(
+  consumeAuthToken(
     purpose: "verify_email" | "reset_password",
     tokenHash: string,
+    now: Date,
   ): Promise<DbAuthTokenRecord | null>;
-  markTokenUsed(tokenId: string, usedAt: Date): Promise<void>;
 }
 
 export interface AuthServiceDeps {
@@ -118,6 +120,7 @@ function toPublicUser(user: DbUserRecord): PublicAuthUser {
     universityId: user.universityId,
     email: user.email,
     role: user.role,
+    tokenVersion: user.tokenVersion,
   };
 }
 
@@ -151,20 +154,17 @@ export async function signUpWithService(
   const { fullName, universityId, email, password } = parsed.data;
 
   const existingId = await deps.repo.findUserByUniversityId(universityId);
-  if (existingId) {
-    return {
-      ok: false,
-      error: TAKEN_UNIVERSITY_ID_ERROR,
-      fieldErrors: { universityId: TAKEN_UNIVERSITY_ID_ERROR },
-    };
-  }
-
   const existingEmail = await deps.repo.findUserByEmail(email);
-  if (existingEmail) {
+  if (existingId || existingEmail) {
     return {
-      ok: false,
-      error: "An account with this email address already exists.",
-      fieldErrors: { email: "This email address is already registered." },
+      ok: true,
+      user: {
+        id: "pending",
+        fullName,
+        universityId,
+        email,
+        role: "student",
+      },
     };
   }
 
@@ -222,7 +222,7 @@ export async function authenticateWithService(
   if (user.lockedUntil && user.lockedUntil.getTime() > now.getTime()) {
     return {
       ok: false,
-      error: LOCKED_LOGIN_ERROR,
+      error: GENERIC_LOGIN_ERROR,
     };
   }
 
@@ -237,7 +237,7 @@ export async function authenticateWithService(
 
     return {
       ok: false,
-      error: lockedUntil ? LOCKED_LOGIN_ERROR : GENERIC_LOGIN_ERROR,
+      error: GENERIC_LOGIN_ERROR,
     };
   }
 
@@ -269,9 +269,9 @@ export async function verifyEmailTokenWithService(
 
   const now = (deps.now ?? (() => new Date()))();
   const tokenHash = hashAuthToken(trimmed);
-  const token = await deps.repo.findValidToken("verify_email", tokenHash);
+  const token = await deps.repo.consumeAuthToken("verify_email", tokenHash, now);
 
-  if (!token || token.usedAt !== null || token.expiresAt.getTime() <= now.getTime()) {
+  if (!token) {
     return {
       ok: false,
       error: "This verification link is invalid or has expired.",
@@ -279,7 +279,6 @@ export async function verifyEmailTokenWithService(
   }
 
   await deps.repo.markEmailVerified(token.userId, now);
-  await deps.repo.markTokenUsed(token.id, now);
   return { ok: true };
 }
 
@@ -337,9 +336,9 @@ export async function resetPasswordWithService(
 
   const now = (deps.now ?? (() => new Date()))();
   const tokenHash = hashAuthToken(parsed.data.token.trim());
-  const token = await deps.repo.findValidToken("reset_password", tokenHash);
+  const token = await deps.repo.consumeAuthToken("reset_password", tokenHash, now);
 
-  if (!token || token.usedAt !== null || token.expiresAt.getTime() <= now.getTime()) {
+  if (!token) {
     return {
       ok: false,
       error: "This password reset link is invalid or has expired.",
@@ -349,7 +348,6 @@ export async function resetPasswordWithService(
   const passwordHash = await hash(parsed.data.password);
   await deps.repo.updatePassword(token.userId, passwordHash);
   await deps.repo.resetLoginFailures(token.userId);
-  await deps.repo.markTokenUsed(token.id, now);
 
   return { ok: true };
 }

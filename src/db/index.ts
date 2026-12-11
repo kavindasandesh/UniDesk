@@ -14,7 +14,16 @@ function getPool(): Pool {
   if (!connectionString) {
     throw new Error("DATABASE_URL environment variable is not set.");
   }
-  const pool = new Pool({ connectionString });
+  const isLocal =
+    connectionString.includes("localhost") ||
+    connectionString.includes("127.0.0.1");
+  const pool = new Pool({
+    connectionString,
+    ssl:
+      process.env.NODE_ENV === "production" && !isLocal
+        ? { rejectUnauthorized: true }
+        : undefined,
+  });
   if (process.env.NODE_ENV !== "production") {
     globalForDb.pool = pool;
   }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   GENERIC_LOGIN_ERROR,
-  LOCKED_LOGIN_ERROR,
   UNVERIFIED_LOGIN_ERROR,
   authenticateWithService,
   requestPasswordResetWithService,
@@ -47,6 +46,7 @@ function createInMemoryAuthRepo(initialUsers: DbUserRecord[] = []): {
         emailVerifiedAt: null,
         failedLogins: 0,
         lockedUntil: null,
+        tokenVersion: 0,
       };
       users.push(record);
       return record;
@@ -75,6 +75,7 @@ function createInMemoryAuthRepo(initialUsers: DbUserRecord[] = []): {
       const user = users.find((u) => u.id === userId);
       if (user) {
         user.passwordHash = passwordHash;
+        user.tokenVersion += 1;
       }
     },
     async createAuthToken(input) {
@@ -89,18 +90,17 @@ function createInMemoryAuthRepo(initialUsers: DbUserRecord[] = []): {
       tokens.push(record);
       return record;
     },
-    async findValidToken(purpose, tokenHash) {
-      return (
-        tokens.find(
-          (t) => t.purpose === purpose && t.tokenHash === tokenHash,
-        ) ?? null
+    async consumeAuthToken(purpose, tokenHash, now) {
+      const token = tokens.find(
+        (t) =>
+          t.purpose === purpose &&
+          t.tokenHash === tokenHash &&
+          t.usedAt === null &&
+          t.expiresAt.getTime() > now.getTime(),
       );
-    },
-    async markTokenUsed(tokenId, usedAt) {
-      const token = tokens.find((t) => t.id === tokenId);
-      if (token) {
-        token.usedAt = usedAt;
-      }
+      if (!token) return null;
+      token.usedAt = now;
+      return { ...token };
     },
   };
 
@@ -143,10 +143,8 @@ describe("backend auth service (Step 3b)", () => {
       },
       { repo, emailSender },
     );
-    expect(dupId.ok).toBe(false);
-    if (!dupId.ok) {
-      expect(dupId.fieldErrors?.universityId).toBeDefined();
-    }
+    expect(dupId.ok).toBe(true);
+    expect(sentUrls).toHaveLength(1);
 
     const dupEmail = await signUpWithService(
       {
@@ -159,10 +157,8 @@ describe("backend auth service (Step 3b)", () => {
       },
       { repo, emailSender },
     );
-    expect(dupEmail.ok).toBe(false);
-    if (!dupEmail.ok) {
-      expect(dupEmail.fieldErrors?.email).toBeDefined();
-    }
+    expect(dupEmail.ok).toBe(true);
+    expect(sentUrls).toHaveLength(1);
   });
 
   it("refuses unverified login, allows ID-or-email login after verification, and locks after 5 failures", async () => {
@@ -225,7 +221,7 @@ describe("backend auth service (Step 3b)", () => {
       { identifier: "EN121", password: "WrongPassword1" },
       { repo, now },
     );
-    expect(fifthFail).toEqual({ ok: false, error: LOCKED_LOGIN_ERROR });
+    expect(fifthFail).toEqual({ ok: false, error: GENERIC_LOGIN_ERROR });
 
     const lockedEvenWithRightPass = await authenticateWithService(
       { identifier: "sahan@uom.lk", password: "Password1" },
@@ -233,7 +229,7 @@ describe("backend auth service (Step 3b)", () => {
     );
     expect(lockedEvenWithRightPass).toEqual({
       ok: false,
-      error: LOCKED_LOGIN_ERROR,
+      error: GENERIC_LOGIN_ERROR,
     });
 
     nowMs += 16 * 60 * 1000;

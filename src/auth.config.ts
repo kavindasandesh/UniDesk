@@ -4,6 +4,7 @@ declare module "next-auth" {
   interface User {
     universityId?: string;
     role?: "student" | "admin";
+    tokenVersion?: number;
   }
 
   interface Session {
@@ -18,7 +19,8 @@ declare module "next-auth" {
 }
 
 export const authConfig = {
-  trustHost: true,
+  // In production, omit unconditional trustHost so Auth.js validates against AUTH_URL.
+  trustHost: process.env.NODE_ENV !== "production" ? true : undefined,
   session: {
     strategy: "jwt",
   },
@@ -32,10 +34,24 @@ export const authConfig = {
         token.sub = user.id;
         token.universityId = user.universityId;
         token.role = user.role;
+        token.tokenVersion = user.tokenVersion ?? 0;
+        token.invalidated = false;
       }
       return token;
     },
     session({ session, token }) {
+      if (token.invalidated || !token.sub) {
+        return {
+          ...session,
+          user: {
+            id: "",
+            name: null,
+            email: null,
+            universityId: undefined,
+            role: "student",
+          },
+        };
+      }
       if (session.user) {
         session.user.id = typeof token.sub === "string" ? token.sub : "";
         session.user.universityId =

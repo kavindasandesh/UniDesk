@@ -19,6 +19,10 @@ export const trackApplicationSchema = z
       .string()
       .trim()
       .url("Enter a valid https:// or http:// URL.")
+      .refine(
+        (url) => url.startsWith("https://") || url.startsWith("http://"),
+        "URL must start with https:// or http://.",
+      )
       .optional()
       .nullable()
       .or(z.literal("")),
