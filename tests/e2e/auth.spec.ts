@@ -154,6 +154,14 @@ for (const route of AUTH_ROUTES) {
       await expect(page).toHaveScreenshot(`${route.slug}-${vp.name}.png`, {
         fullPage: true,
       });
+
+      if (vp.name === "1280x800") {
+        const overflow = await page.evaluate(() => ({
+          scrollHeight: document.documentElement.scrollHeight,
+          clientHeight: document.documentElement.clientHeight,
+        }));
+        expect(overflow.scrollHeight).toBeLessThanOrEqual(overflow.clientHeight);
+      }
     });
   }
 }
@@ -164,7 +172,7 @@ test("sign up with en-999 then log in with EN999, en999, and EN 999", async ({
   await page.goto("/signup");
 
   await page.getByLabel("Full name").fill("Sahan Wickrama");
-  await page.getByLabel("University ID").fill("en-999");
+  await page.getByLabel(/^University ID(?: \/ Registration No)?$/i).fill("en-999");
   await page.getByLabel("Email address").fill("sahan999@uom.lk");
   await page.getByLabel("Password", { exact: true }).fill("UniPass999");
   await page.getByLabel("Confirm password", { exact: true }).fill("UniPass999");
@@ -200,7 +208,7 @@ test("sign up with EN121385 and en121385 both fail as taken", async ({
 
   for (const takenId of ["EN121385", "en121385"]) {
     await page.getByLabel("Full name").fill("Another Student");
-    await page.getByLabel("University ID").fill(takenId);
+    await page.getByLabel(/^University ID(?: \/ Registration No)?$/i).fill(takenId);
     await page.getByLabel("Email address").fill("another@uom.lk");
     await page.getByLabel("Password", { exact: true }).fill("UniPass999");
     await page.getByLabel("Confirm password", { exact: true }).fill("UniPass999");
@@ -230,7 +238,7 @@ test("university ID and email never appear in localStorage, console, or URL", as
 
   await page.goto("/signup");
   await page.getByLabel("Full name").fill("Privacy Student");
-  await page.getByLabel("University ID").fill(sensitiveId);
+  await page.getByLabel(/^University ID(?: \/ Registration No)?$/i).fill(sensitiveId);
   await page.getByLabel("Email address").fill(sensitiveEmail);
   await page.getByLabel("Password", { exact: true }).fill("PrivacyPass1");
   await page.getByLabel("Confirm password", { exact: true }).fill("PrivacyPass1");

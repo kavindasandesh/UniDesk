@@ -79,8 +79,8 @@ export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
         label="University ID or email"
         inputMode="text"
         autoComplete="username"
-        placeholder="EN121385 or you@university.lk"
-        helperText="Enter your university ID (upper or lower case) or your registered email."
+        placeholder="yyxxxxxx or you@university.lk"
+        helperText="Enter your university id or your registered email"
         error={errors.identifier?.message}
         disabled={isSubmitting}
         {...register("identifier")}
@@ -100,7 +100,7 @@ export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
           href="/forgot-password"
           className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-[8px] px-2 text-[14px] font-medium text-[var(--text)] underline underline-offset-4 transition-colors duration-150 hover:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         >
-          Forgot password?
+          Forgot Password?
         </Link>
       </div>
 
@@ -109,7 +109,7 @@ export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
         variant="primary"
         fullWidth
         loading={isSubmitting}
-        loadingText="Logging in…"
+        loadingText="Logging In…"
       >
         Log in
       </Button>

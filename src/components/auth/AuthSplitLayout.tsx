@@ -212,10 +212,10 @@ export function AuthSplitLayout({
       {/* Localized readability scrim behind copy so WCAG AA/AAA contrast holds over bright portrait highlights */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[380px] w-[460px] max-w-full rounded-full bg-[radial-gradient(closest-side,rgba(15,16,20,0.8)_0%,rgba(15,16,20,0.68)_64%,transparent_100%)]"
+        className="pointer-events-none absolute h-[380px] w-[460px] max-w-full rounded-full bg-[radial-gradient(closest-side,rgba(15,16,20,0.0)_0%,rgba(15,16,20,0.0)_64%,transparent_100%)]"
       />
 
-      <span className="relative inline-flex items-center rounded-[999px] border border-[rgba(242,242,240,0.14)] bg-[rgba(15,16,20,0.68)] px-3.5 py-1 font-mono text-[12px] font-medium text-[var(--text-muted)] backdrop-blur-md">
+      <span className="relative inline-flex items-center rounded-[999px] border border-[rgba(242,242,240,0.0)] bg-[rgba(15,16,20,0.0)] px-3.5 py-1 font-mono text-[12px] font-medium text-[var(--text-muted)] backdrop-blur-md">
         UniDesk · Sri Lanka
       </span>
 
@@ -241,9 +241,13 @@ export function AuthSplitLayout({
       ref={formPanelRef}
       data-panel="form"
       data-side={isSignUp ? "right" : "left"}
-      className="relative z-10 flex flex-col items-center justify-center px-4 py-8 sm:px-8 lg:min-h-screen lg:px-14 lg:py-12"
+      className="relative z-10 flex flex-col items-center justify-center px-4 py-6 sm:px-8 lg:min-h-screen lg:px-10 lg:py-6"
     >
-      <div className="acrylic-card relative flex w-full max-w-[440px] flex-col gap-6 overflow-hidden rounded-[12px] border border-[rgba(242,242,240,0.09)] p-6 sm:p-8">
+      <div
+        className={`acrylic-card relative flex w-full flex-col gap-5 overflow-hidden rounded-[12px] border border-[rgba(242,242,240,0.09)] p-6 sm:p-7 ${
+          isSignUp ? "max-w-[540px]" : "max-w-[440px]"
+        }`}
+      >
         <div
           aria-hidden="true"
           className="acrylic-noise pointer-events-none absolute inset-0"

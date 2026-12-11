@@ -105,27 +105,28 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
         </div>
       )}
 
-      <TextField
-        label="Full name"
-        autoComplete="name"
-        placeholder="Kavinda Perera"
-        error={errors.fullName?.message}
-        disabled={isSubmitting}
-        {...register("fullName")}
-      />
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <TextField
+          label="Full name"
+          autoComplete="name"
+          placeholder="Your Name"
+          error={errors.fullName?.message}
+          disabled={isSubmitting}
+          {...register("fullName")}
+        />
 
-      <TextField
-        label="University ID"
-        inputMode="text"
-        autoCapitalize="characters"
-        autoComplete="username"
-        mono
-        placeholder="EN121385"
-        helperText="Enter your university ID exactly as printed on your card. Upper and lower case both work."
-        error={errors.universityId?.message}
-        disabled={isSubmitting}
-        {...register("universityId")}
-      />
+        <TextField
+          label="University ID / Registration No"
+          inputMode="text"
+          autoCapitalize="characters"
+          autoComplete="username"
+          mono
+          placeholder="yyxxxxxx"
+          error={errors.universityId?.message}
+          disabled={isSubmitting}
+          {...register("universityId")}
+        />
+      </div>
 
       <TextField
         label="Email address"
@@ -138,28 +139,33 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
         {...register("email")}
       />
 
-      <PasswordField
-        label="Password"
-        autoComplete="new-password"
-        placeholder="Create a password"
-        showLabel="Show password"
-        hideLabel="Hide password"
-        helperText="8 to 128 characters, with at least one letter and one number."
-        error={errors.password?.message}
-        disabled={isSubmitting}
-        {...register("password")}
-      />
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 whitespace-pre-line">
+        <PasswordField
+          label="Password"
+          autoComplete="new-password"
+          placeholder="Create a password"
+          showLabel="Show password"
+          hideLabel="Hide password"
+          helperText={
+            "8 - 128 characters" + 
+            "\nat least one letter and one number"
+          }
+          error={errors.password?.message}
+          disabled={isSubmitting}
+          {...register("password")}
+        />
 
-      <PasswordField
-        label="Confirm password"
-        autoComplete="new-password"
-        placeholder="Re-enter your password"
-        showLabel="Show confirm password"
-        hideLabel="Hide confirm password"
-        error={errors.confirmPassword?.message}
-        disabled={isSubmitting}
-        {...register("confirmPassword")}
-      />
+        <PasswordField
+          label="Confirm password"
+          autoComplete="new-password"
+          placeholder="Re-enter password"
+          showLabel="Show confirm password"
+          hideLabel="Hide confirm password"
+          error={errors.confirmPassword?.message}
+          disabled={isSubmitting}
+          {...register("confirmPassword")}
+        />
+      </div>
 
       <Checkbox
         label="I agree to the UniDesk Terms of Service and Privacy Policy."
@@ -173,7 +179,7 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
         variant="primary"
         fullWidth
         loading={isSubmitting}
-        loadingText="Creating account…"
+        loadingText="Creating Your Account…"
       >
         Create account
       </Button>
