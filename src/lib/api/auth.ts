@@ -4,9 +4,9 @@ import { AuthError, CredentialsSignin } from "next-auth";
 import { redirect } from "next/navigation";
 import { signIn, signOut } from "@/auth";
 import { createDrizzleAuthRepo } from "@/lib/auth/drizzle-repo";
+import { checkPostgresRateLimit, getClientIp } from "@/lib/auth/rate-limit";
 import {
   GENERIC_LOGIN_ERROR,
-  LOCKED_LOGIN_ERROR,
   UNVERIFIED_LOGIN_ERROR,
   requestPasswordResetWithService,
   resetPasswordWithService,
@@ -17,7 +17,9 @@ import {
 } from "@/lib/auth/service";
 import { resendAuthEmailSender } from "@/lib/email/resend";
 import {
+  forgotPasswordSchema,
   loginSchema,
+  signUpSchema,
   type ForgotPasswordFormValues,
   type LoginFormValues,
   type ResetPasswordFormValues,
@@ -34,6 +36,29 @@ export type {
 export async function signUp(
   input: SignUpFormValues,
 ): Promise<AuthServiceResult<SignUpField>> {
+  const parsed = signUpSchema.safeParse(input);
+  if (parsed.success) {
+    const ip = await getClientIp();
+    const [ipAllowed, emailAllowed] = await Promise.all([
+      checkPostgresRateLimit({
+        key: `signup:ip:${ip}`,
+        max: 10,
+        windowMs: 60 * 60_000,
+      }),
+      checkPostgresRateLimit({
+        key: `signup:email:${parsed.data.email}`,
+        max: 5,
+        windowMs: 60 * 60_000,
+      }),
+    ]);
+    if (!ipAllowed || !emailAllowed) {
+      return {
+        ok: false,
+        error: "Too many sign-up attempts. Please try again later.",
+      };
+    }
+  }
+
   return signUpWithService(input, {
     repo: createDrizzleAuthRepo(),
     emailSender: resendAuthEmailSender,
@@ -51,6 +76,23 @@ export async function logIn(
     };
   }
 
+  const ip = await getClientIp();
+  const [ipAllowed, idAllowed] = await Promise.all([
+    checkPostgresRateLimit({
+      key: `login:ip:${ip}`,
+      max: 20,
+      windowMs: 15 * 60_000,
+    }),
+    checkPostgresRateLimit({
+      key: `login:id:${parsed.data.identifier}`,
+      max: 10,
+      windowMs: 15 * 60_000,
+    }),
+  ]);
+  if (!ipAllowed || !idAllowed) {
+    return { ok: false, error: GENERIC_LOGIN_ERROR };
+  }
+
   try {
     await signIn("credentials", {
       identifier: parsed.data.identifier,
@@ -59,9 +101,6 @@ export async function logIn(
     });
   } catch (error) {
     if (error instanceof CredentialsSignin) {
-      if (error.code === "locked") {
-        return { ok: false, error: LOCKED_LOGIN_ERROR };
-      }
       if (error.code === "unverified") {
         return { ok: false, error: UNVERIFIED_LOGIN_ERROR };
       }
@@ -85,6 +124,30 @@ export async function logIn(
 export async function requestPasswordReset(
   input: ForgotPasswordFormValues,
 ): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (parsed.success) {
+    const ip = await getClientIp();
+    const [ipAllowed, emailAllowed] = await Promise.all([
+      checkPostgresRateLimit({
+        key: `reset:ip:${ip}`,
+        max: 10,
+        windowMs: 15 * 60_000,
+      }),
+      checkPostgresRateLimit({
+        key: `reset:email:${parsed.data.email}`,
+        max: 3,
+        windowMs: 15 * 60_000,
+      }),
+    ]);
+    if (!ipAllowed || !emailAllowed) {
+      return {
+        ok: true,
+        message:
+          "If an account exists for that email, we've sent a password reset link.",
+      };
+    }
+  }
+
   return requestPasswordResetWithService(input, {
     repo: createDrizzleAuthRepo(),
     emailSender: resendAuthEmailSender,

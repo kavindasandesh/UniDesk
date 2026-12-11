@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   GENERIC_LOGIN_ERROR,
-  LOCKED_LOGIN_ERROR,
   UNVERIFIED_LOGIN_ERROR,
   authenticateWithService,
   requestPasswordResetWithService,
@@ -144,10 +143,8 @@ describe("backend auth service (Step 3b)", () => {
       },
       { repo, emailSender },
     );
-    expect(dupId.ok).toBe(false);
-    if (!dupId.ok) {
-      expect(dupId.fieldErrors?.universityId).toBeDefined();
-    }
+    expect(dupId.ok).toBe(true);
+    expect(sentUrls).toHaveLength(1);
 
     const dupEmail = await signUpWithService(
       {
@@ -160,10 +157,8 @@ describe("backend auth service (Step 3b)", () => {
       },
       { repo, emailSender },
     );
-    expect(dupEmail.ok).toBe(false);
-    if (!dupEmail.ok) {
-      expect(dupEmail.fieldErrors?.email).toBeDefined();
-    }
+    expect(dupEmail.ok).toBe(true);
+    expect(sentUrls).toHaveLength(1);
   });
 
   it("refuses unverified login, allows ID-or-email login after verification, and locks after 5 failures", async () => {
@@ -226,7 +221,7 @@ describe("backend auth service (Step 3b)", () => {
       { identifier: "EN121", password: "WrongPassword1" },
       { repo, now },
     );
-    expect(fifthFail).toEqual({ ok: false, error: LOCKED_LOGIN_ERROR });
+    expect(fifthFail).toEqual({ ok: false, error: GENERIC_LOGIN_ERROR });
 
     const lockedEvenWithRightPass = await authenticateWithService(
       { identifier: "sahan@uom.lk", password: "Password1" },
@@ -234,7 +229,7 @@ describe("backend auth service (Step 3b)", () => {
     );
     expect(lockedEvenWithRightPass).toEqual({
       ok: false,
-      error: LOCKED_LOGIN_ERROR,
+      error: GENERIC_LOGIN_ERROR,
     });
 
     nowMs += 16 * 60 * 1000;

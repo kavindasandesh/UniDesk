@@ -154,20 +154,17 @@ export async function signUpWithService(
   const { fullName, universityId, email, password } = parsed.data;
 
   const existingId = await deps.repo.findUserByUniversityId(universityId);
-  if (existingId) {
-    return {
-      ok: false,
-      error: TAKEN_UNIVERSITY_ID_ERROR,
-      fieldErrors: { universityId: TAKEN_UNIVERSITY_ID_ERROR },
-    };
-  }
-
   const existingEmail = await deps.repo.findUserByEmail(email);
-  if (existingEmail) {
+  if (existingId || existingEmail) {
     return {
-      ok: false,
-      error: "An account with this email address already exists.",
-      fieldErrors: { email: "This email address is already registered." },
+      ok: true,
+      user: {
+        id: "pending",
+        fullName,
+        universityId,
+        email,
+        role: "student",
+      },
     };
   }
 
@@ -225,7 +222,7 @@ export async function authenticateWithService(
   if (user.lockedUntil && user.lockedUntil.getTime() > now.getTime()) {
     return {
       ok: false,
-      error: LOCKED_LOGIN_ERROR,
+      error: GENERIC_LOGIN_ERROR,
     };
   }
 
@@ -240,7 +237,7 @@ export async function authenticateWithService(
 
     return {
       ok: false,
-      error: lockedUntil ? LOCKED_LOGIN_ERROR : GENERIC_LOGIN_ERROR,
+      error: GENERIC_LOGIN_ERROR,
     };
   }
 

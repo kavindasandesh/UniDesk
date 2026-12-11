@@ -129,3 +129,15 @@ export const auditLogs = pgTable("audit_logs", {
     .defaultNow()
     .notNull(),
 });
+
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    key: text("key").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index("rate_limits_key_created_idx").on(t.key, t.createdAt)],
+);
