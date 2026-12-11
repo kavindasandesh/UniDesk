@@ -78,7 +78,6 @@ export default function DashboardPage() {
     savedIds,
     profileSetup,
     saveProfileSetup,
-    reopenProfileSetup,
   } = useCareerState();
 
   const [role, setRole] = useState<UserIdentityRole>(profileSetup.role);
@@ -129,28 +128,15 @@ export default function DashboardPage() {
         <div className="flex flex-col gap-1">
           <p className="font-mono text-[12px] text-[var(--text-muted)]">
             {profileSetup.completed
-              ? `${profileSetup.faculty} · ${profileSetup.university} · EN121385`
-              : "EN121385 · First login setup"}
+              ? `${profileSetup.faculty} · ${profileSetup.university}`
+              : ""}
           </p>
           <h1 className="text-[28px] font-bold leading-tight tracking-tight text-[var(--text)] sm:text-[32px]">
-            Welcome back, Kavinda
+            Welcome Back.. Kavinda
           </h1>
-          <p className="prose-measure text-[16px] text-[var(--text-muted)]">
-            Stay ahead of industrial training, internship, and graduate closing
-            dates across Sri Lanka.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {profileSetup.completed && (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={reopenProfileSetup}
-            >
-              Edit profile
-            </Button>
-          )}
           <Link
             href="/career-hub"
             className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[8px] bg-[var(--accent)] px-5 py-2.5 text-[16px] font-semibold text-[var(--on-accent)] no-underline transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
@@ -165,18 +151,14 @@ export default function DashboardPage() {
           <Card className="flex flex-col gap-5 p-6">
             <div className="flex flex-col gap-1">
               <span className="w-fit rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-0.5 font-mono text-[12px] text-[var(--text-muted)]">
-                First-time setup
+                First time
               </span>
               <h2
                 id="profile-setup-heading"
                 className="mt-1 text-[20px] font-semibold text-[var(--text)]"
               >
-                Before getting started, set up your profile
+                Before Getting Started.. Set Up Your Profile
               </h2>
-              <p className="text-[14px] text-[var(--text-muted)]">
-                Tell us your university, faculty, and academic year so Career Hub
-                can tailor opportunities for you.
-              </p>
             </div>
 
             <form
@@ -266,7 +248,7 @@ export default function DashboardPage() {
                     htmlFor="setup-faculty"
                     className="text-[14px] font-medium text-[var(--text)]"
                   >
-                    Faculty or school
+                    Faculty / School
                   </label>
                   <select
                     id="setup-faculty"
@@ -288,7 +270,7 @@ export default function DashboardPage() {
                     htmlFor="setup-academic-year"
                     className="text-[14px] font-medium text-[var(--text)]"
                   >
-                    Academic year
+                    Academic Year
                   </label>
                   <select
                     id="setup-academic-year"
@@ -308,7 +290,7 @@ export default function DashboardPage() {
 
               <div className="flex justify-end pt-1">
                 <Button type="submit" variant="primary">
-                  Save profile
+                  Save Profile
                 </Button>
               </div>
             </form>
@@ -323,7 +305,7 @@ export default function DashboardPage() {
         <Card className="flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-[16px] font-semibold text-[var(--text)]">
-              Saved vacancies
+              Saved Vacancies
             </h2>
             <span className="rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[12px] text-[var(--text-muted)]">
               {openVacancies.length} open

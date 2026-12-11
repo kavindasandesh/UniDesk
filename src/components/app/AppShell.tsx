@@ -2,9 +2,10 @@
 
 import { useMemo, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { Sidebar, type SidebarNavItem } from "@/components/ui/Sidebar";
+import { useCareerState } from "@/components/app/CareerStateProvider";
 import { MOCK_VACANCIES } from "@/lib/mock/vacancies";
 
 const COMING_SOON_ITEMS: ReadonlyArray<{
@@ -89,8 +90,10 @@ const COMING_SOON_ITEMS: ReadonlyArray<{
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const activeSection = searchParams.get("section");
+  const { reopenProfileSetup } = useCareerState();
 
   const navItems: SidebarNavItem[] = useMemo(() => {
     const coreItems: SidebarNavItem[] = [
@@ -156,6 +159,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               studentName="Kavinda Perera"
               studentId="EN121385"
               logoutHref="/login"
+              onEditProfile={() => {
+                reopenProfileSetup();
+                if (pathname !== "/dashboard") {
+                  router.push("/dashboard");
+                }
+              }}
               className="min-h-[calc(100vh-48px)]"
             />
           </div>
