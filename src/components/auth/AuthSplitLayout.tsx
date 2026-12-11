@@ -209,10 +209,10 @@ export function AuthSplitLayout({
         className="acrylic-noise pointer-events-none absolute inset-0"
       />
 
-      {/* Localized readability scrim behind copy so WCAG AAA contrast holds over bright wireframe lines */}
+      {/* Localized readability scrim behind copy so WCAG AA/AAA contrast holds over bright portrait highlights */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[340px] w-[420px] max-w-full rounded-full bg-[radial-gradient(closest-side,rgba(15,16,20,0.78)_0%,rgba(15,16,20,0.42)_65%,transparent_100%)]"
+        className="pointer-events-none absolute h-[380px] w-[460px] max-w-full rounded-full bg-[radial-gradient(closest-side,rgba(15,16,20,0.8)_0%,rgba(15,16,20,0.68)_64%,transparent_100%)]"
       />
 
       <span className="relative inline-flex items-center rounded-[999px] border border-[rgba(242,242,240,0.14)] bg-[rgba(15,16,20,0.68)] px-3.5 py-1 font-mono text-[12px] font-medium text-[var(--text-muted)] backdrop-blur-md">
@@ -289,10 +289,10 @@ export function AuthSplitLayout({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/auth-acrylic-bg.jpg"
+            src="/brand/auth-acrylic-bg.png"
             alt=""
-            className={`h-full w-full object-cover object-left-bottom ${
-              isSignUp ? "" : "lg:scale-x-[-1]"
+            className={`h-full w-full scale-[1.02] object-cover object-left ${
+              isSignUp ? "" : "lg:scale-x-[-1.02]"
             }`}
           />
           {/* Subtle inner-seam match blending the artwork edge into #0F1014 */}
