@@ -6,7 +6,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { Sidebar, type SidebarNavItem } from "@/components/ui/Sidebar";
 import { MOCK_VACANCIES } from "@/lib/mock/vacancies";
-import { useCareerState } from "@/components/app/CareerStateProvider";
 
 const COMING_SOON_ITEMS: ReadonlyArray<{
   id: string;
@@ -88,25 +87,10 @@ const COMING_SOON_ITEMS: ReadonlyArray<{
   },
 ];
 
-function getPageTitle(pathname: string, section: string | null): string {
-  if (pathname.startsWith("/career-hub/")) {
-    return "Vacancy Details";
-  }
-  if (pathname.startsWith("/career-hub")) {
-    return "Career Hub";
-  }
-  if (pathname.startsWith("/coming-soon")) {
-    const matched = COMING_SOON_ITEMS.find((item) => item.id === section);
-    return matched ? matched.label : "Coming soon";
-  }
-  return "Dashboard";
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeSection = searchParams.get("section");
-  const { savedCount } = useCareerState();
 
   const navItems: SidebarNavItem[] = useMemo(() => {
     const coreItems: SidebarNavItem[] = [
@@ -162,8 +146,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     [navItems],
   );
 
-  const pageTitle = getPageTitle(pathname, activeSection);
-
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <div className="mx-auto flex min-h-screen w-full max-w-[1440px] gap-4 px-4 py-4 pb-24 lg:px-6 lg:py-6 lg:pb-6">
@@ -173,45 +155,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               items={navItems}
               studentName="Kavinda Perera"
               studentId="EN121385"
+              logoutHref="/login"
               className="min-h-[calc(100vh-48px)]"
             />
           </div>
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <header className="flex min-h-[64px] items-center justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-3">
-              <div className="lg:hidden">
-                <Logo variant="icon" size="sm" href="/dashboard" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-mono text-[12px] text-[var(--text-muted)]">
-                  UniDesk · Student Workspace
-                </span>
-                <span className="text-[16px] font-semibold text-[var(--text)]">
-                  {pageTitle}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Link
-                href="/career-hub"
-                className="hidden min-h-[44px] items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] sm:inline-flex"
-              >
-                <span>Saved</span>
-                <span className="inline-flex min-w-[24px] items-center justify-center rounded-[999px] border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[12px] text-[var(--text)]">
-                  {savedCount}
-                </span>
-              </Link>
-
-              <Link
-                href="/login"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
-              >
-                Log out
-              </Link>
-            </div>
+          <header className="flex min-h-[56px] items-center justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 lg:hidden">
+            <Logo variant="lockup" size="sm" href="/dashboard" />
+            <Link
+              href="/login"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+            >
+              Log out
+            </Link>
           </header>
 
           <main className="min-w-0 flex-1">{children}</main>

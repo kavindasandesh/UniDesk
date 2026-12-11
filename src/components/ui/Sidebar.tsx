@@ -20,6 +20,7 @@ export interface SidebarProps {
   onCollapsedChange?: (collapsed: boolean) => void;
   studentName?: string;
   studentId?: string;
+  logoutHref?: string;
   ariaLabel?: string;
   className?: string;
 }
@@ -110,11 +111,13 @@ export function Sidebar({
   onCollapsedChange,
   studentName = "Kavinda Perera",
   studentId = "EN121385",
+  logoutHref,
   ariaLabel = "Primary navigation",
   className = "",
 }: SidebarProps) {
   const [uncontrolledCollapsed, setUncontrolledCollapsed] =
     useState(defaultCollapsed);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const isCollapsed = controlledCollapsed ?? uncontrolledCollapsed;
 
@@ -221,25 +224,109 @@ export function Sidebar({
         </nav>
       </div>
 
-      <div
-        className={`mt-6 flex items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-2.5 ${
-          isCollapsed ? "justify-center" : "gap-3"
-        }`}
-      >
-        <span
-          aria-hidden="true"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[999px] border border-[var(--border)] bg-[var(--bg)] font-mono text-[12px] font-medium text-[var(--text)]"
-        >
-          {initials || "ST"}
-        </span>
-        {!isCollapsed && (
-          <div className="min-w-0">
-            <p className="truncate text-[14px] font-medium text-[var(--text)]">
-              {studentName}
-            </p>
-            <p className="truncate font-mono text-[12px] text-[var(--text-muted)]">
-              {studentId}
-            </p>
+      <div className="relative mt-6">
+        {logoutHref && profileMenuOpen && (
+          <div
+            role="region"
+            aria-label="Account actions"
+            className="mb-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-1.5 shadow-lg"
+          >
+            <Link
+              href={logoutHref}
+              className={`flex min-h-[44px] min-w-[44px] items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                isCollapsed ? "justify-center" : "gap-2.5"
+              }`}
+              aria-label="Log out"
+              title="Log out"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                className="h-4 w-4 shrink-0"
+              >
+                <path
+                  d="M7.5 3.5H5A1.5 1.5 0 0 0 3.5 5v10A1.5 1.5 0 0 0 5 16.5h2.5M12.5 13.5 16 10l-3.5-3.5M16 10H7.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {!isCollapsed && <span>Log out</span>}
+            </Link>
+          </div>
+        )}
+
+        {logoutHref ? (
+          <button
+            type="button"
+            onClick={() => setProfileMenuOpen((prev) => !prev)}
+            aria-expanded={profileMenuOpen}
+            aria-label={
+              isCollapsed ? `${studentName} ${studentId} account menu` : undefined
+            }
+            className={`flex min-h-[44px] w-full items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-2.5 text-left cursor-pointer transition-colors duration-150 hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+              isCollapsed ? "justify-center" : "gap-3"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[999px] border border-[var(--border)] bg-[var(--bg)] font-mono text-[12px] font-medium text-[var(--text)]"
+            >
+              {initials || "ST"}
+            </span>
+            {!isCollapsed && (
+              <>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-medium text-[var(--text)]">
+                    {studentName}
+                  </p>
+                  <p className="truncate font-mono text-[12px] text-[var(--text-muted)]">
+                    {studentId}
+                  </p>
+                </div>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
+                    profileMenuOpen ? "rotate-180" : ""
+                  }`}
+                >
+                  <path
+                    d="m5 12 5-5 5 5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </>
+            )}
+          </button>
+        ) : (
+          <div
+            className={`flex items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-2.5 ${
+              isCollapsed ? "justify-center" : "gap-3"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[999px] border border-[var(--border)] bg-[var(--bg)] font-mono text-[12px] font-medium text-[var(--text)]"
+            >
+              {initials || "ST"}
+            </span>
+            {!isCollapsed && (
+              <div className="min-w-0">
+                <p className="truncate text-[14px] font-medium text-[var(--text)]">
+                  {studentName}
+                </p>
+                <p className="truncate font-mono text-[12px] text-[var(--text-muted)]">
+                  {studentId}
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>

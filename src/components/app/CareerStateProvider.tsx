@@ -13,6 +13,20 @@ import {
   type ApplicationStatus,
 } from "@/lib/mock/vacancies";
 
+export type UserIdentityRole =
+  | "A student"
+  | "A lecturer"
+  | "A mentor or alumni";
+
+export interface StudentProfileSetup {
+  role: UserIdentityRole;
+  university: string;
+  country: string;
+  faculty: string;
+  academicYear: string;
+  completed: boolean;
+}
+
 export interface TrackedApplication {
   vacancyId: string;
   status: ApplicationStatus;
@@ -30,6 +44,9 @@ interface CareerStateContextValue {
   summaryCounts: Record<ApplicationStatus, number>;
   savedCount: number;
   trackedCount: number;
+  profileSetup: StudentProfileSetup;
+  saveProfileSetup: (next: Omit<StudentProfileSetup, "completed">) => void;
+  reopenProfileSetup: () => void;
 }
 
 const CareerStateContext = createContext<CareerStateContextValue | null>(null);
@@ -61,6 +78,25 @@ export function CareerStateProvider({ children }: { children: ReactNode }) {
   const [savedIds, setSavedIds] = useState<string[]>([...INITIAL_SAVED_IDS]);
   const [trackedApplications, setTrackedApplications] =
     useState<Record<string, TrackedApplication>>(INITIAL_TRACKED);
+  const [profileSetup, setProfileSetup] = useState<StudentProfileSetup>({
+    role: "A student",
+    university: "",
+    country: "Sri Lanka",
+    faculty: "",
+    academicYear: "",
+    completed: false,
+  });
+
+  const saveProfileSetup = useCallback(
+    (next: Omit<StudentProfileSetup, "completed">) => {
+      setProfileSetup({ ...next, completed: true });
+    },
+    [],
+  );
+
+  const reopenProfileSetup = useCallback(() => {
+    setProfileSetup((prev) => ({ ...prev, completed: false }));
+  }, []);
 
   const isSaved = useCallback(
     (vacancyId: string) => savedIds.includes(vacancyId),
@@ -132,6 +168,9 @@ export function CareerStateProvider({ children }: { children: ReactNode }) {
       summaryCounts,
       savedCount: savedIds.length,
       trackedCount: Object.keys(trackedApplications).length,
+      profileSetup,
+      saveProfileSetup,
+      reopenProfileSetup,
     }),
     [
       savedIds,
@@ -142,6 +181,9 @@ export function CareerStateProvider({ children }: { children: ReactNode }) {
       trackApplication,
       untrackApplication,
       summaryCounts,
+      profileSetup,
+      saveProfileSetup,
+      reopenProfileSetup,
     ],
   );
 

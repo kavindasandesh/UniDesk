@@ -2,18 +2,41 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("Step 2: Dashboard and Career Hub", () => {
-  test("dashboard renders greeting, saved count, application summary, and upcoming deadlines", async ({
+  test("dashboard renders greeting, first-login profile setup, saved count, and sidebar logout", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/dashboard");
 
     await expect(
       page.getByRole("heading", { name: /Welcome back, Kavinda/i }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "Before getting started, set up your profile",
+      }),
+    ).toBeVisible();
+
+    await page.getByLabel("University").selectOption("University of Moratuwa");
+    await page.getByLabel("Faculty or school").selectOption("Engineering");
+    await page.getByLabel("Academic year").selectOption("3rd Year");
+    await page.getByRole("button", { name: "Save profile" }).click();
+
+    await expect(
+      page.getByText("Engineering · University of Moratuwa · EN121385"),
+    ).toBeVisible();
     await expect(page.getByTestId("dashboard-saved-count")).toHaveText("2");
     await expect(
       page.getByRole("heading", { name: "Upcoming deadlines" }),
     ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: /Kavinda Perera/i })
+      .click();
+    await expect(page.getByRole("link", { name: "Log out" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
   });
 
   test("search, type filter, field filter, and sort work on Career Hub mock data", async ({
