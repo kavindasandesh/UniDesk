@@ -54,6 +54,20 @@ function mapEvent(
 
 export function createDrizzleApplicationRepo(): ApplicationRepository {
   return {
+    async isPublishedVacancy(vacancyId) {
+      const [row] = await db
+        .select({ id: vacancies.id })
+        .from(vacancies)
+        .where(
+          and(
+            eq(vacancies.id, vacancyId),
+            eq(vacancies.status, "published"),
+          ),
+        )
+        .limit(1);
+      return Boolean(row);
+    },
+
     async listSavedVacancyIds(userId) {
       const rows = await db
         .select({ vacancyId: vacancySaves.vacancyId })
@@ -89,7 +103,13 @@ export function createDrizzleApplicationRepo(): ApplicationRepository {
           vacancyDeadline: vacancies.deadline,
         })
         .from(applications)
-        .leftJoin(vacancies, eq(applications.vacancyId, vacancies.id))
+        .leftJoin(
+          vacancies,
+          and(
+            eq(applications.vacancyId, vacancies.id),
+            eq(vacancies.status, "published"),
+          ),
+        )
         .where(eq(applications.userId, userId))
         .orderBy(desc(applications.updatedAt));
 

@@ -14,7 +14,12 @@ import {
   type StudentActor,
 } from "@/lib/applications/service";
 
-function createInMemoryApplicationRepo(): {
+const PUB_VAC_ID = "00000000-0000-4000-8000-000000000001";
+const DRAFT_VAC_ID = "00000000-0000-4000-8000-000000000002";
+
+function createInMemoryApplicationRepo(
+  publishedIds: Set<string> = new Set([PUB_VAC_ID]),
+): {
   repo: ApplicationRepository;
   apps: DbApplicationRecord[];
   events: DbApplicationEventRecord[];
@@ -25,6 +30,9 @@ function createInMemoryApplicationRepo(): {
   let seq = 1;
 
   const repo: ApplicationRepository = {
+    async isPublishedVacancy(vacancyId) {
+      return publishedIds.has(vacancyId);
+    },
     async listSavedVacancyIds(userId) {
       return Array.from(saves)
         .filter((k) => k.startsWith(`${userId}:`))
@@ -164,17 +172,17 @@ describe("backend applications tracker (Step 3d)", () => {
   it("records an application_events row on creation and each status change, and isolates saved vacancies", async () => {
     const { repo, events } = createInMemoryApplicationRepo();
 
-    await saveVacancyWithService(STUDENT_A, "vac-1", repo);
+    await saveVacancyWithService(STUDENT_A, PUB_VAC_ID, repo);
     expect(await listSavedVacancyIdsWithService(STUDENT_A, repo)).toEqual({
       ok: true,
-      data: ["vac-1"],
+      data: [PUB_VAC_ID],
     });
     expect(await listSavedVacancyIdsWithService(STUDENT_B, repo)).toEqual({
       ok: true,
       data: [],
     });
 
-    await unsaveVacancyWithService(STUDENT_A, "vac-1", repo);
+    await unsaveVacancyWithService(STUDENT_A, PUB_VAC_ID, repo);
     expect(await listSavedVacancyIdsWithService(STUDENT_A, repo)).toEqual({
       ok: true,
       data: [],
@@ -208,5 +216,34 @@ describe("backend applications tracker (Step 3d)", () => {
     expect(
       events.map((e) => `${e.fromStatus ?? "none"}->${e.toStatus}`),
     ).toEqual(["none->saved", "saved->applied", "applied->interview"]);
+  });
+
+  it("rejects invalid UUIDs, unpublished vacancies, and non-HTTP(S) external URLs", async () => {
+    const { repo } = createInMemoryApplicationRepo();
+
+    const badUuid = await saveVacancyWithService(STUDENT_A, "not-a-uuid", repo);
+    expect(badUuid).toEqual({ ok: false, error: "Invalid vacancy ID.", status: 400 });
+
+    const draftSave = await saveVacancyWithService(STUDENT_A, DRAFT_VAC_ID, repo);
+    expect(draftSave).toEqual({ ok: false, error: "Vacancy not found.", status: 404 });
+
+    const draftTrack = await trackApplicationWithService(
+      STUDENT_A,
+      { vacancyId: DRAFT_VAC_ID, status: "saved" },
+      repo,
+    );
+    expect(draftTrack).toEqual({ ok: false, error: "Vacancy not found.", status: 404 });
+
+    const xssUrl = await trackApplicationWithService(
+      STUDENT_A,
+      {
+        externalTitle: "Role",
+        externalCompany: "Co",
+        externalUrl: "javascript:alert(1)",
+        status: "saved",
+      },
+      repo,
+    );
+    expect(xssUrl.ok).toBe(false);
   });
 });

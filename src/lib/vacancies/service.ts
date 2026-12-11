@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   logoUploadRequestSchema,
   vacancyFilterSchema,
@@ -126,10 +127,11 @@ export async function getPublicVacancyWithService(
   id: string,
   repo: VacancyRepository,
 ): Promise<DbVacancyRecord | null> {
-  if (!id.trim()) {
+  const parsedId = z.string().uuid().safeParse(id.trim());
+  if (!parsedId.success) {
     return null;
   }
-  const row = await repo.findById(id);
+  const row = await repo.findById(parsedId.data);
   if (!row || row.status !== "published") {
     return null;
   }

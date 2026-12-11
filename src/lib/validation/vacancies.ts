@@ -23,6 +23,24 @@ export const ALLOWED_LOGO_MIME_TYPES = [
 
 export const MAX_LOGO_BYTES = 1_048_576; // 1 MB
 
+const R2_LOGO_KEY_REGEX = /^logos\/[0-9a-f-]{36}\.(png|jpg|webp)$/;
+
+function isValidLogoUrl(value: string): boolean {
+  if (R2_LOGO_KEY_REGEX.test(value)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(value);
+    return (
+      parsed.protocol === "https:" &&
+      (parsed.hostname.endsWith(".r2.dev") ||
+        parsed.hostname.endsWith(".r2.cloudflarestorage.com"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const vacancyFilterSchema = z.object({
   q: z.string().trim().max(120).optional(),
   type: z.enum(VACANCY_TYPES).optional(),
@@ -56,7 +74,14 @@ export const vacancyInputSchema = z.object({
       (url) => url.startsWith("https://") || url.startsWith("http://"),
       "Application URL must start with https:// or http://.",
     ),
-  logoUrl: z.string().trim().max(500).optional().nullable().or(z.literal("")),
+  logoUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(isValidLogoUrl, "Logo must be an uploaded R2 key or https:// R2 URL.")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
 });
 
 export const vacancyStatusSchema = z.enum(VACANCY_STATUSES);

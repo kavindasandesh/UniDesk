@@ -56,7 +56,7 @@ function createInMemoryVacancyRepo(): {
     async createDraft(input) {
       const now = new Date();
       const record: DbVacancyRecord = {
-        id: `vac-${seq++}`,
+        id: `00000000-0000-4000-8000-${String(seq++).padStart(12, "0")}`,
         title: input.title,
         company: input.company,
         type: input.type,

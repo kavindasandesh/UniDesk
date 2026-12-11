@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { db } from "@/db";
 import { applications, users, vacancies } from "@/db/schema";
 import type { CronReminderDeps } from "@/lib/cron/reminders";
+import { escapeHtml } from "@/lib/email/html";
 
 export function createDefaultCronDeps(): CronReminderDeps {
   return {
@@ -59,6 +60,10 @@ export function createDefaultCronDeps(): CronReminderDeps {
       }
       const resend = new Resend(apiKey);
       const from = process.env.EMAIL_FROM || "onboarding@resend.dev";
+      const safeName = escapeHtml(row.userFullName);
+      const safeRole = escapeHtml(row.roleTitle);
+      const safeCompany = escapeHtml(row.companyName);
+      const safeDeadline = escapeHtml(row.deadline);
       await resend.emails.send({
         from,
         to: row.userEmail,
@@ -66,8 +71,8 @@ export function createDefaultCronDeps(): CronReminderDeps {
         html: `
           <div style="font-family: Inter, Arial, sans-serif; color: #0F1014; line-height: 1.6;">
             <h2>Closing Date Reminder</h2>
-            <p>Hi ${row.userFullName},</p>
-            <p>Your tracked application for <strong>${row.roleTitle}</strong> at <strong>${row.companyName}</strong> has a deadline on <strong>${row.deadline}</strong>.</p>
+            <p>Hi ${safeName},</p>
+            <p>Your tracked application for <strong>${safeRole}</strong> at <strong>${safeCompany}</strong> has a deadline on <strong>${safeDeadline}</strong>.</p>
             <p>Log in to UniDesk to review your notes and submit on time.</p>
           </div>
         `,

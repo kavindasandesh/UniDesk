@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   trackApplicationSchema,
   updateApplicationStatusSchema,
@@ -37,6 +38,7 @@ export interface DbApplicationEventRecord {
 }
 
 export interface ApplicationRepository {
+  isPublishedVacancy(vacancyId: string): Promise<boolean>;
   listSavedVacancyIds(userId: string): Promise<string[]>;
   saveVacancy(userId: string, vacancyId: string): Promise<void>;
   unsaveVacancy(userId: string, vacancyId: string): Promise<void>;
@@ -109,11 +111,16 @@ export async function saveVacancyWithService(
 ): Promise<ApplicationServiceResult<{ vacancyId: string }>> {
   const authCheck = requireStudent(actor);
   if (!authCheck.ok) return authCheck;
-  if (!vacancyId.trim()) {
-    return { ok: false, error: "Vacancy ID is required.", status: 400 };
+  const parsedId = z.string().uuid().safeParse(vacancyId.trim());
+  if (!parsedId.success) {
+    return { ok: false, error: "Invalid vacancy ID.", status: 400 };
   }
-  await repo.saveVacancy(authCheck.userId, vacancyId);
-  return { ok: true, data: { vacancyId } };
+  const published = await repo.isPublishedVacancy(parsedId.data);
+  if (!published) {
+    return { ok: false, error: "Vacancy not found.", status: 404 };
+  }
+  await repo.saveVacancy(authCheck.userId, parsedId.data);
+  return { ok: true, data: { vacancyId: parsedId.data } };
 }
 
 export async function unsaveVacancyWithService(
@@ -123,8 +130,12 @@ export async function unsaveVacancyWithService(
 ): Promise<ApplicationServiceResult<{ vacancyId: string }>> {
   const authCheck = requireStudent(actor);
   if (!authCheck.ok) return authCheck;
-  await repo.unsaveVacancy(authCheck.userId, vacancyId);
-  return { ok: true, data: { vacancyId } };
+  const parsedId = z.string().uuid().safeParse(vacancyId.trim());
+  if (!parsedId.success) {
+    return { ok: false, error: "Invalid vacancy ID.", status: 400 };
+  }
+  await repo.unsaveVacancy(authCheck.userId, parsedId.data);
+  return { ok: true, data: { vacancyId: parsedId.data } };
 }
 
 export async function listApplicationsWithService(
@@ -152,6 +163,13 @@ export async function trackApplicationWithService(
       error: parsed.error.issues[0]?.message ?? "Invalid application details.",
       status: 400,
     };
+  }
+
+  if (parsed.data.vacancyId) {
+    const published = await repo.isPublishedVacancy(parsed.data.vacancyId);
+    if (!published) {
+      return { ok: false, error: "Vacancy not found.", status: 404 };
+    }
   }
 
   const created = await repo.createApplication(authCheck.userId, {

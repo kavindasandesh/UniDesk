@@ -18,7 +18,7 @@ declare module "next-auth" {
 }
 
 export const authConfig = {
-  trustHost: true,
+  trustHost: process.env.NODE_ENV !== "production",
   session: {
     strategy: "jwt",
   },
