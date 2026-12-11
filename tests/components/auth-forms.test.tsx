@@ -30,7 +30,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
     render(<SignUpForm onRegister={mockRegister} />);
 
     await user.type(screen.getByLabelText("Full name"), "Nethmi Silva");
-    await user.type(screen.getByLabelText("University ID"), "en121");
+    await user.type(screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i), "en121");
     await user.type(screen.getByLabelText("Email address"), "nethmi@uom.lk");
     await user.type(screen.getByLabelText("Password"), "SecurePass1");
     await user.type(screen.getByLabelText("Confirm password"), "SecurePass1");
@@ -90,7 +90,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
 
     const { unmount } = render(<SignUpForm />);
     await user.type(screen.getByLabelText("Full name"), "Kavinda Perera");
-    await user.type(screen.getByLabelText("University ID"), "en121385");
+    await user.type(screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i), "en121385");
     await user.type(screen.getByLabelText("Email address"), "new@uom.lk");
     await user.type(screen.getByLabelText("Password"), "SecurePass1");
     await user.type(screen.getByLabelText("Confirm password"), "SecurePass1");
@@ -103,7 +103,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
 
     const alert = await screen.findByRole("alert", {}, { timeout: 2500 });
     expect(alert).toHaveTextContent(TAKEN_UNIVERSITY_ID_ERROR);
-    expect(screen.getByLabelText("University ID")).toHaveFocus();
+    expect(screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i)).toHaveFocus();
     unmount();
 
     render(<LoginForm />);
@@ -133,7 +133,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
     await user.type(screen.getByLabelText("Full name"), "Kasun Jayawardena");
     await user.click(screen.getByRole("button", { name: "Create account" }));
     await waitFor(() => {
-      expect(screen.getByLabelText("University ID")).toHaveFocus();
+      expect(screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i)).toHaveFocus();
     });
   });
 
@@ -160,7 +160,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
     await user.keyboard("Kasun Jayawardena");
 
     await user.tab();
-    expect(screen.getByLabelText("University ID")).toHaveFocus();
+    expect(screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i)).toHaveFocus();
     await user.keyboard("en-999");
 
     await user.tab();
