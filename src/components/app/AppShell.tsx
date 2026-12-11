@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { Sidebar, type SidebarNavItem } from "@/components/ui/Sidebar";
 import { useCareerState } from "@/components/app/CareerStateProvider";
+import { signOutAction } from "@/lib/api/auth";
 import { MOCK_VACANCIES } from "@/lib/mock/vacancies";
 
 const COMING_SOON_ITEMS: ReadonlyArray<{
@@ -159,6 +160,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               studentName="Kavinda Perera"
               studentId="EN121385"
               logoutHref="/login"
+              onLogout={() => {
+                void signOutAction();
+              }}
               onEditProfile={() => {
                 reopenProfileSetup();
                 if (pathname !== "/dashboard") {

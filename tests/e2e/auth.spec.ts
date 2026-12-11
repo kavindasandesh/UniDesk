@@ -166,63 +166,29 @@ for (const route of AUTH_ROUTES) {
   }
 }
 
-test("sign up with en-999 then log in with EN999, en999, and EN 999", async ({
+test("unauthenticated access to /dashboard redirects to /login", async ({
   page,
 }) => {
-  await page.goto("/signup");
-
-  await page.getByLabel("Full name").fill("Sahan Wickrama");
-  await page.getByLabel(/^University ID(?: \/ Registration No)?$/i).fill("en-999");
-  await page.getByLabel("Email address").fill("sahan999@uom.lk");
-  await page.getByLabel("Password", { exact: true }).fill("UniPass999");
-  await page.getByLabel("Confirm password", { exact: true }).fill("UniPass999");
-  await page
-    .getByRole("checkbox", {
-      name: /I agree to the UniDesk Terms of Service and Privacy Policy/i,
-    })
-    .check();
-  await page.getByRole("button", { name: "Create account" }).click();
-
-  await expect(page.getByRole("status")).toHaveText(
-    "Account created for Sahan Wickrama (EN999).",
-  );
-
-  // Navigate via SPA Link so the in-memory mock user store persists
-  await page.getByRole("link", { name: "Log in" }).first().click();
-  await expect(page).toHaveURL(/\/login$/);
-
-  for (const variant of ["EN999", "en999", "EN 999"]) {
-    await page.getByLabel("University ID or email").fill(variant);
-    await page.getByLabel("Password", { exact: true }).fill("UniPass999");
-    await page.getByRole("button", { name: "Log in" }).click();
-    await expect(page.getByRole("status")).toHaveText(
-      "Signed in as Sahan Wickrama (EN999).",
-    );
-  }
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fdashboard/);
 });
 
-test("sign up with EN121385 and en121385 both fail as taken", async ({
+test("forgot-password and reset-password render validation and missing-token states", async ({
   page,
 }) => {
-  await page.goto("/signup");
+  await page.goto("/forgot-password");
+  await expect(
+    page.getByRole("heading", { name: /Reset Your Password/i }),
+  ).toBeVisible();
+  await page.getByLabel("Email address").fill("not-an-email");
+  await page.getByRole("button", { name: /Send Reset Link/i }).click();
+  await expect(page.locator("form").getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText(/valid email/i)).toBeVisible();
 
-  for (const takenId of ["EN121385", "en121385"]) {
-    await page.getByLabel("Full name").fill("Another Student");
-    await page.getByLabel(/^University ID(?: \/ Registration No)?$/i).fill(takenId);
-    await page.getByLabel("Email address").fill("another@uom.lk");
-    await page.getByLabel("Password", { exact: true }).fill("UniPass999");
-    await page.getByLabel("Confirm password", { exact: true }).fill("UniPass999");
-    await page
-      .getByRole("checkbox", {
-        name: /I agree to the UniDesk Terms of Service and Privacy Policy/i,
-      })
-      .check();
-    await page.getByRole("button", { name: "Create account" }).click();
-
-    await expect(page.locator("form").getByRole("alert")).toHaveText(
-      "This university ID is already registered. If it is yours, log in or reset your password.",
-    );
-  }
+  await page.goto("/reset-password");
+  await expect(
+    page.getByText("This password reset link is missing a token."),
+  ).toBeVisible();
 });
 
 test("university ID and email never appear in localStorage, console, or URL", async ({
@@ -247,8 +213,10 @@ test("university ID and email never appear in localStorage, console, or URL", as
       name: /I agree to the UniDesk Terms of Service and Privacy Policy/i,
     })
     .check();
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("status")).toContainText(sensitiveId);
+  await page.getByRole("button", { name: /Create account/i }).click();
+  await expect(
+    page.getByRole("button", { name: /Create account/i }),
+  ).toBeEnabled();
 
   const storageDump = await page.evaluate(() => ({
     local: JSON.stringify(window.localStorage),

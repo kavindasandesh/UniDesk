@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUp, type AuthResult, type SignUpField } from "@/lib/api/auth";
-import type { MockUserPublic } from "@/lib/mock/users";
+import type { PublicAuthUser } from "@/lib/auth/service";
 import {
   signUpSchema,
   type SignUpFormValues,
@@ -33,7 +33,7 @@ const SIGNUP_FIELD_ORDER: readonly SignUpField[] = [
 
 export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
-  const [createdUser, setCreatedUser] = useState<MockUserPublic | null>(null);
+  const [createdUser, setCreatedUser] = useState<PublicAuthUser | null>(null);
 
   const {
     register,
@@ -101,7 +101,8 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
         >
           Account created for{" "}
           <span className="font-semibold">{createdUser.fullName}</span> (
-          <span className="font-mono">{createdUser.universityId}</span>).
+          <span className="font-mono">{createdUser.universityId}</span>). Check
+          your email to verify your account before logging in.
         </div>
       )}
 
@@ -181,7 +182,7 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
         loading={isSubmitting}
         loadingText="Creating Your Account…"
       >
-        Create account
+        Create Account
       </Button>
     </form>
   );

@@ -1,16 +1,22 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/api/auth", () => ({
+  signUp: vi.fn(),
+  logIn: vi.fn(),
+}));
+
 import { LoginForm } from "@/components/auth/LoginForm";
 import { SignUpForm } from "@/components/auth/SignUpForm";
 import { PasswordField } from "@/components/ui/PasswordField";
 import {
   GENERIC_LOGIN_ERROR,
   TAKEN_UNIVERSITY_ID_ERROR,
-  type AuthResult,
+  type AuthServiceResult as AuthResult,
   type LoginField,
   type SignUpField,
-} from "@/lib/api/auth";
+} from "@/lib/auth/service";
 
 describe("SignUpForm & LoginForm component behaviour", () => {
   it("accepts 'en121' on sign-up without validation error", async () => {
@@ -23,6 +29,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
           fullName: "Nethmi Silva",
           universityId: "EN121",
           email: "nethmi@uom.lk",
+          role: "student",
         },
       }),
     );
@@ -39,7 +46,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
         name: /I agree to the UniDesk Terms of Service and Privacy Policy/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await user.click(screen.getByRole("button", { name: /Create account/i }));
 
     expect(
       await screen.findByRole("status"),
@@ -59,6 +66,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
           fullName: "Amaya Fernando",
           universityId: "EN121",
           email: "amaya@unidesk.lk",
+          role: "student",
         },
       }),
     );
@@ -67,7 +75,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
 
     const identifierInput = screen.getByLabelText("University ID or email");
     const passwordInput = screen.getByLabelText("Password");
-    const submitButton = screen.getByRole("button", { name: "Log in" });
+    const submitButton = screen.getByRole("button", { name: /Log in/i });
 
     for (const variant of ["EN121", "en121", "En121"]) {
       await user.clear(identifierInput);
@@ -88,7 +96,15 @@ describe("SignUpForm & LoginForm component behaviour", () => {
   it("shows the taken ID message on sign-up and generic error on login failure", async () => {
     const user = userEvent.setup();
 
-    const { unmount } = render(<SignUpForm />);
+    const mockTakenRegister = vi.fn(
+      async (): Promise<AuthResult<SignUpField>> => ({
+        ok: false,
+        error: TAKEN_UNIVERSITY_ID_ERROR,
+        fieldErrors: { universityId: TAKEN_UNIVERSITY_ID_ERROR },
+      }),
+    );
+
+    const { unmount } = render(<SignUpForm onRegister={mockTakenRegister} />);
     await user.type(screen.getByLabelText("Full name"), "Kavinda Perera");
     await user.type(screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i), "en121385");
     await user.type(screen.getByLabelText("Email address"), "new@uom.lk");
@@ -99,20 +115,27 @@ describe("SignUpForm & LoginForm component behaviour", () => {
         name: /I agree to the UniDesk Terms of Service and Privacy Policy/i,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await user.click(screen.getByRole("button", { name: /Create account/i }));
 
     const alert = await screen.findByRole("alert", {}, { timeout: 2500 });
     expect(alert).toHaveTextContent(TAKEN_UNIVERSITY_ID_ERROR);
     expect(screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i)).toHaveFocus();
     unmount();
 
-    render(<LoginForm />);
+    const mockFailedLogin = vi.fn(
+      async (): Promise<AuthResult<LoginField>> => ({
+        ok: false,
+        error: GENERIC_LOGIN_ERROR,
+      }),
+    );
+
+    render(<LoginForm onAuthenticate={mockFailedLogin} />);
     await user.type(
       screen.getByLabelText("University ID or email"),
       "unknown999",
     );
     await user.type(screen.getByLabelText("Password"), "WrongPass1");
-    await user.click(screen.getByRole("button", { name: "Log in" }));
+    await user.click(screen.getByRole("button", { name: /Log in/i }));
 
     const loginAlert = await screen.findByRole("alert", {}, { timeout: 2500 });
     expect(loginAlert).toHaveTextContent(GENERIC_LOGIN_ERROR);
@@ -121,17 +144,30 @@ describe("SignUpForm & LoginForm component behaviour", () => {
 
   it("moves focus to the first invalid field after a failed submit", async () => {
     const user = userEvent.setup();
-    render(<SignUpForm />);
+    const mockKeyboardRegister = vi.fn(
+      async (): Promise<AuthResult<SignUpField>> => ({
+        ok: true,
+        user: {
+          id: "u-kb-1",
+          fullName: "Kasun Jayawardena",
+          universityId: "EN999",
+          email: "kasun@uom.lk",
+          role: "student",
+        },
+      }),
+    );
+
+    render(<SignUpForm onRegister={mockKeyboardRegister} />);
 
     // Leave fullName empty and submit -> focus moves to fullName
-    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await user.click(screen.getByRole("button", { name: /Create account/i }));
     await waitFor(() => {
       expect(screen.getByLabelText("Full name")).toHaveFocus();
     });
 
     // Fill fullName, leave universityId empty -> focus moves to universityId
     await user.type(screen.getByLabelText("Full name"), "Kasun Jayawardena");
-    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await user.click(screen.getByRole("button", { name: /Create account/i }));
     await waitFor(() => {
       expect(screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i)).toHaveFocus();
     });
@@ -154,7 +190,20 @@ describe("SignUpForm & LoginForm component behaviour", () => {
     ).toHaveAttribute("aria-pressed", "true");
     unmount();
 
-    render(<SignUpForm />);
+    const mockKeyboardRegister = vi.fn(
+      async (): Promise<AuthResult<SignUpField>> => ({
+        ok: true,
+        user: {
+          id: "u-kb-1",
+          fullName: "Kasun Jayawardena",
+          universityId: "EN999",
+          email: "kasun@uom.lk",
+          role: "student",
+        },
+      }),
+    );
+
+    render(<SignUpForm onRegister={mockKeyboardRegister} />);
     await user.tab();
     expect(screen.getByLabelText("Full name")).toHaveFocus();
     await user.keyboard("Kasun Jayawardena");
@@ -193,7 +242,7 @@ describe("SignUpForm & LoginForm component behaviour", () => {
 
     await user.tab();
     expect(
-      screen.getByRole("button", { name: "Create account" }),
+      screen.getByRole("button", { name: /Create account/i }),
     ).toHaveFocus();
     await user.keyboard("{Enter}");
 

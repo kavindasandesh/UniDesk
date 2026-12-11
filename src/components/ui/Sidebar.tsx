@@ -21,6 +21,7 @@ export interface SidebarProps {
   studentName?: string;
   studentId?: string;
   logoutHref?: string;
+  onLogout?: () => void;
   onEditProfile?: () => void;
   ariaLabel?: string;
   className?: string;
@@ -113,6 +114,7 @@ export function Sidebar({
   studentName = "Kavinda Perera",
   studentId = "EN121385",
   logoutHref,
+  onLogout,
   onEditProfile,
   ariaLabel = "Primary navigation",
   className = "",
@@ -263,10 +265,14 @@ export function Sidebar({
               </button>
             )}
 
-            {logoutHref && (
-              <Link
-                href={logoutHref}
-                className={`flex min-h-[44px] min-w-[44px] items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+            {onLogout ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  onLogout();
+                }}
+                className={`flex min-h-[44px] min-w-[44px] w-full items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] cursor-pointer transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
                   isCollapsed ? "justify-center" : "gap-2.5"
                 }`}
                 aria-label="Log out"
@@ -287,7 +293,34 @@ export function Sidebar({
                   />
                 </svg>
                 {!isCollapsed && <span>Log out</span>}
-              </Link>
+              </button>
+            ) : (
+              logoutHref && (
+                <Link
+                  href={logoutHref}
+                  className={`flex min-h-[44px] min-w-[44px] items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                    isCollapsed ? "justify-center" : "gap-2.5"
+                  }`}
+                  aria-label="Log out"
+                  title="Log out"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    className="h-4 w-4 shrink-0"
+                  >
+                    <path
+                      d="M7.5 3.5H5A1.5 1.5 0 0 0 3.5 5v10A1.5 1.5 0 0 0 5 16.5h2.5M12.5 13.5 16 10l-3.5-3.5M16 10H7.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {!isCollapsed && <span>Log out</span>}
+                </Link>
+              )
             )}
           </div>
         )}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { logIn, type AuthResult, type LoginField } from "@/lib/api/auth";
-import type { MockUserPublic } from "@/lib/mock/users";
+import type { PublicAuthUser } from "@/lib/auth/service";
 import {
   loginSchema,
   type LoginFormValues,
@@ -25,7 +25,7 @@ export interface LoginFormProps {
 export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [authenticatedUser, setAuthenticatedUser] =
-    useState<MockUserPublic | null>(null);
+    useState<PublicAuthUser | null>(null);
 
   const {
     register,
@@ -111,7 +111,7 @@ export function LoginForm({ onAuthenticate = logIn }: LoginFormProps) {
         loading={isSubmitting}
         loadingText="Logging In…"
       >
-        Log in
+        Log In
       </Button>
     </form>
   );

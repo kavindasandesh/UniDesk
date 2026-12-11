@@ -1,119 +1,48 @@
+"use server";
+
+import { AuthError, CredentialsSignin } from "next-auth";
+import { redirect } from "next/navigation";
+import { signIn, signOut } from "@/auth";
+import { createDrizzleAuthRepo } from "@/lib/auth/drizzle-repo";
+import {
+  GENERIC_LOGIN_ERROR,
+  LOCKED_LOGIN_ERROR,
+  UNVERIFIED_LOGIN_ERROR,
+  requestPasswordResetWithService,
+  resetPasswordWithService,
+  signUpWithService,
+  type AuthServiceResult,
+  type LoginField,
+  type SignUpField,
+} from "@/lib/auth/service";
+import { resendAuthEmailSender } from "@/lib/email/resend";
 import {
   loginSchema,
-  signUpSchema,
+  type ForgotPasswordFormValues,
   type LoginFormValues,
+  type ResetPasswordFormValues,
   type SignUpFormValues,
 } from "@/lib/validation/auth";
-import {
-  findMockUserByIdentifier,
-  findMockUserConflict,
-  insertMockUser,
-  toPublicMockUser,
-  verifyMockUserSecret,
-  type MockUserPublic,
-} from "@/lib/mock/users";
 
-export const GENERIC_LOGIN_ERROR =
-  "University ID/email or password is incorrect.";
-
-export const TAKEN_UNIVERSITY_ID_ERROR =
-  "This university ID is already registered. If it is yours, log in or reset your password.";
-
-const MOCK_NETWORK_DELAY_MS = 600;
-
-export type AuthFieldErrors<TFields extends string> = Partial<
-  Record<TFields, string>
->;
-
-export type AuthResult<TFields extends string = string> =
-  | {
-      ok: true;
-      user: MockUserPublic;
-    }
-  | {
-      ok: false;
-      error: string;
-      fieldErrors?: AuthFieldErrors<TFields>;
-    };
-
-export type SignUpField =
-  | "fullName"
-  | "universityId"
-  | "email"
-  | "password"
-  | "confirmPassword"
-  | "acceptTerms";
-
-export type LoginField = "identifier" | "password";
-
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
+export type {
+  AuthFieldErrors,
+  AuthServiceResult as AuthResult,
+  LoginField,
+  SignUpField,
+} from "@/lib/auth/service";
 
 export async function signUp(
   input: SignUpFormValues,
-): Promise<AuthResult<SignUpField>> {
-  await wait(MOCK_NETWORK_DELAY_MS);
-
-  const parsed = signUpSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: AuthFieldErrors<SignUpField> = {};
-    for (const issue of parsed.error.issues) {
-      const key = issue.path[0] as SignUpField | undefined;
-      if (key && !fieldErrors[key]) {
-        fieldErrors[key] = issue.message;
-      }
-    }
-    return {
-      ok: false,
-      error: "Please fix the highlighted fields and try again.",
-      fieldErrors,
-    };
-  }
-
-  const { fullName, universityId, email, password } = parsed.data;
-  const conflict = findMockUserConflict({ universityId, email });
-
-  if (conflict === "universityId") {
-    return {
-      ok: false,
-      error: TAKEN_UNIVERSITY_ID_ERROR,
-      fieldErrors: {
-        universityId: TAKEN_UNIVERSITY_ID_ERROR,
-      },
-    };
-  }
-
-  if (conflict === "email") {
-    return {
-      ok: false,
-      error: "An account with this email address already exists.",
-      fieldErrors: {
-        email: "This email address is already registered.",
-      },
-    };
-  }
-
-  const user = insertMockUser({
-    fullName,
-    universityId,
-    email,
-    secret: password,
+): Promise<AuthServiceResult<SignUpField>> {
+  return signUpWithService(input, {
+    repo: createDrizzleAuthRepo(),
+    emailSender: resendAuthEmailSender,
   });
-
-  return {
-    ok: true,
-    user,
-  };
 }
 
 export async function logIn(
   input: LoginFormValues,
-): Promise<AuthResult<LoginField>> {
-  await wait(MOCK_NETWORK_DELAY_MS);
-
+): Promise<AuthServiceResult<LoginField>> {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -122,16 +51,54 @@ export async function logIn(
     };
   }
 
-  const user = findMockUserByIdentifier(parsed.data.identifier);
-  if (!user || !verifyMockUserSecret(user, parsed.data.password)) {
-    return {
-      ok: false,
-      error: GENERIC_LOGIN_ERROR,
-    };
+  try {
+    await signIn("credentials", {
+      identifier: parsed.data.identifier,
+      password: parsed.data.password,
+      redirect: false,
+    });
+  } catch (error) {
+    if (error instanceof CredentialsSignin) {
+      if (error.code === "locked") {
+        return { ok: false, error: LOCKED_LOGIN_ERROR };
+      }
+      if (error.code === "unverified") {
+        return { ok: false, error: UNVERIFIED_LOGIN_ERROR };
+      }
+      return { ok: false, error: GENERIC_LOGIN_ERROR };
+    }
+    if (error instanceof AuthError) {
+      return { ok: false, error: GENERIC_LOGIN_ERROR };
+    }
+    throw error;
   }
 
-  return {
-    ok: true,
-    user: toPublicMockUser(user),
-  };
+  const repo = createDrizzleAuthRepo();
+  const user = await repo.findUserByIdentifier(parsed.data.identifier);
+  if (!user) {
+    return { ok: false, error: GENERIC_LOGIN_ERROR };
+  }
+
+  redirect("/dashboard");
+}
+
+export async function requestPasswordReset(
+  input: ForgotPasswordFormValues,
+): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
+  return requestPasswordResetWithService(input, {
+    repo: createDrizzleAuthRepo(),
+    emailSender: resendAuthEmailSender,
+  });
+}
+
+export async function resetPassword(
+  input: ResetPasswordFormValues,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  return resetPasswordWithService(input, {
+    repo: createDrizzleAuthRepo(),
+  });
+}
+
+export async function signOutAction(): Promise<void> {
+  await signOut({ redirectTo: "/login" });
 }

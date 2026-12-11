@@ -35,5 +35,9 @@ export default defineConfig({
     stdout: "ignore",
     stderr: "ignore",
     timeout: 120_000,
+    env: {
+      AUTH_SECRET:
+        process.env.AUTH_SECRET ?? "playwright-test-only-auth-secret-32chars",
+    },
   },
 });

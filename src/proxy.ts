@@ -1,13 +1,17 @@
+import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
+import { authConfig } from "@/auth.config";
 
-/**
- * Step 2 route guard stub (Next.js 16 proxy convention).
- * Always passes for now; wired to Auth.js session checks in Step 3b to redirect
- * unauthenticated visitors to /login.
- */
-export function proxy() {
+const { auth } = NextAuth(authConfig);
+
+export const proxy = auth((request) => {
+  if (!request.auth) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
+    return NextResponse.redirect(loginUrl);
+  }
   return NextResponse.next();
-}
+});
 
 export const config = {
   matcher: ["/dashboard/:path*", "/career-hub/:path*", "/coming-soon/:path*"],
