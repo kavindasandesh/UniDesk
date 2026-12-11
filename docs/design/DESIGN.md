@@ -1,6 +1,6 @@
 # UniDesk Design System (`v1` — Dark Baseline)
 
-This document defines the tokens, typography, brand lockups, UI primitives, and accessibility contrast ratios implemented in Step 1 (`feat/frontend-auth-screens`).
+This document defines the tokens, typography, brand lockups, UI primitives, university ID rules, UX pattern decisions, and accessibility contrast ratios for UniDesk (`feat/web-ux-and-uni-id`).
 
 ---
 
@@ -16,8 +16,10 @@ This document defines the tokens, typography, brand lockups, UI primitives, and 
 - **16px minimum body and input text (`--font-ui`):** Keeps form fields comfortable to read on desktop and prevents automatic viewport zoom on mobile browsers at `375px`.
 - **Monospace (`JetBrains Mono`) for university IDs, counts, and dates:** Makes structured registration numbers (`EN121385`) easy to scan character-by-character so students catch typos immediately.
 - **8px spacing grid & `44×44px` minimum interactive targets:** Prevents accidental taps on mobile screens (`375×812`) and satisfies WCAG 2.2 Target Size requirements.
-- **Separate `/login` and `/signup` routes in a responsive split shell:** Preserves real browser URLs, history navigation, and password-manager autofill while collapsing cleanly to a single column on `375px` viewports.
-- **`150ms–250ms` transitions with `prefers-reduced-motion: reduce` override:** Keeps hover and collapse feedback snappy while disabling movement for motion-sensitive users.
+- **Full-screen sliding curved acrylic layout (`src/app/(auth)/layout.tsx` & `.acrylic-panel` / `.acrylic-card`):** Expands `/login` and `/signup` edge-to-edge across the viewport (`100vw × 100vh`) with dark frosted acrylic (`backdrop-filter: blur(8–24px) saturate(140–150%)`, micro-grain noise, specular 1px inner border, and `/brand/auth-acrylic-bg.png` refracting behind the curved welcome tile half while feathering seamlessly into the `#0F1014` architectural grid on the form half) and a `250ms` horizontal curved-panel slide swap while preserving WCAG AA/AAA contrast. See [UX-PATTERNS.md](./UX-PATTERNS.md).
+- **Flexible, case-insensitive university ID rule (`src/lib/university-id.ts`):** Accepts any `3–20` character alphanumeric student ID after `normalizeUniversityId()` (trim, remove spaces/hyphens, uppercase), replacing the earlier fixed-format regex so students from any Sri Lankan university or institute can sign up and log in as printed on their card.
+- **Focus-on-first-invalid-field & `role="alert"` feedback:** Failed submits move keyboard focus to the first invalid field (both client validation and server/mock field errors such as a taken ID) and announce errors via `role="alert"` / `aria-describedby`.
+- **`150ms–250ms` transitions with `prefers-reduced-motion: reduce` override:** Keeps hover, panel entrance, and collapse feedback snappy while disabling movement for motion-sensitive users.
 
 ---
 
@@ -67,6 +69,10 @@ All ratios below are computed from exact sRGB relative luminance values:
 | `--focus` (`#B8F01E`) | `--surface` (`#171920`) | Keyboard focus outline inside cards/sidebar | **12.98 : 1** | Passes 1.4.11 (3:1+) |
 | `--danger` (`#D92D20`) | `--bg` (`#0F1014`) | Invalid control border on canvas | **3.93 : 1** | Passes 1.4.11 (3:1+) |
 | `--danger` (`#D92D20`) | `--surface` (`#171920`) | Invalid control border inside cards | **3.63 : 1** | Passes 1.4.11 (3:1+) |
+| `--text` (`#F2F2F0`) | `.acrylic-card` (`rgba(23,25,32,0.76)` on `#0F1014`) | Headings and labels on frosted auth form card | **16.00 : 1** | AAA (Normal & Large) |
+| `--text-muted` (`#9CA3AF`) | `.acrylic-card` (`rgba(23,25,32,0.76)` on `#0F1014`) | Subtitles and helper copy on frosted auth form card | **7.08 : 1** | AAA (Normal & Large) |
+| `--text` (`#F2F2F0`) | `.acrylic-panel` (`rgba(15,16,20,0.42)` + `0.80` text scrim) | Welcome title and CTA text on sliding curved acrylic panel (`>= 11.5:1` over brightest highlight, `16.96:1` over `#0F1014`) | **11.50–16.96 : 1** | AAA (Normal & Large) |
+| `--text-muted` (`#9CA3AF`) | `.acrylic-panel` (`rgba(15,16,20,0.42)` + `0.80` text scrim) | Secondary copy on sliding curved acrylic panel (`>= 5.1:1` over brightest highlight, `7.49:1` over `#0F1014`) | **5.10–7.49 : 1** | AA / AAA |
 
 ---
 

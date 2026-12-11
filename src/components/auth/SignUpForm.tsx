@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { universityConfig } from "@/config/university";
 import { signUp, type AuthResult, type SignUpField } from "@/lib/api/auth";
-import type { MockUserPublic } from "@/lib/mock/auth";
+import type { MockUserPublic } from "@/lib/mock/users";
 import {
   signUpSchema,
   type SignUpFormValues,
@@ -23,6 +22,15 @@ export interface SignUpFormProps {
   ) => Promise<AuthResult<SignUpField>>;
 }
 
+const SIGNUP_FIELD_ORDER: readonly SignUpField[] = [
+  "fullName",
+  "universityId",
+  "email",
+  "password",
+  "confirmPassword",
+  "acceptTerms",
+];
+
 export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [createdUser, setCreatedUser] = useState<MockUserPublic | null>(null);
@@ -31,9 +39,11 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
     register,
     handleSubmit,
     setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<SignUpFormValues, unknown, SignUpInput>({
     resolver: zodResolver(signUpSchema),
+    shouldFocusError: true,
     defaultValues: {
       fullName: "",
       universityId: "",
@@ -51,13 +61,21 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
     const result = await onRegister(data);
     if (!result.ok) {
       if (result.fieldErrors) {
-        for (const [field, message] of Object.entries(result.fieldErrors)) {
+        let firstInvalidField: SignUpField | null = null;
+        for (const field of SIGNUP_FIELD_ORDER) {
+          const message = result.fieldErrors[field];
           if (message) {
-            setError(field as SignUpField, {
+            setError(field, {
               type: "server",
               message,
             });
+            if (!firstInvalidField) {
+              firstInvalidField = field;
+            }
           }
+        }
+        if (firstInvalidField) {
+          setFocus(firstInvalidField);
         }
       }
       setServerError(result.error);
@@ -78,6 +96,7 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
       {createdUser && (
         <div
           role="status"
+          aria-live="polite"
           className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-[14px] text-[var(--text)]"
         >
           Account created for{" "}
@@ -101,16 +120,8 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
         autoCapitalize="characters"
         autoComplete="username"
         mono
-        placeholder={universityConfig.example}
-        helperText={
-          <>
-            Example:{" "}
-            <span className="font-mono text-[var(--text)]">
-              {universityConfig.example}
-            </span>{" "}
-            (2-letter faculty code followed by 6 digits).
-          </>
-        }
+        placeholder="EN121385"
+        helperText="Enter your university ID exactly as printed on your card. Upper and lower case both work."
         error={errors.universityId?.message}
         disabled={isSubmitting}
         {...register("universityId")}

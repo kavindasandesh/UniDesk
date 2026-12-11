@@ -1,142 +1,334 @@
-import type { ReactNode } from "react";
-import { Card } from "@/components/ui/Card";
+"use client";
+
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 
+export type AuthMode = "login" | "signup";
+
 export interface AuthSplitLayoutProps {
-  heading: string;
-  subheading: string;
   children: ReactNode;
-  footer?: ReactNode;
+  forcedMode?: AuthMode;
 }
 
-const CAMPUS_HIGHLIGHTS = [
+const MODE_COPY: Record<
+  AuthMode,
   {
-    title: "Verified internships & graduate roles",
-    detail:
-      "Curated opportunities across engineering, computing, finance, and science faculties.",
+    formHeading: string;
+    formSubheading: string;
+    welcomeTitle: string;
+    welcomeBody: string;
+    switchHref: string;
+    switchLabel: string;
+  }
+> = {
+  login: {
+    formHeading: "Log In",
+    formSubheading: "",
+    welcomeTitle: "Ready To Level Up?",
+    welcomeBody:
+      "Start Your Next Chapter & Discover New Opportunities",
+    switchHref: "/signup",
+    switchLabel: "Sign Up",
   },
-  {
-    title: "Private application status board",
-    detail:
-      "Track every role from saved to applied, interview, and offer in one calm workspace.",
+  signup: {
+    formHeading: "Create Your Account",
+    formSubheading: "",
+    welcomeTitle: "Welcome Back!",
+    welcomeBody:
+      "Already Have a UniDesk Account? Log In",
+    switchHref: "/login",
+    switchLabel: "Log In",
   },
-  {
-    title: "Closing-date email reminders",
-    detail:
-      "Never miss an industrial training or graduate intake deadline during exam weeks.",
-  },
-] as const;
+};
 
 export function AuthSplitLayout({
-  heading,
-  subheading,
   children,
-  footer,
+  forcedMode,
 }: AuthSplitLayoutProps) {
-  return (
-    <div className="grid min-h-screen grid-cols-1 bg-[var(--bg)] text-[var(--text)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      {/* Brand panel: reduced compact banner on 375px mobile, full split showcase on desktop */}
-      <aside
-        aria-label="About UniDesk"
-        className="flex flex-col justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 py-4 sm:px-8 sm:py-6 lg:border-r lg:border-b-0 lg:p-12"
+  const pathname = usePathname();
+  const activeMode: AuthMode | null =
+    forcedMode ??
+    (pathname === "/login"
+      ? "login"
+      : pathname === "/signup"
+        ? "signup"
+        : null);
+
+  const prevModeRef = useRef<AuthMode | null>(activeMode);
+  const welcomePanelRef = useRef<HTMLElement | null>(null);
+  const formPanelRef = useRef<HTMLElement | null>(null);
+  const tileBgRef = useRef<HTMLDivElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!activeMode) {
+      prevModeRef.current = null;
+      return;
+    }
+
+    const prevMode = prevModeRef.current;
+    prevModeRef.current = activeMode;
+
+    if (!prevMode || prevMode === activeMode) {
+      return;
+    }
+
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const welcomeEl = welcomePanelRef.current;
+    const formEl = formPanelRef.current;
+    const tileBgEl = tileBgRef.current;
+    if (
+      !welcomeEl ||
+      !formEl ||
+      typeof welcomeEl.animate !== "function" ||
+      typeof formEl.animate !== "function"
+    ) {
+      return;
+    }
+
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    const toSignUp = activeMode === "signup";
+
+    if (isDesktop) {
+      welcomeEl.animate(
+        [
+          {
+            transform: toSignUp ? "translateX(100%)" : "translateX(-100%)",
+            borderRadius: toSignUp
+              ? "144px 0px 0px 144px"
+              : "0px 144px 144px 0px",
+          },
+          {
+            transform: "translateX(0%)",
+            borderRadius: toSignUp
+              ? "0px 144px 144px 0px"
+              : "144px 0px 0px 144px",
+          },
+        ],
+        {
+          duration: 250,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        },
+      );
+
+      if (tileBgEl && typeof tileBgEl.animate === "function") {
+        tileBgEl.animate(
+          [
+            {
+              transform: toSignUp ? "translateX(85%)" : "translateX(-85%)",
+              opacity: 0.35,
+            },
+            {
+              transform: "translateX(0%)",
+              opacity: 1,
+            },
+          ],
+          {
+            duration: 250,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          },
+        );
+      }
+
+      formEl.animate(
+        [
+          {
+            transform: toSignUp ? "translateX(-100%)" : "translateX(100%)",
+            opacity: 0.25,
+          },
+          {
+            transform: "translateX(0%)",
+            opacity: 1,
+          },
+        ],
+        {
+          duration: 250,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        },
+      );
+    } else {
+      welcomeEl.animate(
+        [
+          {
+            transform: toSignUp ? "translateY(24px)" : "translateY(-24px)",
+            opacity: 0.4,
+          },
+          { transform: "translateY(0)", opacity: 1 },
+        ],
+        {
+          duration: 220,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        },
+      );
+
+      formEl.animate(
+        [
+          {
+            transform: toSignUp ? "translateY(-20px)" : "translateY(20px)",
+            opacity: 0.35,
+          },
+          { transform: "translateY(0)", opacity: 1 },
+        ],
+        {
+          duration: 220,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        },
+      );
+    }
+  }, [activeMode]);
+
+  // Pass through routes like /forgot-password untouched.
+  if (!activeMode) {
+    return <>{children}</>;
+  }
+
+  const copy = MODE_COPY[activeMode];
+  const isSignUp = activeMode === "signup";
+
+  const welcomePanel = (
+    <aside
+      ref={welcomePanelRef}
+      aria-label={isSignUp ? "Switch to log in" : "Switch to sign up"}
+      data-panel="welcome"
+      data-side={isSignUp ? "left" : "right"}
+      className={`acrylic-panel relative z-20 flex flex-col items-center justify-center gap-5 overflow-hidden px-6 py-10 text-center sm:px-12 lg:min-h-screen lg:py-16 ${
+        isSignUp
+          ? "max-lg:rounded-b-[40px] max-lg:border-b-2 max-lg:border-[var(--accent)] lg:rounded-r-[144px] lg:border-r-2 lg:border-[var(--accent)] lg:shadow-[18px_0_48px_-18px_rgba(184,240,30,0.28)]"
+          : "max-lg:rounded-t-[40px] max-lg:border-t-2 max-lg:border-[var(--accent)] lg:rounded-l-[144px] lg:border-l-2 lg:border-[var(--accent)] lg:shadow-[-18px_0_48px_-18px_rgba(184,240,30,0.28)]"
+      }`}
+    >
+      <div
+        aria-hidden="true"
+        className="acrylic-noise pointer-events-none absolute inset-0"
+      />
+
+      {/* Localized readability scrim behind copy so WCAG AA/AAA contrast holds over bright portrait highlights */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute h-[380px] w-[460px] max-w-full rounded-full bg-[radial-gradient(closest-side,rgba(15,16,20,0.8)_0%,rgba(15,16,20,0.68)_64%,transparent_100%)]"
+      />
+
+      <span className="relative inline-flex items-center rounded-[999px] border border-[rgba(242,242,240,0.14)] bg-[rgba(15,16,20,0.68)] px-3.5 py-1 font-mono text-[12px] font-medium text-[var(--text-muted)] backdrop-blur-md">
+        UniDesk · Sri Lanka
+      </span>
+
+      <h2 className="relative text-[32px] font-bold leading-tight tracking-tight text-[var(--text)] drop-shadow-[0_2px_12px_rgba(15,16,20,0.75)] sm:text-[40px]">
+        {copy.welcomeTitle}
+      </h2>
+
+      <p className="relative max-w-[32ch] text-[16px] leading-relaxed text-[var(--text-muted)] drop-shadow-[0_1px_8px_rgba(15,16,20,0.85)]">
+        {copy.welcomeBody}
+      </p>
+
+      <Link
+        href={copy.switchHref}
+        className="relative mt-2 inline-flex min-h-[44px] min-w-[164px] items-center justify-center rounded-[8px] border border-[var(--accent)] bg-[rgba(15,16,20,0.8)] px-8 py-2.5 text-[16px] font-semibold text-[var(--text)] no-underline backdrop-blur-md transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--on-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
       >
-        <div className="flex items-center justify-between gap-4">
-          <Logo variant="lockup" size="sm" href="/" />
-          <span className="inline-flex items-center rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[12px] font-medium text-[var(--text-muted)]">
-            Sri Lanka · v1
-          </span>
-        </div>
+        {copy.switchLabel}
+      </Link>
+    </aside>
+  );
 
-        <p className="mt-2 text-[14px] leading-snug text-[var(--text-muted)] lg:hidden">
-          Your whole uni life, on one desk — internships, application tracking,
-          and deadline reminders.
-        </p>
+  const formPanel = (
+    <main
+      ref={formPanelRef}
+      data-panel="form"
+      data-side={isSignUp ? "right" : "left"}
+      className="relative z-10 flex flex-col items-center justify-center px-4 py-8 sm:px-8 lg:min-h-screen lg:px-14 lg:py-12"
+    >
+      <div className="acrylic-card relative flex w-full max-w-[440px] flex-col gap-6 overflow-hidden rounded-[12px] border border-[rgba(242,242,240,0.09)] p-6 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="acrylic-noise pointer-events-none absolute inset-0"
+        />
 
-        <div className="my-12 hidden flex-col gap-6 lg:flex">
-          <div className="flex flex-col gap-3">
-            <h2 className="font-[family-name:var(--font-brand)] text-[32px] font-extrabold leading-[1.15] tracking-tight text-[var(--text)] xl:text-[40px]">
-              Your whole uni life, on one desk.
-            </h2>
-            <p className="prose-measure text-[16px] leading-relaxed text-[var(--text-muted)]">
-              Built for students across Sri Lankan state universities, campuses,
-              and institutes — starting with Career Hub so you can find
-              internships and stay ahead of every closing date.
-            </p>
-          </div>
-
-          <ul className="flex flex-col gap-4">
-            {CAMPUS_HIGHLIGHTS.map((item) => (
-              <li
-                key={item.title}
-                className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] p-4"
-              >
-                <p className="text-[16px] font-semibold text-[var(--text)]">
-                  {item.title}
-                </p>
-                <p className="mt-1 text-[14px] leading-snug text-[var(--text-muted)]">
-                  {item.detail}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="hidden items-center gap-6 border-t border-[var(--border)] pt-6 lg:flex">
-          <div>
-            <p className="font-mono text-[24px] font-medium text-[var(--text)]">
-              17
-            </p>
-            <p className="text-[12px] text-[var(--text-muted)]">
-              State universities
-            </p>
-          </div>
-          <div className="h-8 w-px bg-[var(--border)]" aria-hidden="true" />
-          <div>
-            <p className="font-mono text-[24px] font-medium text-[var(--text)]">
-              25
-            </p>
-            <p className="text-[12px] text-[var(--text-muted)]">
-              Districts covered
-            </p>
-          </div>
-          <div className="h-8 w-px bg-[var(--border)]" aria-hidden="true" />
-          <div>
-            <p className="font-mono text-[24px] font-medium text-[var(--text)]">
-              Free
-            </p>
-            <p className="text-[12px] text-[var(--text-muted)]">
-              For students
+        <div className="relative flex flex-col items-center gap-3 text-center">
+          <Logo variant="lockup" size="md" href="/" />
+          <div className="flex flex-col gap-1">
+            <h1 className="text-[24px] font-semibold leading-tight text-[var(--text)]">
+              {copy.formHeading}
+            </h1>
+            <p className="text-[14px] leading-snug text-[var(--text-muted)]">
+              {copy.formSubheading}
             </p>
           </div>
         </div>
-      </aside>
 
-      {/* Form panel */}
-      <main className="flex items-center justify-center px-4 py-6 sm:px-8 sm:py-12 lg:p-12">
-        <div className="auth-panel-enter w-full max-w-[460px]">
-          <Card className="flex flex-col gap-6 p-6 sm:p-8">
-            <div className="flex flex-col items-center gap-4 text-center">
-              <Logo variant="lockup" size="md" />
-              <div className="flex flex-col gap-1">
-                <h1 className="text-[24px] font-semibold leading-tight text-[var(--text)]">
-                  {heading}
-                </h1>
-                <p className="text-[16px] leading-snug text-[var(--text-muted)]">
-                  {subheading}
-                </p>
-              </div>
-            </div>
+        <div className="relative">{children}</div>
+      </div>
+    </main>
+  );
 
-            {children}
+  return (
+    <div
+      data-auth-mode={activeMode}
+      className="auth-panel-enter relative grid min-h-screen w-full grid-cols-1 overflow-x-clip bg-[var(--bg)] text-[var(--text)] lg:grid-cols-2"
+    >
+      {/* Unified backdrop: existing architectural grid on the form side + isometric artwork behind the acrylic tile side */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <div className="acrylic-grid-backdrop absolute inset-0" />
 
-            {footer && (
-              <div className="border-t border-[var(--border)] pt-4 text-center text-[14px] text-[var(--text-muted)]">
-                {footer}
-              </div>
-            )}
-          </Card>
+        {/* Half-canvas artwork positioned behind the curved acrylic welcome tile and feathered into --bg */}
+        <div
+          ref={tileBgRef}
+          className={`absolute inset-x-0 bg-[var(--bg)] lg:inset-y-0 lg:w-[55%] ${
+            isSignUp
+              ? "auth-tile-bg-left top-0 h-[44%] lg:right-auto lg:left-0 lg:h-full"
+              : "auth-tile-bg-right bottom-0 h-[46%] lg:right-0 lg:left-auto lg:h-full"
+          }`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/auth-acrylic-bg.png"
+            alt=""
+            className={`h-full w-full scale-[1.02] object-cover object-left ${
+              isSignUp ? "" : "lg:scale-x-[-1.02]"
+            }`}
+          />
+          {/* Subtle inner-seam match blending the artwork edge into #0F1014 */}
+          <div
+            className={`absolute inset-0 ${
+              isSignUp
+                ? "bg-gradient-to-r from-transparent from-70% to-[var(--bg)]"
+                : "bg-gradient-to-l from-transparent from-70% to-[var(--bg)]"
+            }`}
+          />
         </div>
-      </main>
+
+        {/* Soft ambient glow on the form half matching the artwork's lime & slate tones */}
+        <div
+          className={`absolute bottom-10 h-[360px] w-[360px] rounded-full bg-[var(--accent)] opacity-[0.06] blur-[120px] ${
+            isSignUp ? "right-[10%]" : "left-[10%]"
+          }`}
+        />
+        <div
+          className={`absolute top-16 h-[340px] w-[340px] rounded-full bg-[var(--surface-2)] opacity-85 blur-[96px] ${
+            isSignUp ? "right-[14%]" : "left-[14%]"
+          }`}
+        />
+      </div>
+
+      {isSignUp ? (
+        <>
+          {welcomePanel}
+          {formPanel}
+        </>
+      ) : (
+        <>
+          {formPanel}
+          {welcomePanel}
+        </>
+      )}
     </div>
   );
 }

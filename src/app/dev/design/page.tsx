@@ -13,7 +13,6 @@ import {
   Sidebar,
   TextField,
 } from "@/components/ui";
-import { universityConfig } from "@/config/university";
 
 export const metadata: Metadata = {
   title: "Design System Preview (Dev Only)",
@@ -102,7 +101,7 @@ const TYPE_SCALE = [
   { px: 18, label: "Section Heading (H2)", font: "ui", sample: "Verified internships & industrial training" },
   { px: 16, label: "Body Minimum & Input Value", font: "ui", sample: "Log in with either your university registration ID or your campus email address." },
   { px: 14, label: "Field Label & Helper Copy", font: "ui", sample: "8 to 128 characters, with at least one letter and one number." },
-  { px: 12, label: "Mono Metadata, IDs & Badges", font: "mono", sample: `${universityConfig.example} · 12 open · Closes 2026-12-24` },
+  { px: 12, label: "Mono Metadata, IDs & Badges", font: "mono", sample: "EN121385 · 12 open · Closes 2026-12-24" },
 ] as const;
 
 const SPACING_SCALE = [4, 8, 12, 16, 24, 32, 48, 64] as const;
@@ -321,13 +320,13 @@ export default function DesignPreviewPage() {
               <TextField
                 label="University ID (Mono)"
                 mono
-                defaultValue={universityConfig.example}
+                defaultValue="EN121385"
                 helperText="Uses JetBrains Mono (--font-mono) for structured IDs."
               />
               <TextField
                 label="Invalid TextField"
-                defaultValue="EN1213"
-                error={`Enter a valid university ID (for example, ${universityConfig.example}).`}
+                defaultValue="EN/121"
+                error="University ID can only contain letters and numbers."
               />
               <TextField
                 label="Disabled TextField"
@@ -392,7 +391,7 @@ export default function DesignPreviewPage() {
           <p className="text-[14px] text-[var(--text-muted)]">
             Demo mock account:{" "}
             <span className="font-mono text-[var(--text)]">
-              {universityConfig.example}
+              EN121385
             </span>{" "}
             or{" "}
             <span className="font-mono text-[var(--text)]">

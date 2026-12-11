@@ -1,3 +1,5 @@
+import { normalizeUniversityId } from "@/lib/university-id";
+
 export interface MockUserPublic {
   id: string;
   fullName: string;
@@ -9,12 +11,23 @@ interface MockUserRecord extends MockUserPublic {
   expectedSecret: string;
 }
 
+// Backend note (Step 3): the database will store the normalised university ID
+// and use a unique index on it. Reuse normalizeUniversityId() in the DB layer.
+export const INITIAL_TAKEN_UNIVERSITY_IDS = ["EN121385", "EN121"] as const;
+
 const INITIAL_MOCK_USERS: readonly MockUserRecord[] = [
   {
     id: "mock-student-1",
     fullName: "Kavinda Perera",
-    universityId: "EN121385",
+    universityId: normalizeUniversityId("EN121385"),
     email: "student@unidesk.lk",
+    expectedSecret: "UniDesk2026",
+  },
+  {
+    id: "mock-student-2",
+    fullName: "Amaya Fernando",
+    universityId: normalizeUniversityId("EN121"),
+    email: "amaya@unidesk.lk",
     expectedSecret: "UniDesk2026",
   },
 ];
@@ -23,23 +36,32 @@ let mockUsers: MockUserRecord[] = INITIAL_MOCK_USERS.map((user) => ({
   ...user,
 }));
 
+export function getTakenUniversityIds(): string[] {
+  return mockUsers.map((user) => user.universityId);
+}
+
 export function findMockUserByIdentifier(
-  normalisedIdentifier: string,
+  rawOrNormalisedIdentifier: string,
 ): MockUserRecord | undefined {
-  if (normalisedIdentifier.includes("@")) {
-    return mockUsers.find((user) => user.email === normalisedIdentifier);
+  if (rawOrNormalisedIdentifier.includes("@")) {
+    const email = rawOrNormalisedIdentifier.trim().toLowerCase();
+    return mockUsers.find((user) => user.email === email);
   }
-  return mockUsers.find((user) => user.universityId === normalisedIdentifier);
+  const normalisedId = normalizeUniversityId(rawOrNormalisedIdentifier);
+  return mockUsers.find((user) => user.universityId === normalisedId);
 }
 
 export function findMockUserConflict(params: {
   universityId: string;
   email: string;
 }): "universityId" | "email" | null {
-  if (mockUsers.some((user) => user.universityId === params.universityId)) {
+  const normalisedId = normalizeUniversityId(params.universityId);
+  const normalisedEmail = params.email.trim().toLowerCase();
+
+  if (mockUsers.some((user) => user.universityId === normalisedId)) {
     return "universityId";
   }
-  if (mockUsers.some((user) => user.email === params.email)) {
+  if (mockUsers.some((user) => user.email === normalisedEmail)) {
     return "email";
   }
   return null;
@@ -53,19 +75,14 @@ export function insertMockUser(params: {
 }): MockUserPublic {
   const created: MockUserRecord = {
     id: `mock-student-${mockUsers.length + 1}`,
-    fullName: params.fullName,
-    universityId: params.universityId,
-    email: params.email,
+    fullName: params.fullName.trim(),
+    universityId: normalizeUniversityId(params.universityId),
+    email: params.email.trim().toLowerCase(),
     expectedSecret: params.secret,
   };
   mockUsers.push(created);
 
-  return {
-    id: created.id,
-    fullName: created.fullName,
-    universityId: created.universityId,
-    email: created.email,
-  };
+  return toPublicMockUser(created);
 }
 
 export function verifyMockUserSecret(
