@@ -13,7 +13,11 @@
     "check:secrets": "node scripts/check-client-secrets.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "start:prod": "drizzle-kit migrate && next start"
+  },
+  "engines": {
+    "node": "22.x"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1188.0",
