@@ -6,13 +6,30 @@ const { auth } = NextAuth(authConfig);
 
 export const proxy = auth((request) => {
   if (!request.auth) {
-    const loginUrl = new URL("/login", request.url);
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
     loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
   }
+
+  if (
+    request.nextUrl.pathname.startsWith("/admin") &&
+    request.auth.user?.role !== "admin"
+  ) {
+    const dashboardUrl = request.nextUrl.clone();
+    dashboardUrl.pathname = "/dashboard";
+    dashboardUrl.search = "";
+    return NextResponse.redirect(dashboardUrl);
+  }
+
   return NextResponse.next();
 });
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/career-hub/:path*", "/coming-soon/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/career-hub/:path*",
+    "/coming-soon/:path*",
+    "/admin/:path*",
+  ],
 };
