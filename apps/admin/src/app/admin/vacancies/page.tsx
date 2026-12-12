@@ -52,17 +52,17 @@ export default async function VacanciesPage({
       </header>
 
       <form className="vacancy-filters" method="get">
-        <input name="q" defaultValue={q} placeholder="Search title or company" />
-        <select name="status" defaultValue={status}>
+        <input name="q" aria-label="Search vacancies" defaultValue={q} placeholder="Search title or company" />
+        <select name="status" aria-label="Filter by status" defaultValue={status}>
           <option value="">All statuses</option>
           <option value="draft">Draft</option>
           <option value="published">Published</option>
           <option value="closed">Closed</option>
           <option value="hidden">Hidden</option>
         </select>
-        <input name="field" defaultValue={field} placeholder="Field" />
-        <input name="deadlineFrom" type="date" defaultValue={deadlineFrom} />
-        <input name="deadlineTo" type="date" defaultValue={deadlineTo} />
+        <input name="field" aria-label="Filter by field" defaultValue={field} placeholder="Field" />
+        <input name="deadlineFrom" aria-label="Deadline from" type="date" defaultValue={deadlineFrom} />
+        <input name="deadlineTo" aria-label="Deadline to" type="date" defaultValue={deadlineTo} />
         <button type="submit">Filter</button>
       </form>
 

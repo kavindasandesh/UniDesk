@@ -45,7 +45,7 @@ export default async function UsersPage({
         </div>
       </header>
       <form method="get" className="vacancy-filters user-search">
-        <input name="q" defaultValue={q} placeholder="University ID or email" />
+        <input name="q" aria-label="Search users by university ID or email" defaultValue={q} placeholder="University ID or email" />
         <button type="submit">Search</button>
       </form>
       <div className="vacancy-table">
