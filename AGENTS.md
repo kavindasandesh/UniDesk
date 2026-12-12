@@ -17,6 +17,15 @@
 - Show the list of changed files and run `pnpm lint` and `pnpm build` before committing.
 - Commit messages use Conventional Commits.
 
+## Admin application rules
+- Admin uses the separate `apps/admin` Next.js origin and the `ud_admin_session` cookie.
+- Admin sessions use only the hash of the session token in PostgreSQL.
+- Every `/admin` page and server action checks the admin session and role again.
+- Destructive actions require password re-authentication and an audit entry in the same transaction.
+- TOTP secrets use AES-256-GCM with `ADMIN_ENCRYPTION_KEY`; never return or log secrets.
+- Admin audit logs are append-only and must not be updated or deleted.
+- `super_admin` is required for admin management, application settings and audit CSV export.
+
 ## Do not
 - Do not add Vercel-only features (Vercel Blob, Vercel Cron). Production runs on cPanel.
 - Do not add practice interviews, project stories, or company posting. They are out of scope for launch.

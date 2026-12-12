@@ -36,6 +36,27 @@
       "when": 1797051778619,
       "tag": "0004_daffy_tony_stark",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797055483025,
+      "tag": "0005_admin-panel-database",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797055542051,
+      "tag": "0006_admin-panel-database-constraints",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797055941840,
+      "tag": "0007_admin-totp-replay-protection",
+      "breakpoints": true
     }
   ]
 }
