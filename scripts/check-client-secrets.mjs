@@ -14,6 +14,8 @@ const FORBIDDEN_SECRET_NAMES = [
   "R2_SECRET_ACCESS_KEY",
   "CRON_SECRET",
   "ADMIN_ENCRYPTION_KEY",
+  "ADMIN_SESSION_SECRET",
+  "ud_admin_session",
 ];
 
 async function collectFiles(dir) {
@@ -33,36 +35,26 @@ async function collectFiles(dir) {
 }
 
 async function main() {
-  let STATIC_DIR;
+  const staticDirs = [];
   for (const candidate of buildCandidates) {
     try {
       const info = await stat(candidate);
       if (info.isDirectory()) {
-        STATIC_DIR = candidate;
-        break;
+        staticDirs.push(candidate);
       }
     } catch {
       // Try the next workspace build location.
     }
   }
 
-  if (!STATIC_DIR) {
+  if (staticDirs.length === 0) {
     console.error(`Error: no Next.js build found. Run "pnpm build" before checking client bundles.`);
     process.exit(1);
   }
 
-  try {
-    const info = await stat(STATIC_DIR);
-    if (!info.isDirectory()) {
-      console.error(`Error: ${STATIC_DIR} is not a directory. Run "pnpm build" first.`);
-      process.exit(1);
-    }
-  } catch {
-    console.error(`Error: ${STATIC_DIR} does not exist. Run "pnpm build" before checking client bundles.`);
-    process.exit(1);
-  }
-
-  const files = await collectFiles(STATIC_DIR);
+  const files = (
+    await Promise.all(staticDirs.map((dir) => collectFiles(dir)))
+  ).flat();
   const findings = [];
 
   for (const filePath of files) {

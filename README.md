@@ -96,6 +96,22 @@ Sign up through the app, verify your email, then run:
 docker compose exec db psql -U unidesk -d unidesk -c "UPDATE users SET role = 'admin' WHERE email = 'your-email@example.com';"
 ```
 
+### Admin application
+
+The admin application runs as a separate workspace app:
+
+```bash
+pnpm dev:admin
+```
+
+Open `http://localhost:3000` or configure `ADMIN_APP_URL` for a separate origin.
+
+Create the first super-admin account:
+
+```bash
+pnpm create-super-admin
+```
+
 ## Environment variables
 
 | Variable | Required | Description |
@@ -110,6 +126,8 @@ docker compose exec db psql -U unidesk -d unidesk -c "UPDATE users SET role = 'a
 | `RESEND_API_KEY` | Yes | Resend API key |
 | `EMAIL_FROM` | Yes | Sender address. Use `onboarding@resend.dev` for development. |
 | `CRON_SECRET` | Yes | Bearer token that protects `/api/cron` |
+| `ADMIN_ENCRYPTION_KEY` | Admin app | Base64-encoded 32-byte AES-256-GCM key |
+| `ADMIN_APP_URL` | Admin app | Public admin origin, for example `https://admin.example.com` |
 
 ## Scripts
 
@@ -130,26 +148,22 @@ docker compose exec db psql -U unidesk -d unidesk -c "UPDATE users SET role = 'a
 
 ```
 UniDesk/
-├── public/
-│   └── brand/                 Logos and brand assets
-├── src/
-│   ├── app/                   Routes (App Router)
-│   │   ├── (auth)/            Login, sign-up, verify, reset
-│   │   ├── (app)/             Signed-in pages: dashboard, Career Hub
-│   │   ├── admin/             Admin pages (admin role only)
-│   │   └── api/               Route handlers, including /api/cron
-│   ├── components/            Shared UI
-│   ├── db/                    Schema, migrations, database client
-│   ├── lib/                   Auth, validation, email, storage, permissions
-│   └── middleware.ts          Session guard
+├── apps/
+│   └── web/                   Existing student Next.js application
+│       ├── src/
+│       ├── public/
+│       └── tests/
+├── packages/
+│   ├── db/                    Drizzle schema and database client
+│   ├── validation/            Shared Zod schemas and university ID helpers
+│   └── ui/                    Shared design tokens and UI components
 ├── docs/
-│   └── prototype/             Original HTML prototype (reference only)
+├── scripts/
 ├── .github/
-│   ├── workflows/ci.yml       Lint, type-check, and build on every PR
-│   └── copilot-instructions.md
-├── AGENTS.md                  Rules for AI coding agents
-├── docker-compose.yml         Local PostgreSQL
-└── drizzle.config.ts
+├── AGENTS.md
+├── docker-compose.yml
+├── drizzle.config.ts
+└── pnpm-workspace.yaml
 ```
 
 ## Branching and contributing
