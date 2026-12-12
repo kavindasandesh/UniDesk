@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Pool } from "pg";
-import { hash } from "@node-rs/argon2";
+import { hashPassword } from "@unidesk/db/password";
 
 const DB_URL =
   process.env.DATABASE_URL ??
@@ -48,7 +48,7 @@ describe.skipIf(!process.env.DATABASE_URL)(
     process.env.DATABASE_URL = DB_URL;
     pool = new Pool({ connectionString: DB_URL });
 
-    const pwHash = await hash("IntegrationPass123!");
+    const pwHash = await hashPassword("IntegrationPass123!");
     await pool.query(
       `INSERT INTO users (id, university_id, email, full_name, password_hash, role, email_verified_at)
        VALUES ($1, $2, $3, 'Integration Student', $4, 'student', now()),

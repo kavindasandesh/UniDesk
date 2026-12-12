@@ -2,8 +2,10 @@
 node_modules/
 .pnpm-store/
 
-# Next.js build output
+# Next.js / OpenNext / Wrangler build output
 .next/
+.open-next/
+.wrangler/
 out/
 build/
 dist/

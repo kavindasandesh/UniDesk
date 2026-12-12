@@ -1,6 +1,6 @@
 "use server";
 
-import { hash, verify } from "@node-rs/argon2";
+import { hashPassword, verifyPassword } from "@unidesk/db/password";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -49,13 +49,13 @@ export async function changeAdminPassword(input: z.infer<typeof passwordSchema>)
   if (!account) return { ok: false as const, error: "Forbidden." };
   let valid = false;
   try {
-    valid = await verify(account.passwordHash, parsed.data.currentPassword);
+    valid = await verifyPassword(account.passwordHash, parsed.data.currentPassword);
   } catch {
     valid = false;
   }
   if (!valid) return { ok: false as const, error: "Current password is incorrect." };
 
-  const passwordHash = await hash(parsed.data.newPassword);
+  const passwordHash = await hashPassword(parsed.data.newPassword);
   const ipHash = await getRequestIpHash();
   await db.transaction(async (tx) => {
     await tx
@@ -105,7 +105,7 @@ export async function resetAdminTotp(input: z.infer<typeof totpResetSchema>) {
 
   let passwordValid = false;
   try {
-    passwordValid = await verify(account.passwordHash, parsed.data.password);
+    passwordValid = await verifyPassword(account.passwordHash, parsed.data.password);
   } catch {
     passwordValid = false;
   }

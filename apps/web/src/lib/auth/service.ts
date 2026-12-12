@@ -1,4 +1,4 @@
-import { hash, verify } from "@node-rs/argon2";
+import { hashPassword, verifyPassword } from "@unidesk/db/password";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -168,7 +168,7 @@ export async function signUpWithService(
     };
   }
 
-  const passwordHash = await hash(password);
+  const passwordHash = await hashPassword(password);
   const created = await deps.repo.createUser({
     fullName,
     universityId,
@@ -226,7 +226,7 @@ export async function authenticateWithService(
     };
   }
 
-  const validPassword = await verify(user.passwordHash, parsed.data.password);
+  const validPassword = await verifyPassword(user.passwordHash, parsed.data.password);
   if (!validPassword) {
     const nextFailures = user.failedLogins + 1;
     const lockedUntil =
@@ -345,7 +345,7 @@ export async function resetPasswordWithService(
     };
   }
 
-  const passwordHash = await hash(parsed.data.password);
+  const passwordHash = await hashPassword(parsed.data.password);
   await deps.repo.updatePassword(token.userId, passwordHash);
   await deps.repo.resetLoginFailures(token.userId);
 

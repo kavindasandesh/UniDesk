@@ -4,9 +4,11 @@
   "private": true,
   "exports": {
     ".": "./src/db/index.ts",
-    "./schema": "./src/db/schema.ts"
+    "./schema": "./src/db/schema.ts",
+    "./password": "./src/password.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^2.5.0",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1"
   },

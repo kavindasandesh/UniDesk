@@ -1,6 +1,6 @@
 "use server";
 
-import { verify } from "@node-rs/argon2";
+import { verifyPassword } from "@unidesk/db/password";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -164,7 +164,7 @@ export async function changeAdminVacancyStatus(input: z.input<typeof actionSchem
     if (!account) return { ok: false as const, error: "Forbidden." };
     let valid = false;
     try {
-      valid = await verify(account.passwordHash, parsed.data.password);
+      valid = await verifyPassword(account.passwordHash, parsed.data.password);
     } catch {
       valid = false;
     }
