@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, gte, sql } from "drizzle-orm";
-import { verify } from "@node-rs/argon2";
+import { verifyPassword } from "@unidesk/db/password";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { z } from "zod";
@@ -191,7 +191,7 @@ export async function beginAdminLogin(formData: FormData) {
 
   let passwordValid = false;
   try {
-    passwordValid = await verify(user.passwordHash, parsed.data.password);
+    passwordValid = await verifyPassword(user.passwordHash, parsed.data.password);
   } catch {
     passwordValid = false;
   }

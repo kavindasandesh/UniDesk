@@ -1,6 +1,6 @@
 "use server";
 
-import { verify } from "@node-rs/argon2";
+import { verifyPassword as verifyArgon2Password } from "@unidesk/db/password";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@unidesk/db";
@@ -17,7 +17,7 @@ async function verifyPassword(userId: string, password: string): Promise<boolean
     .limit(1);
   if (!account) return false;
   try {
-    return await verify(account.passwordHash, password);
+    return await verifyArgon2Password(account.passwordHash, password);
   } catch {
     return false;
   }

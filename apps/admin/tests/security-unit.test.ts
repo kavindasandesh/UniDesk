@@ -42,9 +42,9 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-vi.mock("@node-rs/argon2", () => ({
-  hash: vi.fn(async (pw: string) => `hashed:${pw}`),
-  verify: vi.fn(async () => mockState.argon2VerifyResult),
+vi.mock("@unidesk/db/password", () => ({
+  hashPassword: vi.fn(async (pw: string) => `hashed:${pw}`),
+  verifyPassword: vi.fn(async () => mockState.argon2VerifyResult),
 }));
 
 vi.mock("resend", () => ({

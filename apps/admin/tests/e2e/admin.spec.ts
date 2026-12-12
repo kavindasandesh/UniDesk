@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { hash } from "@node-rs/argon2";
+import { hashPassword } from "@unidesk/db/password";
 import { Pool } from "pg";
 import { encryptSecret, sha256 } from "../../src/lib/crypto";
 import { generateTotpSecret, totpCode } from "../../src/lib/totp";
@@ -37,8 +37,8 @@ test.describe("Admin App Security & E2E", () => {
   test.beforeAll(async () => {
     process.env.ADMIN_ENCRYPTION_KEY = ADMIN_ENC_KEY;
     pool = new Pool({ connectionString: DB_URL });
-    const pwHash = await hash(superPassword);
-    const stuPwHash = await hash("StudentPass123!");
+    const pwHash = await hashPassword(superPassword);
+    const stuPwHash = await hashPassword("StudentPass123!");
     await pool.query(
       `INSERT INTO users (id, university_id, email, full_name, password_hash, role, email_verified_at)
        VALUES ($1, $2, $3, 'E2E Super Admin', $4, 'super_admin', now()),

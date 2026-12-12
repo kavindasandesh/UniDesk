@@ -8,6 +8,10 @@
     "dev:admin": "pnpm --filter @unidesk/admin dev",
     "build": "pnpm --filter @unidesk/web build",
     "build:admin": "pnpm --filter @unidesk/admin build",
+    "build:cf:web": "pnpm --filter @unidesk/web build:cf",
+    "build:cf:admin": "pnpm --filter @unidesk/admin build:cf",
+    "deploy:web": "pnpm --filter @unidesk/web deploy:cf",
+    "deploy:admin": "pnpm --filter @unidesk/admin deploy:cf",
     "lint": "pnpm --filter @unidesk/web lint",
     "lint:admin": "pnpm --filter @unidesk/admin lint",
     "test:admin": "pnpm --filter @unidesk/admin test",
@@ -22,11 +26,13 @@
     "start:prod": "drizzle-kit migrate && pnpm --filter @unidesk/web start"
   },
   "devDependencies": {
-    "@types/node": "^20",
     "@node-rs/argon2": "^2.2.2",
-    "drizzle-orm": "^0.45.4",
+    "@opennextjs/cloudflare": "^1.21.0",
+    "@types/node": "^20",
     "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
     "tsx": "^4.20.6",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.173.1"
   }
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { hash, verify } from "@node-rs/argon2";
+import { hashPassword, verifyPassword } from "@unidesk/db/password";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -55,7 +55,7 @@ async function verifyReauth(userId: string, password: string) {
     .limit(1);
   if (!account) return false;
   try {
-    return await verify(account.passwordHash, password);
+    return await verifyPassword(account.passwordHash, password);
   } catch {
     return false;
   }
@@ -200,7 +200,7 @@ export async function acceptAdminInvite(formData: FormData) {
     };
   }
 
-  const passwordHash = await hash(parsed.data.password);
+  const passwordHash = await hashPassword(parsed.data.password);
   const ipHash = await getRequestIpHash();
 
   class ExistingAccountError extends Error {}

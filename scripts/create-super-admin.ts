@@ -1,7 +1,7 @@
 import readline from "node:readline/promises";
 import { emitKeypressEvents, type Key } from "node:readline";
 import { stdin as input, stdout as output } from "node:process";
-import { hash } from "@node-rs/argon2";
+import { hashPassword } from "@unidesk/db/password";
 import { eq } from "drizzle-orm";
 import { db } from "../packages/db/src/db";
 import { users } from "../packages/db/src/db/schema";
@@ -68,7 +68,7 @@ async function main(): Promise<void> {
       throw new Error("Password must be at least 12 characters.");
     }
 
-    const passwordHash = await hash(password);
+    const passwordHash = await hashPassword(password);
     const universityId = `ADMIN-${email.split("@")[0].replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 12)}`;
     await db.insert(users).values({
       universityId,
