@@ -14,6 +14,8 @@ import { listVacancies } from "@/lib/api/vacancies";
 import type { DbApplicationRecord } from "@/lib/applications/service";
 import type { DbVacancyRecord } from "@/lib/vacancies/service";
 
+export const dynamic = "force-dynamic";
+
 export default async function AppGroupLayout({
   children,
 }: {

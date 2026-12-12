@@ -86,7 +86,9 @@ export default function DashboardPage() {
   const [academicYear, setAcademicYear] = useState(profileSetup.academicYear);
   const [setupError, setSetupError] = useState<string | null>(null);
 
-  const handleProfileSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const handleProfileSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!university || !faculty || !academicYear) {
       setSetupError(
@@ -95,13 +97,21 @@ export default function DashboardPage() {
       return;
     }
     setSetupError(null);
-    saveProfileSetup({
-      role,
-      university,
-      country: country.trim() || "Sri Lanka",
-      faculty,
-      academicYear,
-    });
+    setSavingProfile(true);
+    try {
+      const res = await saveProfileSetup({
+        role,
+        university,
+        country: country.trim() || "Sri Lanka",
+        faculty,
+        academicYear,
+      });
+      if (!res.ok) {
+        setSetupError(res.error);
+      }
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   const openVacancies = vacancies.filter((vacancy) => {
@@ -288,7 +298,7 @@ export default function DashboardPage() {
               </div>
 
               <div className="flex justify-end pt-1">
-                <Button type="submit" variant="primary">
+                <Button type="submit" variant="primary" loading={savingProfile}>
                   Save Profile
                 </Button>
               </div>
