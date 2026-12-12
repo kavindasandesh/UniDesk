@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { Logo } from "@unidesk/ui/Logo";
 import {
   beginAdminLogin,
   confirmAdminTotp,
@@ -48,122 +49,138 @@ export function AdminLoginForm() {
 
   if (recoveryCodes.length > 0) {
     return (
-      <section style={{ width: "min(480px, 100%)" }}>
-        <h1>Save recovery codes</h1>
-        <p>These codes are shown once.</p>
-        <ul>
+      <section className="admin-login-card">
+        <div className="admin-login-brand">
+          <Logo variant="lockup" size="md" href="/login" />
+          <span className="admin-role-pill">Recovery</span>
+        </div>
+        <h1>Save Recovery Codes</h1>
+        <p className="admin-muted">
+          These single-use codes are shown once. Store them in a safe place.
+        </p>
+        <ul className="admin-recovery-list">
           {recoveryCodes.map((code) => (
-            <li key={code} style={{ fontFamily: "monospace" }}>
-              {code}
-            </li>
+            <li key={code}>{code}</li>
           ))}
         </ul>
-        <button type="button" onClick={() => router.push("/admin")}>
-          Continue
+        <button
+          type="button"
+          className="admin-btn-primary"
+          onClick={() => router.push("/admin")}
+        >
+          Continue to Admin
         </button>
       </section>
     );
   }
 
   return (
-    <section
-      style={{
-        width: "min(420px, 100%)",
-        padding: 24,
-        borderRadius: 12,
-        border: "1px solid var(--border)",
-        background: "var(--surface)",
-      }}
-    >
+    <section className="admin-login-card">
+      <div className="admin-login-brand">
+        <Logo variant="lockup" size="md" href="/login" />
+        <span className="admin-role-pill">Admin</span>
+      </div>
+
       {mode === "password" ? (
         <>
-          <h1 style={{ marginTop: 0 }}>Admin sign in</h1>
+          <div className="admin-login-heading">
+            <h1>Admin Sign In</h1>
+            <p className="admin-muted">
+              Enter your administrator email and password to continue.
+            </p>
+          </div>
           {searchParams.get("invited") === "1" && (
-            <p role="status">
+            <p role="status" className="admin-status-box">
               Invitation accepted. Sign in to set up your authenticator.
             </p>
           )}
-          <form action={submitPassword}>
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="username"
-              required
-              style={{ width: "100%", minHeight: 44, margin: "8px 0 16px" }}
-            />
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              style={{ width: "100%", minHeight: 44, margin: "8px 0 16px" }}
-            />
-            <button
-              type="submit"
-              style={{
-                width: "100%",
-                minHeight: 44,
-                borderRadius: 8,
-                border: 0,
-                background: "var(--accent)",
-                color: "var(--on-accent)",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
+          <form action={submitPassword} className="admin-login-form">
+            <div className="admin-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                placeholder="admin@university.lk"
+                required
+                className="admin-input"
+              />
+            </div>
+            <div className="admin-field">
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                required
+                className="admin-input"
+              />
+            </div>
+            <button type="submit" className="admin-btn-primary">
               Continue
             </button>
           </form>
         </>
       ) : (
         <>
-          <h1 style={{ marginTop: 0 }}>
-            {mode === "setup" ? "Set up authenticator" : "Authenticator code"}
-          </h1>
+          <div className="admin-login-heading">
+            <h1>
+              {mode === "setup" ? "Set Up Authenticator" : "Authenticator Code"}
+            </h1>
+            <p className="admin-muted">
+              {mode === "setup"
+                ? "Scan this QR code with your authenticator app, then enter the 6-digit code."
+                : "Enter the 6-digit code from your authenticator app or a recovery code."}
+            </p>
+          </div>
           {mode === "setup" && (
-            <div>
+            <div className="admin-totp-setup">
               {qrDataUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={qrDataUrl}
                   alt="QR code for authenticator setup"
-                  width={220}
-                  height={220}
+                  width={200}
+                  height={200}
+                  className="admin-qr-img"
                 />
               )}
-              <p>
-                Manual key: <code>{manualKey}</code>
+              <p className="admin-muted">
+                Manual key: <code className="admin-mono-code">{manualKey}</code>
               </p>
             </div>
           )}
-          <form action={submitTotp}>
-            <label htmlFor="code">
-              {mode === "setup"
-                ? "Six-digit code"
-                : "Authenticator code or recovery code"}
-            </label>
-            <input
-              id="code"
-              name="code"
-              inputMode={mode === "setup" ? "numeric" : "text"}
-              autoCapitalize="characters"
-              autoComplete="one-time-code"
-              maxLength={8}
-              required
-              style={{ width: "100%", minHeight: 44, margin: "8px 0 16px" }}
-            />
-            <button type="submit" style={{ width: "100%", minHeight: 44 }}>
+          <form action={submitTotp} className="admin-login-form">
+            <div className="admin-field">
+              <label htmlFor="code">
+                {mode === "setup"
+                  ? "Six-digit code"
+                  : "Authenticator code or recovery code"}
+              </label>
+              <input
+                id="code"
+                name="code"
+                inputMode={mode === "setup" ? "numeric" : "text"}
+                autoCapitalize="characters"
+                autoComplete="one-time-code"
+                placeholder={mode === "setup" ? "123456" : "123456"}
+                maxLength={8}
+                required
+                className="admin-input admin-mono-input"
+              />
+            </div>
+            <button type="submit" className="admin-btn-primary">
               Confirm
             </button>
           </form>
         </>
       )}
+
       {error && (
-        <p role="alert" style={{ color: "var(--danger-text)" }}>
+        <p role="alert" className="admin-alert">
           {error}
         </p>
       )}
