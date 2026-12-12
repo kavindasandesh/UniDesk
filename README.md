@@ -32,7 +32,7 @@ UniDesk is a student platform for Sri Lankan universities. The first release foc
 | File storage | Cloudflare R2 |
 | Email | Resend |
 | Styling | Tailwind CSS |
-| Test hosting | Vercel |
+| Test hosting | Cloudflare Workers (`@opennextjs/cloudflare`) |
 | Production hosting | cPanel (Node.js and PostgreSQL) |
 
 ## Getting started
@@ -178,7 +178,10 @@ See `AGENTS.md` for the full rules that AI coding agents follow in this repo.
 
 ## Deployment
 
-- **Test:** every pull request gets a Vercel preview deployment, using the Neon database.
+- **Test (Cloudflare Workers):**
+  - Student app (`unidesk-web-test`): `https://unidesk-web-test.en121385.workers.dev` (`pnpm --filter @unidesk/web build:cf`)
+  - Admin app (`unidesk-admin-test`): `https://unidesk-admin-test.en121385.workers.dev` (`pnpm --filter @unidesk/admin build:cf`)
+  - Shared test database: Neon PostgreSQL (`?sslmode=verify-full`)
 - **Production:** cPanel with Node.js 22 and PostgreSQL. Scheduled jobs use cPanel cron, calling `/api/cron` with the `CRON_SECRET` header.
 
 Production uses only the environment variables above. No secrets are stored in the repository.
