@@ -1,0 +1,95 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    name: Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --prod --audit-level=high
+
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Gitleaks CLI
+        env:
+          GITLEAKS_VERSION: "8.24.2"
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+          rm -f /tmp/gitleaks.tar.gz
+      - name: Run Gitleaks
+        run: gitleaks detect --source . --verbose --redact
+
+  sast-semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: returntocorp/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep
+        run: |
+          semgrep scan \
+            --config p/typescript \
+            --config p/react \
+            --config p/owasp-top-ten \
+            --error \
+            --severity ERROR \
+            src/
+
+  build-and-client-secrets:
+    name: Typecheck, Build & Client Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec next typegen
+      - run: pnpm exec tsc --noEmit
+      - name: Production build
+        run: pnpm build
+        env:
+          SKIP_ENV_VALIDATION: "1"
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/unidesk_ci"
+          AUTH_SECRET: "ci-placeholder-auth-secret-minimum-32-chars"
+          AUTH_URL: "http://localhost:3000"
+          R2_ACCOUNT_ID: "ci-placeholder-account-id"
+          R2_ACCESS_KEY_ID: "ci-placeholder-access-key"
+          R2_SECRET_ACCESS_KEY: "ci-placeholder-secret-key"
+          R2_BUCKET: "unidesk-dev"
+          RESEND_API_KEY: "re_ci_placeholder_key"
+          EMAIL_FROM: "onboarding@resend.dev"
+          CRON_SECRET: "ci-placeholder-cron-secret"
+      - name: Check client bundle for server secrets
+        run: node scripts/check-client-secrets.mjs
