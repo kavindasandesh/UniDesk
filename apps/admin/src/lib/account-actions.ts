@@ -158,7 +158,7 @@ export async function resetAdminTotp(input: z.infer<typeof totpResetSchema>) {
 
 export async function signOutAllAdminSessions() {
   const session = await getAdminSession();
-  if (!session) return { ok: true as const };
+  if (!session) return { ok: false as const, error: "Forbidden." };
   const ipHash = await getRequestIpHash();
   await db.transaction(async (tx) => {
     await tx

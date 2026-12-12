@@ -74,11 +74,11 @@ export default async function AuditPage({
         )}
       </header>
       <form method="get" className="audit-filters">
-        <input name="actor" defaultValue={actor} placeholder="Actor" />
-        <input name="action" defaultValue={action} placeholder="Action" />
-        <input name="target" defaultValue={target} placeholder="Target" />
-        <input name="dateFrom" type="date" defaultValue={dateFrom} />
-        <input name="dateTo" type="date" defaultValue={dateTo} />
+        <input name="actor" aria-label="Filter by actor" defaultValue={actor} placeholder="Actor" />
+        <input name="action" aria-label="Filter by action" defaultValue={action} placeholder="Action" />
+        <input name="target" aria-label="Filter by target" defaultValue={target} placeholder="Target" />
+        <input name="dateFrom" aria-label="Date from" type="date" defaultValue={dateFrom} />
+        <input name="dateTo" aria-label="Date to" type="date" defaultValue={dateTo} />
         <button type="submit">Filter</button>
       </form>
       <div className="vacancy-table">
