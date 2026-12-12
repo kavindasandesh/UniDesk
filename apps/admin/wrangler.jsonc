@@ -14,6 +14,12 @@
       "service": "unidesk-admin-test"
     }
   ],
+  "vars": {
+    "ADMIN_APP_URL": "https://unidesk-admin-test.en121385.workers.dev",
+    "AUTH_URL": "https://unidesk-web-test.en121385.workers.dev",
+    "EMAIL_FROM": "onboarding@resend.dev",
+    "R2_BUCKET": "unidesk-dev"
+  },
   "observability": {
     "enabled": true,
     "traces": {
