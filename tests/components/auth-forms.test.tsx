@@ -2,6 +2,16 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+const mockRouterPush = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: mockRouterPush,
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+}));
+
 vi.mock("@/lib/api/auth", () => ({
   signUp: vi.fn(),
   logIn: vi.fn(),
@@ -249,5 +259,6 @@ describe("SignUpForm & LoginForm component behaviour", () => {
     expect(
       await screen.findByRole("status", {}, { timeout: 2500 }),
     ).toHaveTextContent("Account created for Kasun Jayawardena (EN999).");
+    expect(mockRouterPush).toHaveBeenCalledWith("/check-email");
   });
 });
