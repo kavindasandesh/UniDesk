@@ -16,6 +16,7 @@ import {
   updateApplicationStatus,
   updateNote,
 } from "@/lib/api/applications";
+import { saveMyProfileSetup } from "@/lib/api/profile";
 import type { DbApplicationRecord } from "@/lib/applications/service";
 import type { DbVacancyRecord } from "@/lib/vacancies/service";
 import {
@@ -90,28 +91,33 @@ export function CareerStateProvider({
   initialVacancies = [],
   initialSavedIds = [],
   initialApplications = [],
+  initialProfileSetup,
 }: {
   children: ReactNode;
   initialVacancies?: DbVacancyRecord[];
   initialSavedIds?: string[];
   initialApplications?: DbApplicationRecord[];
+  initialProfileSetup?: StudentProfileSetup;
 }) {
   const [vacancies] = useState<DbVacancyRecord[]>(initialVacancies);
   const [savedIds, setSavedIds] = useState<string[]>(initialSavedIds);
   const [applications, setApplications] =
     useState<DbApplicationRecord[]>(initialApplications);
-  const [profileSetup, setProfileSetup] = useState<StudentProfileSetup>({
-    role: "A student",
-    university: "",
-    country: "Sri Lanka",
-    faculty: "",
-    academicYear: "",
-    completed: false,
-  });
+  const [profileSetup, setProfileSetup] = useState<StudentProfileSetup>(
+    initialProfileSetup ?? {
+      role: "A student",
+      university: "",
+      country: "Sri Lanka",
+      faculty: "",
+      academicYear: "",
+      completed: false,
+    },
+  );
 
   const saveProfileSetup = useCallback(
     (next: Omit<StudentProfileSetup, "completed">) => {
       setProfileSetup({ ...next, completed: true });
+      void saveMyProfileSetup(next);
     },
     [],
   );

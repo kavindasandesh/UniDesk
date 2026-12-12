@@ -1,4 +1,5 @@
 import {
+  boolean,
   date,
   index,
   integer,
@@ -23,6 +24,12 @@ export const users = pgTable("users", {
   failedLogins: integer("failed_logins").notNull().default(0),
   lockedUntil: timestamp("locked_until", { withTimezone: true }),
   tokenVersion: integer("token_version").notNull().default(0),
+  profileRole: text("profile_role"),
+  university: text("university"),
+  country: text("country"),
+  faculty: text("faculty"),
+  academicYear: text("academic_year"),
+  profileCompleted: boolean("profile_completed").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

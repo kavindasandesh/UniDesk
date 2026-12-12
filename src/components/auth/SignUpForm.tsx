@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUp, type AuthResult, type SignUpField } from "@/lib/api/auth";
@@ -32,6 +33,7 @@ const SIGNUP_FIELD_ORDER: readonly SignUpField[] = [
 ];
 
 export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
+  const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [createdUser, setCreatedUser] = useState<PublicAuthUser | null>(null);
 
@@ -83,6 +85,7 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
     }
 
     setCreatedUser(result.user);
+    router.push("/check-email");
   };
 
   return (
