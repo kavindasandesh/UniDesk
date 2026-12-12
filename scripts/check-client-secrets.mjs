@@ -1,13 +1,19 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
-const STATIC_DIR = path.resolve(process.cwd(), ".next", "static");
+const cwd = process.cwd();
+const buildCandidates = [
+  path.resolve(cwd, "apps", "admin", ".next", "static"),
+  path.resolve(cwd, "apps", "web", ".next", "static"),
+  path.resolve(cwd, ".next", "static"),
+];
 
 const FORBIDDEN_SECRET_NAMES = [
   "AUTH_SECRET",
   "RESEND_API_KEY",
   "R2_SECRET_ACCESS_KEY",
   "CRON_SECRET",
+  "ADMIN_ENCRYPTION_KEY",
 ];
 
 async function collectFiles(dir) {
@@ -27,6 +33,24 @@ async function collectFiles(dir) {
 }
 
 async function main() {
+  let STATIC_DIR;
+  for (const candidate of buildCandidates) {
+    try {
+      const info = await stat(candidate);
+      if (info.isDirectory()) {
+        STATIC_DIR = candidate;
+        break;
+      }
+    } catch {
+      // Try the next workspace build location.
+    }
+  }
+
+  if (!STATIC_DIR) {
+    console.error(`Error: no Next.js build found. Run "pnpm build" before checking client bundles.`);
+    process.exit(1);
+  }
+
   try {
     const info = await stat(STATIC_DIR);
     if (!info.isDirectory()) {

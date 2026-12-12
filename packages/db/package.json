@@ -1,0 +1,16 @@
+{
+  "name": "@unidesk/db",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/db/index.ts",
+    "./schema": "./src/db/schema.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}
