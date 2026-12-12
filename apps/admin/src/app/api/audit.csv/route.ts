@@ -6,7 +6,8 @@ import { getAdminSession } from "@/lib/session";
 
 function csvCell(value: unknown): string {
   const text = value == null ? "" : String(value);
-  return `"${text.replace(/"/g, '""')}"`;
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 export async function GET(request: NextRequest) {
