@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { getAdminSession } from "@/lib/session";
-import { signOutAdmin } from "@/lib/actions";
 import { AdminShell } from "@/components/AdminShell";
 
 export default async function AdminLayout({
@@ -15,9 +14,6 @@ export default async function AdminLayout({
       email={session.email}
       role={session.role}
     >
-      <form action={signOutAdmin} className="admin-signout">
-        <button type="submit">Sign out</button>
-      </form>
       {children}
     </AdminShell>
   );
