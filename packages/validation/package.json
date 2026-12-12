@@ -1,0 +1,15 @@
+{
+  "name": "@unidesk/validation",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./applications": "./src/validation/applications.ts",
+    "./auth": "./src/validation/auth.ts",
+    "./vacancies": "./src/validation/vacancies.ts",
+    "./university-id": "./src/university-id.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
