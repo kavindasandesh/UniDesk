@@ -80,7 +80,9 @@ interface CareerStateContextValue {
   savedCount: number;
   trackedCount: number;
   profileSetup: StudentProfileSetup;
-  saveProfileSetup: (next: Omit<StudentProfileSetup, "completed">) => void;
+  saveProfileSetup: (
+    next: Omit<StudentProfileSetup, "completed">,
+  ) => Promise<{ ok: true } | { ok: false; error: string }>;
   reopenProfileSetup: () => void;
 }
 
@@ -115,9 +117,15 @@ export function CareerStateProvider({
   );
 
   const saveProfileSetup = useCallback(
-    (next: Omit<StudentProfileSetup, "completed">) => {
+    async (
+      next: Omit<StudentProfileSetup, "completed">,
+    ): Promise<{ ok: true } | { ok: false; error: string }> => {
+      const res = await saveMyProfileSetup(next);
+      if (!res.ok) {
+        return res;
+      }
       setProfileSetup({ ...next, completed: true });
-      void saveMyProfileSetup(next);
+      return { ok: true };
     },
     [],
   );
