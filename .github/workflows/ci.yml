@@ -40,6 +40,6 @@ jobs:
         env:
           SKIP_ENV_VALIDATION: "1"
       - run: pnpm check:secrets
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm --filter @unidesk/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - run: pnpm audit --prod --audit-level=high

@@ -62,7 +62,7 @@ jobs:
             --config p/owasp-top-ten \
             --error \
             --severity ERROR \
-            src/
+            apps/ packages/
 
   build-and-client-secrets:
     name: Typecheck, Build & Client Secret Scan
@@ -75,8 +75,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec next typegen
-      - run: pnpm exec tsc --noEmit
+      - run: pnpm --filter @unidesk/web exec next typegen
+      - run: pnpm --filter @unidesk/web exec tsc --noEmit
       - name: Production build
         run: pnpm build
         env:
