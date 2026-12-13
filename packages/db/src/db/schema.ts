@@ -511,3 +511,116 @@ export const eventTickets = pgTable(
     index("event_tickets_event_user_idx").on(t.eventId, t.userId),
   ],
 );
+
+export const resources = pgTable(
+  "resources",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    mode: text("mode").notNull().default("lend"),
+    condition: text("condition").notNull().default("Used – good"),
+    priceLkr: integer("price_lkr").notNull().default(0),
+    university: text("university").notNull().default(""),
+    description: text("description").notNull().default(""),
+    status: text("status").notNull().default("available"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("resources_status_created_idx").on(t.status, t.createdAt),
+    check(
+      "resources_mode_check",
+      sql`mode in ('sell', 'lend', 'exchange', 'free')`,
+    ),
+    check(
+      "resources_status_check",
+      sql`status in ('available', 'claimed', 'hidden')`,
+    ),
+  ],
+);
+
+export const borrowRequests = pgTable(
+  "borrow_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    resourceId: uuid("resource_id")
+      .notNull()
+      .references(() => resources.id, { onDelete: "cascade" }),
+    requesterId: uuid("requester_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    message: text("message").notNull(),
+    status: text("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("borrow_requests_resource_idx").on(t.resourceId),
+    check(
+      "borrow_requests_status_check",
+      sql`status in ('pending', 'accepted', 'declined')`,
+    ),
+  ],
+);
+
+export const newsPosts = pgTable(
+  "news_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    category: text("category").notNull().default("Campus News"),
+    university: text("university").notNull().default(""),
+    body: text("body").notNull(),
+    likesCount: integer("likes_count").notNull().default(0),
+    status: text("status").notNull().default("published"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("news_posts_status_created_idx").on(t.status, t.createdAt),
+    check("news_posts_status_check", sql`status in ('published', 'hidden')`),
+  ],
+);
+
+export const newsLikes = pgTable(
+  "news_likes",
+  {
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => newsPosts.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.userId] })],
+);
+
+export const newsComments = pgTable(
+  "news_comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => newsPosts.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index("news_comments_post_created_idx").on(t.postId, t.createdAt)],
+);

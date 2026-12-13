@@ -10,6 +10,8 @@ const PROTECTED_PREFIXES = [
   "/career-hub",
   "/projects",
   "/events",
+  "/resources",
+  "/news",
   "/gpa",
   "/play",
   "/studio",
