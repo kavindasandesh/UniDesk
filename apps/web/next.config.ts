@@ -7,17 +7,21 @@ const isDev = process.env.NODE_ENV === "development";
 export function buildSecurityHeaders(options?: {
   isProd?: boolean;
   isDev?: boolean;
+  includeCsp?: boolean;
 }) {
   const prod = options?.isProd ?? isProd;
   const dev = options?.isDev ?? isDev;
 
-  const csp = buildCsp({ isDev: dev });
+  const headers: { key: string; value: string }[] = [];
 
-  const headers = [
-    {
+  if (options?.includeCsp) {
+    headers.push({
       key: "Content-Security-Policy",
-      value: csp,
-    },
+      value: buildCsp({ isDev: dev }),
+    });
+  }
+
+  headers.push(
     {
       key: "X-Content-Type-Options",
       value: "nosniff",
@@ -34,7 +38,7 @@ export function buildSecurityHeaders(options?: {
       key: "Permissions-Policy",
       value: "camera=(), microphone=(), geolocation=()",
     },
-  ];
+  );
 
   if (prod) {
     headers.push({
@@ -58,8 +62,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/api/:path*",
+        headers: buildSecurityHeaders({ includeCsp: true }),
+      },
+      {
         source: "/:path*",
-        headers: buildSecurityHeaders(),
+        headers: buildSecurityHeaders({ includeCsp: false }),
       },
     ];
   },
