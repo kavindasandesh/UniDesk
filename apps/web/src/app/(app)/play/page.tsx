@@ -184,7 +184,7 @@ export default function PlayPage() {
           </div>
 
           <div
-            role="grid"
+            role="group"
             aria-label="Chess board"
             className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[8px] border border-[var(--border)]"
           >
