@@ -16,6 +16,7 @@
   ],
   "vars": {
     "AUTH_URL": "https://unidesk-web-test.en121385.workers.dev",
+    "DISABLE_EMAIL_VERIFICATION": "true",
     "EMAIL_FROM": "onboarding@resend.dev",
     "R2_BUCKET": "unidesk-dev"
   },
