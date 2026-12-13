@@ -3,6 +3,7 @@ import {
   calculateGpa,
   calculateRequiredAverage,
   getClassification,
+  getDefaultScaleForCountryAndUniversity,
   GPA_SCALES,
 } from "@/lib/gpa/calculator";
 import { legalMoves, parseFen, playMoves, START_FEN } from "@/lib/chess/engine";
@@ -28,6 +29,20 @@ describe("GPA calculator", () => {
     const need = calculateRequiredAverage(res, 3.9, 6);
     expect(need.status).toBe("reachable");
     expect(need.required).toBeCloseTo(3.95, 2);
+  });
+
+  it("defaults Moratuwa to 4.2 scale and supports all 10 international scales", () => {
+    expect(
+      getDefaultScaleForCountryAndUniversity("Sri Lanka", "University of Moratuwa"),
+    ).toBe("lk42");
+    expect(
+      getDefaultScaleForCountryAndUniversity("Sri Lanka", "University of Colombo"),
+    ).toBe("sa4");
+    expect(Object.keys(GPA_SCALES)).toHaveLength(10);
+    expect(getClassification(72, GPA_SCALES.uk)).toBe("First class");
+    expect(getClassification(7.8, GPA_SCALES.in10)).toBe(
+      "First class with distinction",
+    );
   });
 });
 

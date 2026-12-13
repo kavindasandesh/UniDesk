@@ -40,6 +40,7 @@ export default function PlayPage() {
   const [flipped, setFlipped] = useState(false);
   const [vsBot, setVsBot] = useState(true);
   const [tcId, setTcId] = useState<string>("5");
+  const [paused, setPaused] = useState(false);
 
   const tc = useMemo(
     () => TIME_CONTROLS.find((t) => t.id === tcId) ?? TIME_CONTROLS[1]!,
@@ -63,7 +64,7 @@ export default function PlayPage() {
   const effectiveOver = over ?? timeExpired;
 
   useEffect(() => {
-    if (tc.baseMs === null || effectiveOver || moves.length === 0) return;
+    if (tc.baseMs === null || effectiveOver || paused || moves.length === 0) return;
     const timer = setInterval(() => {
       setClocks((prev) => ({
         ...prev,
@@ -71,7 +72,7 @@ export default function PlayPage() {
       }));
     }, 250);
     return () => clearInterval(timer);
-  }, [tc.baseMs, effectiveOver, moves.length, state.turn]);
+  }, [tc.baseMs, effectiveOver, paused, moves.length, state.turn]);
 
   const commitMove = (move: ChessMove) => {
     const uci = moveToUci(move);
@@ -103,7 +104,7 @@ export default function PlayPage() {
   }, [legal, selectedSq, effectiveOver]);
 
   const handleSquareClick = (sq: number) => {
-    if (effectiveOver) return;
+    if (effectiveOver || paused) return;
     if (vsBot && state.turn === "b") return;
 
     const targetMoves = legalForSelected.filter((m) => m.to === sq);
@@ -121,6 +122,7 @@ export default function PlayPage() {
     const nextTc = TIME_CONTROLS.find((t) => t.id === nextTcId) ?? TIME_CONTROLS[1]!;
     setMoves([]);
     setSelectedSq(null);
+    setPaused(false);
     setClocks({ w: nextTc.baseMs ?? 0, b: nextTc.baseMs ?? 0 });
   };
 
@@ -259,6 +261,15 @@ export default function PlayPage() {
                   : `${state.turn === "w" ? "White" : "Black"} to move${check ? " (Check!)" : ""}`}
               </h2>
               <div className="flex gap-2">
+                {tc.baseMs !== null && !effectiveOver && (
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    onClick={() => setPaused((p) => !p)}
+                  >
+                    {paused ? "Resume" : "Pause"}
+                  </Button>
+                )}
                 <Button
                   variant="secondary"
                   type="button"

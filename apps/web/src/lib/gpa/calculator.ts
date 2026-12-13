@@ -162,6 +162,35 @@ export const GPA_SCALES: Record<GpaScaleId, GpaScale> = {
   },
 };
 
+const SCALE_OF_COUNTRY: Record<string, GpaScaleId> = {
+  "Sri Lanka": "sa4",
+  India: "in10",
+  Pakistan: "sa4",
+  Bangladesh: "sa4",
+  Nepal: "sa4",
+  "United Kingdom": "uk",
+  Ireland: "uk",
+  "United States": "us4",
+  Canada: "ca43",
+  "South Korea": "ca43",
+  Australia: "au7",
+  "New Zealand": "au7",
+  Nigeria: "ng5",
+  Ghana: "ng5",
+  Sweden: "eu5",
+  Finland: "eu5",
+};
+
+export function getDefaultScaleForCountryAndUniversity(
+  country?: string,
+  university?: string,
+): GpaScaleId {
+  if (university && /moratuwa/i.test(university)) {
+    return "lk42";
+  }
+  return (country ? SCALE_OF_COUNTRY[country] : undefined) ?? "sa4";
+}
+
 export interface GpaCourse {
   id: string;
   name: string;

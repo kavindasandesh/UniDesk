@@ -8,10 +8,12 @@ import {
   calculateRequiredAverage,
   formatGpa,
   getClassification,
+  getDefaultScaleForCountryAndUniversity,
   GPA_SCALES,
   type GpaScaleId,
   type GpaSemester,
 } from "@/lib/gpa/calculator";
+import { useCareerState } from "@/components/app/CareerStateProvider";
 
 function uid(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
@@ -31,7 +33,13 @@ const INITIAL_SEMESTERS: GpaSemester[] = [
 ];
 
 export default function GpaPage() {
-  const [scaleId, setScaleId] = useState<GpaScaleId>("sa4");
+  const { profileSetup } = useCareerState();
+  const [scaleId, setScaleId] = useState<GpaScaleId>(() =>
+    getDefaultScaleForCountryAndUniversity(
+      profileSetup.country,
+      profileSetup.university,
+    ),
+  );
   const [semesters, setSemesters] = useState<GpaSemester[]>(INITIAL_SEMESTERS);
   const [isExample, setIsExample] = useState(true);
   const [target, setTarget] = useState("");
