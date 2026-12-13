@@ -295,6 +295,9 @@ export const projects = pgTable(
     university: text("university").notNull().default(""),
     status: text("status").notNull().default("planning"),
     joinCode: text("join_code").notNull(),
+    joinCodeExpiresAt: timestamp("join_code_expires_at", { withTimezone: true })
+      .default(sql`now() + interval '30 days'`)
+      .notNull(),
     budgetLkr: integer("budget_lkr").notNull().default(0),
     dueDate: timestamp("due_date", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -325,6 +328,7 @@ export const projectMembers = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     role: text("role").notNull().default("member"),
+    canEdit: boolean("can_edit").default(true).notNull(),
     joinedAt: timestamp("joined_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -388,6 +392,71 @@ export const projectExpenses = pgTable(
       .notNull(),
   },
   (t) => [index("project_expenses_project_idx").on(t.projectId)],
+);
+
+export const projectMilestones = pgTable(
+  "project_milestones",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    dueDate: timestamp("due_date", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index("project_milestones_project_idx").on(t.projectId)],
+);
+
+export const projectInvites = pgTable(
+  "project_invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    invitedById: uuid("invited_by_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    targetIdentifier: text("target_identifier").notNull(),
+    role: text("role").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("project_invites_token_hash_idx").on(t.tokenHash),
+    index("project_invites_project_idx").on(t.projectId),
+    check(
+      "project_invites_role_check",
+      sql`role in ('mentor', 'lecturer')`,
+    ),
+  ],
+);
+
+export const projectActivityLogs = pgTable(
+  "project_activity_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    detail: text("detail").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index("project_activity_logs_project_idx").on(t.projectId, t.createdAt)],
 );
 
 export const events = pgTable(

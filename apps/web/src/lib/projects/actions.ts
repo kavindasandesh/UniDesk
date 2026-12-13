@@ -1,34 +1,39 @@
 "use server";
 
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@unidesk/db";
 import {
+  projectActivityLogs,
   projectExpenses,
   projectMembers,
+  projectMilestones,
   projects,
   projectTasks,
+  users,
 } from "@unidesk/db/schema";
 import { auth } from "@/auth";
+import { createDrizzleProjectsRepo } from "@/lib/projects/drizzle-repo";
+import {
+  acceptProjectInviteWithRepo,
+  addMilestoneWithRepo,
+  addProjectTaskWithRepo,
+  canEditProject,
+  createProjectInviteWithRepo,
+  JOIN_CODE_TTL_MS,
+  joinProjectByCodeWithRepo,
+  regenerateJoinCodeWithRepo,
+  setMemberAccessWithRepo,
+  updateMilestoneWithRepo,
+} from "@/lib/projects/service";
 
 const createProjectSchema = z.object({
   title: z.string().trim().min(2).max(120),
   description: z.string().trim().max(1000).default(""),
   university: z.string().trim().max(120).default(""),
   budgetLkr: z.coerce.number().int().min(0).max(10_000_000).default(0),
-});
-
-const joinProjectSchema = z.object({
-  joinCode: z.string().trim().toUpperCase().min(4).max(16),
-});
-
-const createTaskSchema = z.object({
-  projectId: z.string().uuid(),
-  title: z.string().trim().min(2).max(160),
-  priority: z.enum(["high", "med", "low"]).default("med"),
-  assigneeName: z.string().trim().max(80).default(""),
 });
 
 const updateTaskStatusSchema = z.object({
@@ -59,55 +64,80 @@ async function requireUserId(): Promise<string | null> {
   return session?.user?.id ?? null;
 }
 
-async function assertMember(projectId: string, userId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ id: projectMembers.id })
-    .from(projectMembers)
-    .where(
-      and(
-        eq(projectMembers.projectId, projectId),
-        eq(projectMembers.userId, userId),
-      ),
-    )
-    .limit(1);
-  return Boolean(row);
-}
-
 export async function listMyProjects() {
   const userId = await requireUserId();
   if (!userId) return [];
 
   const memberships = await db
-    .select({ projectId: projectMembers.projectId, role: projectMembers.role })
+    .select({ projectId: projectMembers.projectId })
     .from(projectMembers)
     .where(eq(projectMembers.userId, userId));
 
   if (memberships.length === 0) return [];
   const projectIds = memberships.map((m) => m.projectId);
 
-  const [projRows, taskRows, expenseRows] = await Promise.all([
-    db
-      .select()
-      .from(projects)
-      .where(inArray(projects.id, projectIds))
-      .orderBy(desc(projects.createdAt)),
-    db
-      .select()
-      .from(projectTasks)
-      .where(inArray(projectTasks.projectId, projectIds))
-      .orderBy(desc(projectTasks.createdAt)),
-    db
-      .select()
-      .from(projectExpenses)
-      .where(inArray(projectExpenses.projectId, projectIds))
-      .orderBy(desc(projectExpenses.createdAt)),
-  ]);
+  const [projRows, taskRows, expenseRows, milestoneRows, memberRows, logRows] =
+    await Promise.all([
+      db
+        .select()
+        .from(projects)
+        .where(inArray(projects.id, projectIds))
+        .orderBy(desc(projects.createdAt)),
+      db
+        .select()
+        .from(projectTasks)
+        .where(inArray(projectTasks.projectId, projectIds))
+        .orderBy(desc(projectTasks.createdAt)),
+      db
+        .select()
+        .from(projectExpenses)
+        .where(inArray(projectExpenses.projectId, projectIds))
+        .orderBy(desc(projectExpenses.createdAt)),
+      db
+        .select()
+        .from(projectMilestones)
+        .where(inArray(projectMilestones.projectId, projectIds))
+        .orderBy(asc(projectMilestones.dueDate), asc(projectMilestones.createdAt)),
+      db
+        .select({
+          projectId: projectMembers.projectId,
+          userId: projectMembers.userId,
+          role: projectMembers.role,
+          canEdit: projectMembers.canEdit,
+          fullName: users.fullName,
+        })
+        .from(projectMembers)
+        .leftJoin(users, eq(projectMembers.userId, users.id))
+        .where(inArray(projectMembers.projectId, projectIds)),
+      db
+        .select({
+          id: projectActivityLogs.id,
+          projectId: projectActivityLogs.projectId,
+          action: projectActivityLogs.action,
+          detail: projectActivityLogs.detail,
+          createdAt: projectActivityLogs.createdAt,
+          actorName: users.fullName,
+        })
+        .from(projectActivityLogs)
+        .leftJoin(users, eq(projectActivityLogs.actorId, users.id))
+        .where(inArray(projectActivityLogs.projectId, projectIds))
+        .orderBy(desc(projectActivityLogs.createdAt)),
+    ]);
 
-  return projRows.map((p) => ({
-    ...p,
-    tasks: taskRows.filter((t) => t.projectId === p.id),
-    expenses: expenseRows.filter((e) => e.projectId === p.id),
-  }));
+  return projRows.map((p) => {
+    const members = memberRows.filter((m) => m.projectId === p.id);
+    const me = members.find((m) => m.userId === userId);
+    return {
+      ...p,
+      myCanEdit: me ? me.role === "owner" || me.canEdit : false,
+      isOwner: p.ownerId === userId,
+      tasks: taskRows.filter((t) => t.projectId === p.id),
+      expenses: expenseRows.filter((e) => e.projectId === p.id),
+      milestones: milestoneRows.filter((ms) => ms.projectId === p.id),
+      members,
+      activityLogs: logRows.filter((l) => l.projectId === p.id),
+    };
+  });
 }
 
 export async function createProjectAction(input: z.input<typeof createProjectSchema>) {
@@ -120,6 +150,8 @@ export async function createProjectAction(input: z.input<typeof createProjectSch
   }
 
   const joinCode = randomBytes(4).toString("hex").toUpperCase();
+  const joinCodeExpiresAt = new Date(Date.now() + JOIN_CODE_TTL_MS);
+
   const created = await db.transaction(async (tx) => {
     const [proj] = await tx
       .insert(projects)
@@ -130,6 +162,7 @@ export async function createProjectAction(input: z.input<typeof createProjectSch
         university: parsed.data.university,
         budgetLkr: parsed.data.budgetLkr,
         joinCode,
+        joinCodeExpiresAt,
       })
       .returning();
 
@@ -137,6 +170,7 @@ export async function createProjectAction(input: z.input<typeof createProjectSch
       projectId: proj!.id,
       userId,
       role: "owner",
+      canEdit: true,
     });
 
     return proj!;
@@ -146,61 +180,33 @@ export async function createProjectAction(input: z.input<typeof createProjectSch
   return { ok: true as const, projectId: created.id, joinCode: created.joinCode };
 }
 
-export async function joinProjectByCodeAction(input: z.input<typeof joinProjectSchema>) {
+export async function joinProjectByCodeAction(input: { joinCode: string }) {
   const userId = await requireUserId();
   if (!userId) return { ok: false as const, error: "Please log in first." };
-
-  const parsed = joinProjectSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false as const, error: "Enter a valid project join code." };
-  }
-
-  const [proj] = await db
-    .select({ id: projects.id })
-    .from(projects)
-    .where(eq(projects.joinCode, parsed.data.joinCode))
-    .limit(1);
-
-  if (!proj) {
-    return { ok: false as const, error: "No project found with that code." };
-  }
-
-  const already = await assertMember(proj.id, userId);
-  if (!already) {
-    await db.insert(projectMembers).values({
-      projectId: proj.id,
-      userId,
-      role: "member",
-    });
-  }
-
-  revalidatePath("/projects");
-  return { ok: true as const, projectId: proj.id };
+  const res = await joinProjectByCodeWithRepo(input, userId, createDrizzleProjectsRepo());
+  if (res.ok) revalidatePath("/projects");
+  return res;
 }
 
-export async function addProjectTaskAction(input: z.input<typeof createTaskSchema>) {
+export async function regenerateJoinCodeAction(projectId: string) {
   const userId = await requireUserId();
   if (!userId) return { ok: false as const, error: "Please log in first." };
+  const res = await regenerateJoinCodeWithRepo(projectId, userId, createDrizzleProjectsRepo());
+  if (res.ok) revalidatePath("/projects");
+  return res;
+}
 
-  const parsed = createTaskSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false as const, error: "Invalid task details." };
-  }
-
-  if (!(await assertMember(parsed.data.projectId, userId))) {
-    return { ok: false as const, error: "Forbidden." };
-  }
-
-  await db.insert(projectTasks).values({
-    projectId: parsed.data.projectId,
-    title: parsed.data.title,
-    priority: parsed.data.priority,
-    assigneeName: parsed.data.assigneeName,
-    createdById: userId,
-  });
-
-  revalidatePath("/projects");
-  return { ok: true as const };
+export async function addProjectTaskAction(input: {
+  projectId: string;
+  title: string;
+  priority?: "high" | "med" | "low";
+  assigneeName?: string;
+}) {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false as const, error: "Please log in first." };
+  const res = await addProjectTaskWithRepo(input, userId, createDrizzleProjectsRepo());
+  if (res.ok) revalidatePath("/projects");
+  return res;
 }
 
 export async function updateProjectTaskStatusAction(
@@ -220,8 +226,11 @@ export async function updateProjectTaskStatusAction(
     .where(eq(projectTasks.id, parsed.data.taskId))
     .limit(1);
 
-  if (!task || !(await assertMember(task.projectId, userId))) {
-    return { ok: false as const, error: "Forbidden." };
+  if (
+    !task ||
+    !(await canEditProject(createDrizzleProjectsRepo(), task.projectId, userId))
+  ) {
+    return { ok: false as const, error: "Read-only access." };
   }
 
   await db
@@ -242,8 +251,8 @@ export async function addProjectExpenseAction(input: z.input<typeof createExpens
     return { ok: false as const, error: "Invalid expense details." };
   }
 
-  if (!(await assertMember(parsed.data.projectId, userId))) {
-    return { ok: false as const, error: "Forbidden." };
+  if (!(await canEditProject(createDrizzleProjectsRepo(), parsed.data.projectId, userId))) {
+    return { ok: false as const, error: "Read-only access." };
   }
 
   await db.insert(projectExpenses).values({
@@ -256,4 +265,72 @@ export async function addProjectExpenseAction(input: z.input<typeof createExpens
 
   revalidatePath("/projects");
   return { ok: true as const };
+}
+
+export async function addMilestoneAction(input: {
+  projectId: string;
+  title: string;
+  dueDate?: string;
+}) {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false as const, error: "Please log in first." };
+  const res = await addMilestoneWithRepo(input, userId, createDrizzleProjectsRepo());
+  if (res.ok) revalidatePath("/projects");
+  return res;
+}
+
+export async function updateMilestoneAction(input: {
+  milestoneId: string;
+  completed?: boolean;
+  dueDate?: string | null;
+}) {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false as const, error: "Please log in first." };
+  const res = await updateMilestoneWithRepo(input, userId, createDrizzleProjectsRepo());
+  if (res.ok) revalidatePath("/projects");
+  return res;
+}
+
+export async function createProjectInviteAction(input: {
+  projectId: string;
+  identifier: string;
+  role: "mentor" | "lecturer";
+}) {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false as const, error: "Please log in first." };
+  const res = await createProjectInviteWithRepo(
+    input,
+    userId,
+    createDrizzleProjectsRepo(),
+  );
+  if (res.ok) revalidatePath("/projects");
+  return res;
+}
+
+export async function acceptProjectInviteAction(token: string) {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false as const, error: "Please log in first." };
+  const res = await acceptProjectInviteWithRepo(
+    token,
+    userId,
+    createDrizzleProjectsRepo(),
+  );
+  if (res.ok) revalidatePath("/projects");
+  return res;
+}
+
+export async function setMemberAccessAction(input: {
+  projectId: string;
+  userId: string;
+  canEdit: boolean;
+}) {
+  const actorId = await requireUserId();
+  if (!actorId) return { ok: false as const, error: "Please log in first." };
+  const res = await setMemberAccessWithRepo(
+    input,
+    actorId,
+    createDrizzleProjectsRepo(),
+  );
+  if (res.ok) revalidatePath("/projects");
+  return res;
 }
