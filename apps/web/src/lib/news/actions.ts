@@ -1,12 +1,16 @@
 "use server";
 
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@unidesk/db";
 import { newsComments, newsLikes, newsPosts, users } from "@unidesk/db/schema";
 import { auth } from "@/auth";
-import { deleteNewsCommentWithRepo, type NewsRepo } from "@/lib/news/service";
+import { createNewsRepo } from "@/lib/news/drizzle-repo";
+import {
+  deleteNewsCommentWithRepo,
+  toggleNewsLikeWithRepo,
+} from "@/lib/news/service";
 
 const createPostSchema = z.object({
   title: z.string().trim().min(3).max(160),
@@ -19,32 +23,6 @@ const createCommentSchema = z.object({
   postId: z.string().uuid(),
   body: z.string().trim().min(1).max(800),
 });
-
-function createCommentRepo(): NewsRepo {
-  return {
-    async hasLike(postId, userId) {
-      const [row] = await db
-        .select({ postId: newsLikes.postId })
-        .from(newsLikes)
-        .where(and(eq(newsLikes.postId, postId), eq(newsLikes.userId, userId)))
-        .limit(1);
-      return Boolean(row);
-    },
-    async addLike() {},
-    async removeLike() {},
-    async findCommentById(commentId) {
-      const [row] = await db
-        .select({ id: newsComments.id, authorId: newsComments.authorId })
-        .from(newsComments)
-        .where(eq(newsComments.id, commentId))
-        .limit(1);
-      return row ?? null;
-    },
-    async deleteComment(commentId) {
-      await db.delete(newsComments).where(eq(newsComments.id, commentId));
-    },
-  };
-}
 
 export async function listNewsFeed() {
   const session = await auth();
@@ -149,32 +127,9 @@ export async function toggleNewsLikeAction(postId: string) {
     return { ok: false as const, error: "Invalid post ID." };
   }
 
-  await db.transaction(async (tx) => {
-    const [existing] = await tx
-      .select({ postId: newsLikes.postId })
-      .from(newsLikes)
-      .where(and(eq(newsLikes.postId, validId.data), eq(newsLikes.userId, userId)))
-      .limit(1);
-
-    if (existing) {
-      await tx
-        .delete(newsLikes)
-        .where(and(eq(newsLikes.postId, validId.data), eq(newsLikes.userId, userId)));
-      await tx
-        .update(newsPosts)
-        .set({ likesCount: sql`GREATEST(0, ${newsPosts.likesCount} - 1)` })
-        .where(eq(newsPosts.id, validId.data));
-    } else {
-      await tx.insert(newsLikes).values({ postId: validId.data, userId });
-      await tx
-        .update(newsPosts)
-        .set({ likesCount: sql`${newsPosts.likesCount} + 1` })
-        .where(eq(newsPosts.id, validId.data));
-    }
-  });
-
-  revalidatePath("/news");
-  return { ok: true as const };
+  const res = await toggleNewsLikeWithRepo(validId.data, userId, createNewsRepo());
+  if (res.ok) revalidatePath("/news");
+  return res;
 }
 
 export async function addNewsCommentAction(
@@ -208,7 +163,7 @@ export async function deleteNewsCommentAction(commentId: string) {
     commentId,
     userId,
     session.user.role,
-    createCommentRepo(),
+    createNewsRepo(),
   );
   if (res.ok) revalidatePath("/news");
   return res;

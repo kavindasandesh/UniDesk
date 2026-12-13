@@ -1,21 +1,19 @@
 "use server";
 
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@unidesk/db";
 import {
-  projectActivityLogs,
   projectExpenses,
   projectMembers,
-  projectMilestones,
   projects,
   projectTasks,
-  users,
 } from "@unidesk/db/schema";
 import { auth } from "@/auth";
 import { createDrizzleProjectsRepo } from "@/lib/projects/drizzle-repo";
+import { listProjectsForUser } from "@/lib/projects/queries";
 import {
   acceptProjectInviteWithRepo,
   addMilestoneWithRepo,
@@ -67,77 +65,7 @@ async function requireUserId(): Promise<string | null> {
 export async function listMyProjects() {
   const userId = await requireUserId();
   if (!userId) return [];
-
-  const memberships = await db
-    .select({ projectId: projectMembers.projectId })
-    .from(projectMembers)
-    .where(eq(projectMembers.userId, userId));
-
-  if (memberships.length === 0) return [];
-  const projectIds = memberships.map((m) => m.projectId);
-
-  const [projRows, taskRows, expenseRows, milestoneRows, memberRows, logRows] =
-    await Promise.all([
-      db
-        .select()
-        .from(projects)
-        .where(inArray(projects.id, projectIds))
-        .orderBy(desc(projects.createdAt)),
-      db
-        .select()
-        .from(projectTasks)
-        .where(inArray(projectTasks.projectId, projectIds))
-        .orderBy(desc(projectTasks.createdAt)),
-      db
-        .select()
-        .from(projectExpenses)
-        .where(inArray(projectExpenses.projectId, projectIds))
-        .orderBy(desc(projectExpenses.createdAt)),
-      db
-        .select()
-        .from(projectMilestones)
-        .where(inArray(projectMilestones.projectId, projectIds))
-        .orderBy(asc(projectMilestones.dueDate), asc(projectMilestones.createdAt)),
-      db
-        .select({
-          projectId: projectMembers.projectId,
-          userId: projectMembers.userId,
-          role: projectMembers.role,
-          canEdit: projectMembers.canEdit,
-          fullName: users.fullName,
-        })
-        .from(projectMembers)
-        .leftJoin(users, eq(projectMembers.userId, users.id))
-        .where(inArray(projectMembers.projectId, projectIds)),
-      db
-        .select({
-          id: projectActivityLogs.id,
-          projectId: projectActivityLogs.projectId,
-          action: projectActivityLogs.action,
-          detail: projectActivityLogs.detail,
-          createdAt: projectActivityLogs.createdAt,
-          actorName: users.fullName,
-        })
-        .from(projectActivityLogs)
-        .leftJoin(users, eq(projectActivityLogs.actorId, users.id))
-        .where(inArray(projectActivityLogs.projectId, projectIds))
-        .orderBy(desc(projectActivityLogs.createdAt)),
-    ]);
-
-  return projRows.map((p) => {
-    const members = memberRows.filter((m) => m.projectId === p.id);
-    const me = members.find((m) => m.userId === userId);
-    return {
-      ...p,
-      myCanEdit: me ? me.role === "owner" || me.canEdit : false,
-      isOwner: p.ownerId === userId,
-      tasks: taskRows.filter((t) => t.projectId === p.id),
-      expenses: expenseRows.filter((e) => e.projectId === p.id),
-      milestones: milestoneRows.filter((ms) => ms.projectId === p.id),
-      members,
-      activityLogs: logRows.filter((l) => l.projectId === p.id),
-    };
-  });
+  return listProjectsForUser(userId);
 }
 
 export async function createProjectAction(input: z.input<typeof createProjectSchema>) {

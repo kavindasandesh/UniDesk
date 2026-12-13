@@ -1,12 +1,12 @@
 "use server";
 
-import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
-import { randomBytes } from "node:crypto";
+import { asc, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@unidesk/db";
 import { events, eventTickets } from "@unidesk/db/schema";
 import { auth } from "@/auth";
+import { bookEventTicket, type bookTicketSchema } from "@/lib/events/service";
 
 const createEventSchema = z.object({
   title: z.string().trim().min(3).max(140),
@@ -18,11 +18,6 @@ const createEventSchema = z.object({
   description: z.string().trim().max(2000).default(""),
   ticketPriceLkr: z.coerce.number().int().min(0).max(500_000).default(0),
   seatLimit: z.coerce.number().int().min(1).max(50_000).default(100),
-});
-
-const bookTicketSchema = z.object({
-  eventId: z.string().uuid(),
-  quantity: z.coerce.number().int().min(1).max(5).default(1),
 });
 
 export async function listEventsAndMyTickets() {
@@ -80,60 +75,14 @@ export async function createEventAction(input: z.input<typeof createEventSchema>
   return { ok: true as const };
 }
 
-export async function bookEventTicketAction(input: z.input<typeof bookTicketSchema>) {
+export async function bookEventTicketAction(
+  input: z.input<typeof bookTicketSchema>,
+) {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return { ok: false as const, error: "Please log in first." };
 
-  const parsed = bookTicketSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false as const, error: "Invalid ticket quantity." };
-  }
-
-  const ticketCode = `UD-${randomBytes(4).toString("hex").toUpperCase()}`;
-
-  const result = await db.transaction(async (tx) => {
-    const [updated] = await tx
-      .update(events)
-      .set({
-        seatsSold: sql`${events.seatsSold} + ${parsed.data.quantity}`,
-      })
-      .where(
-        and(
-          eq(events.id, parsed.data.eventId),
-          eq(events.status, "published"),
-          lte(
-            sql`${events.seatsSold} + ${parsed.data.quantity}`,
-            events.seatLimit,
-          ),
-        ),
-      )
-      .returning({ id: events.id });
-
-    if (!updated) {
-      return null;
-    }
-
-    const [ticket] = await tx
-      .insert(eventTickets)
-      .values({
-        eventId: parsed.data.eventId,
-        userId,
-        quantity: parsed.data.quantity,
-        ticketCode,
-      })
-      .returning();
-
-    return ticket!;
-  });
-
-  if (!result) {
-    return {
-      ok: false as const,
-      error: "Not enough seats available for this event.",
-    };
-  }
-
-  revalidatePath("/events");
-  return { ok: true as const, ticketCode: result.ticketCode };
+  const res = await bookEventTicket(userId, input);
+  if (res.ok) revalidatePath("/events");
+  return res;
 }

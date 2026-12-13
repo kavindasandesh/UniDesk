@@ -10,8 +10,8 @@ import {
   createResourceSchema,
   respondBorrowRequestWithRepo,
   withdrawBorrowRequestWithRepo,
-  type BorrowRequestsRepo,
 } from "@/lib/resources/service";
+import { createBorrowRepo } from "@/lib/resources/drizzle-repo";
 
 const borrowRequestSchema = z.object({
   resourceId: z.string().uuid(),
@@ -22,31 +22,6 @@ const respondBorrowSchema = z.object({
   requestId: z.string().uuid(),
   status: z.enum(["accepted", "declined"]),
 });
-
-function createBorrowRepo(): BorrowRequestsRepo {
-  return {
-    async findRequestWithOwner(requestId) {
-      const [row] = await db
-        .select({
-          id: borrowRequests.id,
-          ownerId: resources.ownerId,
-          requesterId: borrowRequests.requesterId,
-          status: borrowRequests.status,
-        })
-        .from(borrowRequests)
-        .innerJoin(resources, eq(borrowRequests.resourceId, resources.id))
-        .where(eq(borrowRequests.id, requestId))
-        .limit(1);
-      return row ?? null;
-    },
-    async updateRequestStatus(requestId, status) {
-      await db
-        .update(borrowRequests)
-        .set({ status })
-        .where(eq(borrowRequests.id, requestId));
-    },
-  };
-}
 
 export async function listResourcesWorkspace() {
   const session = await auth();
