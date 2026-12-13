@@ -134,15 +134,25 @@ export function AppShell({
       },
     ];
 
-    const deferredItems: SidebarNavItem[] = COMING_SOON_ITEMS.map((item) => ({
-      id: item.id,
-      label: item.label,
-      href: `/coming-soon?section=${item.id}`,
-      active:
-        pathname.startsWith("/coming-soon") &&
-        (activeSection === item.id || (!activeSection && item.id === "projects")),
-      icon: item.icon,
-    }));
+    const LIVE_ROUTES: Record<string, string> = {
+      gpa: "/gpa",
+      play: "/play",
+      studio: "/studio",
+    };
+
+    const deferredItems: SidebarNavItem[] = COMING_SOON_ITEMS.map((item) => {
+      const liveHref = LIVE_ROUTES[item.id];
+      return {
+        id: item.id,
+        label: item.label,
+        href: liveHref ?? `/coming-soon?section=${item.id}`,
+        active: liveHref
+          ? pathname === liveHref || pathname.startsWith(`${liveHref}/`)
+          : pathname.startsWith("/coming-soon") &&
+            (activeSection === item.id || (!activeSection && item.id === "projects")),
+        icon: item.icon,
+      };
+    });
 
     return [...coreItems, ...deferredItems];
   }, [pathname, activeSection, vacancies.length]);

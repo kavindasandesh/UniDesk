@@ -1,0 +1,331 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@unidesk/ui/Button";
+import { Card } from "@unidesk/ui/Card";
+import {
+  legalMoves,
+  moveToUci,
+  playMoves,
+  squareName,
+  TIME_CONTROLS,
+  type ChessMove,
+} from "@/lib/chess/engine";
+
+const PIECE_GLYPHS: Record<string, string> = {
+  K: "♔",
+  Q: "♕",
+  R: "♖",
+  B: "♗",
+  N: "♘",
+  P: "♙",
+  k: "♚",
+  q: "♛",
+  r: "♜",
+  b: "♝",
+  n: "♞",
+  p: "♟",
+};
+
+function formatClock(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+export default function PlayPage() {
+  const [moves, setMoves] = useState<string[]>([]);
+  const [selectedSq, setSelectedSq] = useState<number | null>(null);
+  const [flipped, setFlipped] = useState(false);
+  const [vsBot, setVsBot] = useState(true);
+  const [tcId, setTcId] = useState<string>("5");
+
+  const tc = useMemo(
+    () => TIME_CONTROLS.find((t) => t.id === tcId) ?? TIME_CONTROLS[1]!,
+    [tcId],
+  );
+  const [clocks, setClocks] = useState<{ w: number; b: number }>({
+    w: tc.baseMs ?? 0,
+    b: tc.baseMs ?? 0,
+  });
+
+  const game = useMemo(() => playMoves(moves), [moves]);
+  const { state, history, legal, check, over } = game;
+
+  const timeExpired = useMemo(() => {
+    if (tc.baseMs === null) return null;
+    if (clocks.w <= 0) return { result: "0-1" as const, reason: "White flagged" };
+    if (clocks.b <= 0) return { result: "1-0" as const, reason: "Black flagged" };
+    return null;
+  }, [clocks, tc.baseMs]);
+
+  const effectiveOver = over ?? timeExpired;
+
+  useEffect(() => {
+    if (tc.baseMs === null || effectiveOver || moves.length === 0) return;
+    const timer = setInterval(() => {
+      setClocks((prev) => ({
+        ...prev,
+        [state.turn]: Math.max(0, prev[state.turn] - 250),
+      }));
+    }, 250);
+    return () => clearInterval(timer);
+  }, [tc.baseMs, effectiveOver, moves.length, state.turn]);
+
+  const commitMove = (move: ChessMove) => {
+    const uci = moveToUci(move);
+    if (tc.baseMs !== null && tc.incMs > 0) {
+      setClocks((prev) => ({
+        ...prev,
+        [state.turn]: prev[state.turn] + tc.incMs,
+      }));
+    }
+    setMoves((prev) => [...prev, uci]);
+    setSelectedSq(null);
+  };
+
+  useEffect(() => {
+    if (!vsBot || effectiveOver || state.turn !== "b" || legal.length === 0) return;
+    const timeout = setTimeout(() => {
+      const captures = legal.filter((m) => m.capture);
+      const pool = captures.length > 0 ? captures : legal;
+      const pick = pool[Math.floor(Math.random() * pool.length)]!;
+      commitMove(pick);
+    }, 220);
+    return () => clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vsBot, effectiveOver, state.turn, moves.length]);
+
+  const legalForSelected = useMemo(() => {
+    if (selectedSq === null || effectiveOver) return [];
+    return legal.filter((m) => m.from === selectedSq);
+  }, [legal, selectedSq, effectiveOver]);
+
+  const handleSquareClick = (sq: number) => {
+    if (effectiveOver) return;
+    if (vsBot && state.turn === "b") return;
+
+    const targetMoves = legalForSelected.filter((m) => m.to === sq);
+    if (targetMoves.length > 0) {
+      const queenPromo = targetMoves.find((m) => m.promo === "q");
+      commitMove(queenPromo ?? targetMoves[0]!);
+      return;
+    }
+
+    const hasMovesFromHere = legal.some((m) => m.from === sq);
+    setSelectedSq(hasMovesFromHere ? sq : null);
+  };
+
+  const resetGame = (nextTcId = tcId) => {
+    const nextTc = TIME_CONTROLS.find((t) => t.id === nextTcId) ?? TIME_CONTROLS[1]!;
+    setMoves([]);
+    setSelectedSq(null);
+    setClocks({ w: nextTc.baseMs ?? 0, b: nextTc.baseMs ?? 0 });
+  };
+
+  const squares = useMemo(() => {
+    const order = Array.from({ length: 64 }, (_, i) => (flipped ? 63 - i : i));
+    return order;
+  }, [flipped]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
+            Chess Arena
+          </h1>
+          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+            Full legal-move chess with clocks, SAN notation, and solo practice or pass-and-play.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant={vsBot ? "primary" : "secondary"}
+            type="button"
+            onClick={() => {
+              setVsBot(true);
+              resetGame();
+            }}
+          >
+            vs Practice Bot
+          </Button>
+          <Button
+            variant={!vsBot ? "primary" : "secondary"}
+            type="button"
+            onClick={() => {
+              setVsBot(false);
+              resetGame();
+            }}
+          >
+            Pass &amp; Play
+          </Button>
+          <Button variant="secondary" type="button" onClick={() => setFlipped((f) => !f)}>
+            Flip board
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,520px)_1fr]">
+        <Card className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-medium text-[var(--text-muted)]">
+              {flipped ? "White" : vsBot ? "Black (Bot)" : "Black"}
+            </span>
+            {tc.baseMs !== null && (
+              <span className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[15px] text-[var(--text)]">
+                {formatClock(flipped ? clocks.w : clocks.b)}
+              </span>
+            )}
+          </div>
+
+          <div
+            role="grid"
+            aria-label="Chess board"
+            className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[8px] border border-[var(--border)]"
+          >
+            {squares.map((sq) => {
+              const r = sq >> 3;
+              const f = sq & 7;
+              const isDark = (r + f) % 2 === 1;
+              const piece = state.board[sq];
+              const isSelected = selectedSq === sq;
+              const isTarget = legalForSelected.some((m) => m.to === sq);
+              const lastMove = history[history.length - 1];
+              const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
+
+              return (
+                <button
+                  key={sq}
+                  type="button"
+                  onClick={() => handleSquareClick(sq)}
+                  aria-label={`${squareName(sq)}${piece ? ` ${piece}` : ""}`}
+                  className={`relative flex items-center justify-center text-[clamp(22px,4vw,36px)] leading-none select-none transition-colors ${
+                    isSelected
+                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                      : isLast
+                        ? "bg-[#3A4322]"
+                        : isDark
+                          ? "bg-[#1A1D26]"
+                          : "bg-[#2A2F3D]"
+                  }`}
+                >
+                  {piece ? (
+                    <span
+                      className={
+                        piece === piece.toUpperCase()
+                          ? "text-[#F2F2F0] drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]"
+                          : "text-[#0F1014] drop-shadow-[0_0_2px_rgba(242,242,240,0.65)]"
+                      }
+                    >
+                      {PIECE_GLYPHS[piece]}
+                    </span>
+                  ) : null}
+                  {isTarget && (
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute rounded-full ${
+                        piece
+                          ? "inset-1 border-2 border-[var(--accent)]"
+                          : "h-3 w-3 bg-[var(--accent)] opacity-80"
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-medium text-[var(--text-muted)]">
+              {flipped ? (vsBot ? "Black (Bot)" : "Black") : "White"}
+            </span>
+            {tc.baseMs !== null && (
+              <span className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[15px] text-[var(--text)]">
+                {formatClock(flipped ? clocks.b : clocks.w)}
+              </span>
+            )}
+          </div>
+        </Card>
+
+        <div className="space-y-4">
+          <Card className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[18px] font-semibold text-[var(--text)]">
+                {effectiveOver
+                  ? `${effectiveOver.result} · ${effectiveOver.reason}`
+                  : `${state.turn === "w" ? "White" : "Black"} to move${check ? " (Check!)" : ""}`}
+              </h2>
+              <div className="flex gap-2">
+                <Button
+                  variant="secondary"
+                  type="button"
+                  disabled={moves.length === 0}
+                  onClick={() => {
+                    setMoves((prev) => prev.slice(0, vsBot ? -2 : -1));
+                    setSelectedSq(null);
+                  }}
+                >
+                  Undo
+                </Button>
+                <Button type="button" onClick={() => resetGame()}>
+                  New game
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {TIME_CONTROLS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    setTcId(t.id);
+                    resetGame(t.id);
+                  }}
+                  className={`min-h-[44px] rounded-[8px] border px-3 text-[14px] font-medium transition-colors ${
+                    tcId === t.id
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                      : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="space-y-2">
+            <h3 className="text-[16px] font-semibold text-[var(--text)]">
+              Moves ({history.length})
+            </h3>
+            {history.length === 0 ? (
+              <p className="text-[14px] text-[var(--text-muted)]">
+                Select a white piece to start the game.
+              </p>
+            ) : (
+              <div className="grid max-h-[320px] grid-cols-2 gap-1.5 overflow-y-auto font-mono text-[14px]">
+                {Array.from({ length: Math.ceil(history.length / 2) }, (_, idx) => {
+                  const w = history[idx * 2];
+                  const b = history[idx * 2 + 1];
+                  return (
+                    <div
+                      key={idx}
+                      className="col-span-2 grid grid-cols-[36px_1fr_1fr] rounded-[6px] bg-[var(--surface-2)] px-2.5 py-1"
+                    >
+                      <span className="text-[var(--text-muted)]">{idx + 1}.</span>
+                      <span className="text-[var(--text)]">{w?.san}</span>
+                      <span className="text-[var(--text-muted)]">{b?.san ?? ""}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

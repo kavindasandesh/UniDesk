@@ -8,6 +8,9 @@ const { auth } = NextAuth(authConfig);
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/career-hub",
+  "/gpa",
+  "/play",
+  "/studio",
   "/coming-soon",
   "/admin",
 ];
