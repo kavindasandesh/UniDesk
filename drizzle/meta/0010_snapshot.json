@@ -1,5 +1,5 @@
 {
-  "id": "5ad35362-3243-487b-bb66-24ec3a284a31",
+  "id": "b3b35b17-4d8f-4516-9f94-2897737035c8",
   "prevId": "d773819d-0492-4a3c-8846-88cd6b23dee9",
   "version": "7",
   "dialect": "postgresql",
@@ -887,7 +887,7 @@
       "checkConstraints": {
         "borrow_requests_status_check": {
           "name": "borrow_requests_status_check",
-          "value": "status in ('pending', 'accepted', 'declined')"
+          "value": "status in ('pending', 'accepted', 'declined', 'withdrawn')"
         }
       },
       "isRLSEnabled": false
@@ -2445,7 +2445,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'Used – good'"
+          "default": "'good'"
         },
         "price_lkr": {
           "name": "price_lkr",

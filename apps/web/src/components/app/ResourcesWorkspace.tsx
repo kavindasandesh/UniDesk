@@ -9,7 +9,13 @@ import {
   createResourceAction,
   requestResourceAction,
   respondBorrowRequestAction,
+  withdrawBorrowRequestAction,
 } from "@/lib/resources/actions";
+import {
+  RESOURCE_CONDITION_LABELS,
+  RESOURCE_CONDITIONS,
+  type ResourceCondition,
+} from "@/lib/resources/service";
 
 const MODE_LABELS: Record<string, string> = {
   sell: "For sale",
@@ -17,14 +23,6 @@ const MODE_LABELS: Record<string, string> = {
   exchange: "Exchange",
   free: "Free to share",
 };
-
-const CONDITIONS = [
-  "New",
-  "Like new",
-  "Used – good",
-  "Used – fair",
-  "For parts",
-] as const;
 
 export interface ResourceItem {
   id: string;
@@ -47,15 +45,26 @@ export interface IncomingBorrowRequest {
   status: string;
 }
 
+export interface SentBorrowRequest {
+  id: string;
+  resourceId: string;
+  resourceTitle: string;
+  message: string;
+  status: string;
+}
+
 export function ResourcesWorkspace({
   initialItems,
   initialIncoming,
+  initialMyRequests,
 }: {
   initialItems: ResourceItem[];
   initialIncoming: IncomingBorrowRequest[];
+  initialMyRequests: SentBorrowRequest[];
 }) {
   const router = useRouter();
   const [modeFilter, setModeFilter] = useState<string>("all");
+  const [conditionFilter, setConditionFilter] = useState<string>("all");
   const [showCreate, setShowCreate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +72,7 @@ export function ResourcesWorkspace({
 
   const [title, setTitle] = useState("");
   const [mode, setMode] = useState<"sell" | "lend" | "exchange" | "free">("lend");
-  const [condition, setCondition] = useState<string>("Used – good");
+  const [condition, setCondition] = useState<ResourceCondition>("good");
   const [priceLkr, setPriceLkr] = useState("0");
   const [university, setUniversity] = useState("");
   const [description, setDescription] = useState("");
@@ -71,9 +80,12 @@ export function ResourcesWorkspace({
   const [requestMessages, setRequestMessages] = useState<Record<string, string>>({});
 
   const filtered = useMemo(() => {
-    if (modeFilter === "all") return initialItems;
-    return initialItems.filter((item) => item.mode === modeFilter);
-  }, [initialItems, modeFilter]);
+    return initialItems.filter((item) => {
+      if (modeFilter !== "all" && item.mode !== modeFilter) return false;
+      if (conditionFilter !== "all" && item.condition !== conditionFilter) return false;
+      return true;
+    });
+  }, [initialItems, modeFilter, conditionFilter]);
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
@@ -127,6 +139,18 @@ export function ResourcesWorkspace({
     router.refresh();
   };
 
+  const handleWithdraw = async (requestId: string) => {
+    setBusy(true);
+    setError(null);
+    const res = await withdrawBorrowRequestAction(requestId);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    router.refresh();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -168,6 +192,7 @@ export function ResourcesWorkspace({
               onChange={(e) =>
                 setMode(e.target.value as "sell" | "lend" | "exchange" | "free")
               }
+              aria-label="Listing mode"
               className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             >
               {Object.entries(MODE_LABELS).map(([k, label]) => (
@@ -178,12 +203,13 @@ export function ResourcesWorkspace({
             </select>
             <select
               value={condition}
-              onChange={(e) => setCondition(e.target.value)}
+              onChange={(e) => setCondition(e.target.value as ResourceCondition)}
+              aria-label="Condition"
               className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             >
-              {CONDITIONS.map((c) => (
+              {RESOURCE_CONDITIONS.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {RESOURCE_CONDITION_LABELS[c]}
                 </option>
               ))}
             </select>
@@ -194,6 +220,7 @@ export function ResourcesWorkspace({
                 value={priceLkr}
                 onChange={(e) => setPriceLkr(e.target.value)}
                 placeholder="Price (LKR)"
+                aria-label="Price LKR"
                 className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
               />
             ) : (
@@ -220,87 +247,113 @@ export function ResourcesWorkspace({
         </Card>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setModeFilter("all")}
-          className={`min-h-[44px] rounded-full border px-4 text-[13px] font-medium ${
-            modeFilter === "all"
-              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
-              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
-          }`}
-        >
-          All
-        </button>
-        {Object.entries(MODE_LABELS).map(([k, label]) => (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
           <button
-            key={k}
             type="button"
-            onClick={() => setModeFilter(k)}
+            onClick={() => setModeFilter("all")}
             className={`min-h-[44px] rounded-full border px-4 text-[13px] font-medium ${
-              modeFilter === k
+              modeFilter === "all"
                 ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
             }`}
           >
-            {label}
+            All modes
           </button>
-        ))}
+          {Object.entries(MODE_LABELS).map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setModeFilter(k)}
+              className={`min-h-[44px] rounded-full border px-4 text-[13px] font-medium ${
+                modeFilter === k
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <label className="flex items-center gap-2">
+          <span className="text-[13px] text-[var(--text-muted)]">Condition</span>
+          <select
+            value={conditionFilter}
+            onChange={(e) => setConditionFilter(e.target.value)}
+            aria-label="Filter by condition"
+            className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+          >
+            <option value="all">All conditions</option>
+            {RESOURCE_CONDITIONS.map((c) => (
+              <option key={c} value={c}>
+                {RESOURCE_CONDITION_LABELS[c]}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {filtered.length === 0 ? (
         <Card>
           <p className="text-[15px] text-[var(--text-muted)]">
-            No listings in this category yet.
+            No listings match the selected filters yet.
           </p>
         </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {filtered.map((item) => (
-            <Card key={item.id} className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] text-[var(--accent)]">
-                  {MODE_LABELS[item.mode] ?? item.mode}
-                </span>
-                <span className="font-mono text-[13px] text-[var(--text-muted)]">
-                  {item.mode === "sell"
-                    ? `LKR ${item.priceLkr.toLocaleString()}`
-                    : item.condition}
-                </span>
-              </div>
-              <h2 className="text-[18px] font-semibold text-[var(--text)]">
-                {item.title}
-              </h2>
-              <p className="text-[13px] text-[var(--text-muted)]">
-                {item.ownerName ?? "Student"}
-                {item.university ? ` · ${item.university}` : ""} · {item.condition}
-              </p>
-              {item.description && (
-                <p className="text-[14px] text-[var(--text-muted)]">{item.description}</p>
-              )}
-              <div className="flex gap-2">
-                <input
-                  value={requestMessages[item.id] ?? ""}
-                  onChange={(e) =>
-                    setRequestMessages((prev) => ({
-                      ...prev,
-                      [item.id]: e.target.value,
-                    }))
-                  }
-                  placeholder="Message owner to borrow/claim..."
-                  className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={busy}
-                  onClick={() => handleRequest(item.id)}
-                >
-                  Request
-                </Button>
-              </div>
-            </Card>
-          ))}
+          {filtered.map((item) => {
+            const condLabel =
+              RESOURCE_CONDITION_LABELS[item.condition as ResourceCondition] ??
+              item.condition;
+            return (
+              <Card key={item.id} className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] text-[var(--accent)]">
+                    {MODE_LABELS[item.mode] ?? item.mode}
+                  </span>
+                  <span className="font-mono text-[13px] text-[var(--text-muted)]">
+                    {item.mode === "sell"
+                      ? `LKR ${item.priceLkr.toLocaleString()}`
+                      : condLabel}
+                  </span>
+                </div>
+                <h2 className="text-[18px] font-semibold text-[var(--text)]">
+                  {item.title}
+                </h2>
+                <p className="text-[13px] text-[var(--text-muted)]">
+                  {item.ownerName ?? "Student"}
+                  {item.university ? ` · ${item.university}` : ""} · {condLabel}
+                </p>
+                {item.description && (
+                  <p className="text-[14px] text-[var(--text-muted)]">
+                    {item.description}
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  <input
+                    value={requestMessages[item.id] ?? ""}
+                    onChange={(e) =>
+                      setRequestMessages((prev) => ({
+                        ...prev,
+                        [item.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="Message owner to borrow/claim..."
+                    className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => handleRequest(item.id)}
+                  >
+                    Request
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
 
@@ -339,6 +392,42 @@ export function ResourcesWorkspace({
                   </div>
                 ) : (
                   <span className="font-mono text-[13px] uppercase text-[var(--accent)]">
+                    {req.status}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {initialMyRequests.length > 0 && (
+        <Card className="space-y-3">
+          <h2 className="text-[18px] font-semibold text-[var(--text)]">
+            My Borrow Requests
+          </h2>
+          <div className="space-y-2">
+            {initialMyRequests.map((req) => (
+              <div
+                key={req.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3"
+              >
+                <div>
+                  <div className="text-[14px] font-medium text-[var(--text)]">
+                    {req.resourceTitle}
+                  </div>
+                  <div className="text-[13px] text-[var(--text-muted)]">{req.message}</div>
+                </div>
+                {req.status === "pending" ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => handleWithdraw(req.id)}
+                  >
+                    Withdraw
+                  </Button>
+                ) : (
+                  <span className="font-mono text-[13px] uppercase text-[var(--text-muted)]">
                     {req.status}
                   </span>
                 )}

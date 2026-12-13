@@ -6,15 +6,12 @@ import { z } from "zod";
 import { db } from "@unidesk/db";
 import { borrowRequests, resources, users } from "@unidesk/db/schema";
 import { auth } from "@/auth";
-
-const createResourceSchema = z.object({
-  title: z.string().trim().min(2).max(140),
-  mode: z.enum(["sell", "lend", "exchange", "free"]),
-  condition: z.string().trim().min(2).max(60),
-  priceLkr: z.coerce.number().int().min(0).max(5_000_000).default(0),
-  university: z.string().trim().max(120).default(""),
-  description: z.string().trim().max(1500).default(""),
-});
+import {
+  createResourceSchema,
+  respondBorrowRequestWithRepo,
+  withdrawBorrowRequestWithRepo,
+  type BorrowRequestsRepo,
+} from "@/lib/resources/service";
 
 const borrowRequestSchema = z.object({
   resourceId: z.string().uuid(),
@@ -26,11 +23,36 @@ const respondBorrowSchema = z.object({
   status: z.enum(["accepted", "declined"]),
 });
 
+function createBorrowRepo(): BorrowRequestsRepo {
+  return {
+    async findRequestWithOwner(requestId) {
+      const [row] = await db
+        .select({
+          id: borrowRequests.id,
+          ownerId: resources.ownerId,
+          requesterId: borrowRequests.requesterId,
+          status: borrowRequests.status,
+        })
+        .from(borrowRequests)
+        .innerJoin(resources, eq(borrowRequests.resourceId, resources.id))
+        .where(eq(borrowRequests.id, requestId))
+        .limit(1);
+      return row ?? null;
+    },
+    async updateRequestStatus(requestId, status) {
+      await db
+        .update(borrowRequests)
+        .set({ status })
+        .where(eq(borrowRequests.id, requestId));
+    },
+  };
+}
+
 export async function listResourcesWorkspace() {
   const session = await auth();
   const userId = session?.user?.id ?? null;
 
-  const [items, incoming] = await Promise.all([
+  const [items, incoming, myRequests] = await Promise.all([
     db
       .select({
         id: resources.id,
@@ -68,9 +90,25 @@ export async function listResourcesWorkspace() {
           .orderBy(desc(borrowRequests.createdAt))
           .limit(50)
       : Promise.resolve([]),
+    userId
+      ? db
+          .select({
+            id: borrowRequests.id,
+            resourceId: borrowRequests.resourceId,
+            resourceTitle: resources.title,
+            message: borrowRequests.message,
+            status: borrowRequests.status,
+            createdAt: borrowRequests.createdAt,
+          })
+          .from(borrowRequests)
+          .innerJoin(resources, eq(borrowRequests.resourceId, resources.id))
+          .where(eq(borrowRequests.requesterId, userId))
+          .orderBy(desc(borrowRequests.createdAt))
+          .limit(50)
+      : Promise.resolve([]),
   ]);
 
-  return { items, incoming };
+  return { items, incoming, myRequests };
 }
 
 export async function createResourceAction(
@@ -146,22 +184,26 @@ export async function respondBorrowRequestAction(
     return { ok: false as const, error: "Invalid request action." };
   }
 
-  const [req] = await db
-    .select({ id: borrowRequests.id, ownerId: resources.ownerId })
-    .from(borrowRequests)
-    .innerJoin(resources, eq(borrowRequests.resourceId, resources.id))
-    .where(eq(borrowRequests.id, parsed.data.requestId))
-    .limit(1);
+  const res = await respondBorrowRequestWithRepo(
+    parsed.data.requestId,
+    parsed.data.status,
+    userId,
+    createBorrowRepo(),
+  );
+  if (res.ok) revalidatePath("/resources");
+  return res;
+}
 
-  if (!req || req.ownerId !== userId) {
-    return { ok: false as const, error: "Forbidden." };
-  }
+export async function withdrawBorrowRequestAction(requestId: string) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return { ok: false as const, error: "Please log in first." };
 
-  await db
-    .update(borrowRequests)
-    .set({ status: parsed.data.status })
-    .where(eq(borrowRequests.id, parsed.data.requestId));
-
-  revalidatePath("/resources");
-  return { ok: true as const };
+  const res = await withdrawBorrowRequestWithRepo(
+    requestId,
+    userId,
+    createBorrowRepo(),
+  );
+  if (res.ok) revalidatePath("/resources");
+  return res;
 }

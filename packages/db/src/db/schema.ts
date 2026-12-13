@@ -521,7 +521,7 @@ export const resources = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     mode: text("mode").notNull().default("lend"),
-    condition: text("condition").notNull().default("Used – good"),
+    condition: text("condition").notNull().default("good"),
     priceLkr: integer("price_lkr").notNull().default(0),
     university: text("university").notNull().default(""),
     description: text("description").notNull().default(""),
@@ -563,7 +563,7 @@ export const borrowRequests = pgTable(
     index("borrow_requests_resource_idx").on(t.resourceId),
     check(
       "borrow_requests_status_check",
-      sql`status in ('pending', 'accepted', 'declined')`,
+      sql`status in ('pending', 'accepted', 'declined', 'withdrawn')`,
     ),
   ],
 );
