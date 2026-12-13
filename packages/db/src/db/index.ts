@@ -6,8 +6,12 @@ const globalForDb = globalThis as unknown as {
   pool: Pool | undefined;
 };
 
+const isCloudflareWorkers =
+  typeof navigator !== "undefined" &&
+  navigator.userAgent === "Cloudflare-Workers";
+
 function getPool(): Pool {
-  if (globalForDb.pool) {
+  if (!isCloudflareWorkers && globalForDb.pool) {
     return globalForDb.pool;
   }
   const connectionString = process.env.DATABASE_URL;
@@ -19,12 +23,14 @@ function getPool(): Pool {
     connectionString.includes("127.0.0.1");
   const pool = new Pool({
     connectionString,
+    max: isCloudflareWorkers ? 1 : undefined,
+    idleTimeoutMillis: isCloudflareWorkers ? 100 : undefined,
     ssl:
       process.env.NODE_ENV === "production" && !isLocal
         ? { rejectUnauthorized: true }
         : undefined,
   });
-  if (process.env.NODE_ENV !== "production") {
+  if (!isCloudflareWorkers && process.env.NODE_ENV !== "production") {
     globalForDb.pool = pool;
   }
   return pool;
@@ -35,6 +41,9 @@ type DbInstance = ReturnType<typeof drizzle<typeof schema>>;
 let dbInstance: DbInstance | undefined;
 
 function getDb(): DbInstance {
+  if (isCloudflareWorkers) {
+    return drizzle({ client: getPool(), schema });
+  }
   if (!dbInstance) {
     dbInstance = drizzle({ client: getPool(), schema });
   }
