@@ -135,6 +135,8 @@ export function AppShell({
     ];
 
     const LIVE_ROUTES: Record<string, string> = {
+      projects: "/projects",
+      events: "/events",
       gpa: "/gpa",
       play: "/play",
       studio: "/studio",

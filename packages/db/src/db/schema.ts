@@ -11,6 +11,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -280,4 +281,164 @@ export const rateLimits = pgTable(
       .notNull(),
   },
   (t) => [index("rate_limits_key_created_idx").on(t.key, t.createdAt)],
+);
+
+export const projects = pgTable(
+  "projects",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    university: text("university").notNull().default(""),
+    status: text("status").notNull().default("planning"),
+    joinCode: text("join_code").notNull(),
+    budgetLkr: integer("budget_lkr").notNull().default(0),
+    dueDate: timestamp("due_date", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("projects_join_code_idx").on(t.joinCode),
+    index("projects_owner_idx").on(t.ownerId),
+    check(
+      "projects_status_check",
+      sql`status in ('planning', 'in_progress', 'at_risk', 'completed')`,
+    ),
+  ],
+);
+
+export const projectMembers = pgTable(
+  "project_members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("member"),
+    joinedAt: timestamp("joined_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("project_members_project_user_idx").on(t.projectId, t.userId),
+    check(
+      "project_members_role_check",
+      sql`role in ('owner', 'member', 'mentor', 'lecturer')`,
+    ),
+  ],
+);
+
+export const projectTasks = pgTable(
+  "project_tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    status: text("status").notNull().default("todo"),
+    priority: text("priority").notNull().default("med"),
+    assigneeName: text("assignee_name").notNull().default(""),
+    dueDate: timestamp("due_date", { withTimezone: true }),
+    createdById: uuid("created_by_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("project_tasks_project_idx").on(t.projectId),
+    check(
+      "project_tasks_status_check",
+      sql`status in ('todo', 'in_progress', 'review', 'done')`,
+    ),
+    check(
+      "project_tasks_priority_check",
+      sql`priority in ('high', 'med', 'low')`,
+    ),
+  ],
+);
+
+export const projectExpenses = pgTable(
+  "project_expenses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    category: text("category").notNull().default("Other"),
+    amountLkr: integer("amount_lkr").notNull(),
+    createdById: uuid("created_by_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index("project_expenses_project_idx").on(t.projectId)],
+);
+
+export const events = pgTable(
+  "events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizerId: uuid("organizer_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    category: text("category").notNull(),
+    university: text("university").notNull().default(""),
+    district: text("district").notNull().default(""),
+    venue: text("venue").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    description: text("description").notNull().default(""),
+    ticketPriceLkr: integer("ticket_price_lkr").notNull().default(0),
+    seatLimit: integer("seat_limit").notNull().default(100),
+    seatsSold: integer("seats_sold").notNull().default(0),
+    status: text("status").notNull().default("published"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("events_status_starts_idx").on(t.status, t.startsAt),
+    check(
+      "events_status_check",
+      sql`status in ('published', 'pending', 'cancelled')`,
+    ),
+  ],
+);
+
+export const eventTickets = pgTable(
+  "event_tickets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull().default(1),
+    ticketCode: text("ticket_code").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("event_tickets_code_idx").on(t.ticketCode),
+    index("event_tickets_event_user_idx").on(t.eventId, t.userId),
+  ],
 );
