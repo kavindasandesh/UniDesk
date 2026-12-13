@@ -7,7 +7,14 @@ import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
 import { FormError } from "@unidesk/ui/FormError";
 
-type StudioTool = "merge" | "split" | "rotate" | "img2pdf" | "watermark";
+type StudioTool =
+  | "merge"
+  | "split"
+  | "rotate"
+  | "img2pdf"
+  | "pdf2img"
+  | "compress"
+  | "watermark";
 
 interface StudioResult {
   id: string;
@@ -22,8 +29,30 @@ const TOOLS: ReadonlyArray<{ id: StudioTool; title: string; desc: string }> = [
   { id: "split", title: "Split / Extract", desc: "Extract page ranges or split all pages" },
   { id: "rotate", title: "Rotate PDF", desc: "Rotate all pages 90°, 180°, or 270°" },
   { id: "img2pdf", title: "Images to PDF", desc: "Convert JPG/PNG images to A4 PDF" },
+  { id: "pdf2img", title: "PDF to images", desc: "Export PDF pages as JPG or PNG" },
+  { id: "compress", title: "Compress PDF", desc: "Reduce PDF size for upload" },
   { id: "watermark", title: "Watermark PDF", desc: "Add diagonal text watermark" },
 ];
+
+async function openPdfWithPdfJs(bytes: Uint8Array) {
+  const pdfjs = await import("pdfjs-dist");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+  return pdfjs.getDocument({ data: bytes.slice(0), isEvalSupported: false }).promise;
+}
+
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  mime: string,
+  quality: number,
+): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("Failed to render page image."))),
+      mime,
+      quality,
+    );
+  });
+}
 
 function parseRanges(input: string, maxPages: number): number[] {
   const pages = new Set<number>();
@@ -59,6 +88,8 @@ export default function StudioPage() {
   const [outputName, setOutputName] = useState("unidesk-output");
   const [pageRange, setPageRange] = useState("1-end");
   const [rotateDeg, setRotateDeg] = useState<90 | 180 | 270>(90);
+  const [imgFormat, setImgFormat] = useState<"jpeg" | "png">("jpeg");
+  const [compressQuality, setCompressQuality] = useState<number>(0.72);
   const [watermarkText, setWatermarkText] = useState("CONFIDENTIAL");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -172,6 +203,76 @@ export default function StudioPage() {
           `${base}.pdf`,
           `${files.length} image(s) converted`,
         );
+      } else if (tool === "pdf2img") {
+        const bytes = new Uint8Array(await files[0]!.arrayBuffer());
+        const doc = await openPdfWithPdfJs(bytes);
+        const indices =
+          pageRange.trim().toLowerCase() === "all" || pageRange.trim() === "1-end"
+            ? Array.from({ length: doc.numPages }, (_, i) => i)
+            : parseRanges(pageRange, doc.numPages);
+        const mime = imgFormat === "png" ? "image/png" : "image/jpeg";
+        const ext = imgFormat === "png" ? "png" : "jpg";
+        if (indices.length === 1) {
+          const page = await doc.getPage(indices[0]! + 1);
+          const viewport = page.getViewport({ scale: 2 });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          const ctx = canvas.getContext("2d")!;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const blob = await canvasToBlob(canvas, mime, 0.9);
+          addResult(blob, `${base}-page-${indices[0]! + 1}.${ext}`, `1 page (${ext.toUpperCase()})`);
+        } else {
+          const zip = new JSZip();
+          for (const idx of indices) {
+            const page = await doc.getPage(idx + 1);
+            const viewport = page.getViewport({ scale: 2 });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(viewport.width);
+            canvas.height = Math.round(viewport.height);
+            const ctx = canvas.getContext("2d")!;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const blob = await canvasToBlob(canvas, mime, 0.9);
+            zip.file(`${base}-page-${idx + 1}.${ext}`, blob);
+          }
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          addResult(zipBlob, `${base}-images.zip`, `${indices.length} pages (${ext.toUpperCase()})`);
+        }
+      } else if (tool === "compress") {
+        const bytes = new Uint8Array(await files[0]!.arrayBuffer());
+        const doc = await openPdfWithPdfJs(bytes);
+        const outPdf = await PDFDocument.create();
+        for (let i = 1; i <= doc.numPages; i++) {
+          const page = await doc.getPage(i);
+          const baseVp = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale: 1.5 });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          const ctx = canvas.getContext("2d")!;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const jpgBlob = await canvasToBlob(canvas, "image/jpeg", compressQuality);
+          const jpgImg = await outPdf.embedJpg(new Uint8Array(await jpgBlob.arrayBuffer()));
+          const outPage = outPdf.addPage([baseVp.width, baseVp.height]);
+          outPage.drawImage(jpgImg, {
+            x: 0,
+            y: 0,
+            width: baseVp.width,
+            height: baseVp.height,
+          });
+        }
+        const out = await outPdf.save({ useObjectStreams: true });
+        addResult(
+          new Blob([Uint8Array.from(out)], { type: "application/pdf" }),
+          `${base}-compressed.pdf`,
+          `Compressed from ${formatBytes(files[0]!.size)}`,
+        );
       } else if (tool === "watermark") {
         const src = await PDFDocument.load(await files[0]!.arrayBuffer());
         const font = await src.embedFont(StandardFonts.HelveticaBold);
@@ -213,7 +314,7 @@ export default function StudioPage() {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {TOOLS.map((t) => (
           <button
             key={t.id}
@@ -313,16 +414,45 @@ export default function StudioPage() {
             />
           </label>
 
-          {tool === "split" && (
+          {(tool === "split" || tool === "pdf2img") && (
             <label className="flex flex-col gap-1">
               <span className="text-[13px] text-[var(--text-muted)]">
-                Pages (e.g. 1-3, 5 or &quot;all&quot; for ZIP)
+                Pages (e.g. 1-3, 5 or &quot;all&quot;)
               </span>
               <input
                 value={pageRange}
                 onChange={(e) => setPageRange(e.target.value)}
                 className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
               />
+            </label>
+          )}
+
+          {tool === "pdf2img" && (
+            <label className="flex flex-col gap-1">
+              <span className="text-[13px] text-[var(--text-muted)]">Image format</span>
+              <select
+                value={imgFormat}
+                onChange={(e) => setImgFormat(e.target.value as "jpeg" | "png")}
+                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              >
+                <option value="jpeg">JPG (smaller)</option>
+                <option value="png">PNG (sharper text)</option>
+              </select>
+            </label>
+          )}
+
+          {tool === "compress" && (
+            <label className="flex flex-col gap-1">
+              <span className="text-[13px] text-[var(--text-muted)]">Compression level</span>
+              <select
+                value={compressQuality}
+                onChange={(e) => setCompressQuality(Number(e.target.value))}
+                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              >
+                <option value={0.55}>Strong (smallest file)</option>
+                <option value={0.72}>Balanced (recommended)</option>
+                <option value={0.85}>Light (high quality)</option>
+              </select>
             </label>
           )}
 
