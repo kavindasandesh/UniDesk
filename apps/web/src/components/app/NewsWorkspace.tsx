@@ -8,6 +8,7 @@ import { FormError } from "@unidesk/ui/FormError";
 import {
   addNewsCommentAction,
   createNewsPostAction,
+  deleteNewsCommentAction,
   toggleNewsLikeAction,
 } from "@/lib/news/actions";
 
@@ -33,6 +34,7 @@ export interface NewsPostItem {
     id: string;
     body: string;
     authorName: string | null;
+    canDelete: boolean;
   }>;
 }
 
@@ -84,6 +86,15 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
     }
     setCommentDrafts((prev) => ({ ...prev, [postId]: "" }));
     router.refresh();
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    setBusy(true);
+    setError(null);
+    const res = await deleteNewsCommentAction(commentId);
+    setBusy(false);
+    if (!res.ok) setError(res.error);
+    else router.refresh();
   };
 
   return (
@@ -193,12 +204,24 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
                 {post.comments.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-[8px] bg-[var(--surface-2)] px-3 py-2 text-[14px]"
+                    className="flex items-center justify-between gap-2 rounded-[8px] bg-[var(--surface-2)] px-3 py-2 text-[14px]"
                   >
-                    <span className="font-semibold text-[var(--text)]">
-                      {c.authorName ?? "Student"}:{" "}
-                    </span>
-                    <span className="text-[var(--text-muted)]">{c.body}</span>
+                    <div>
+                      <span className="font-semibold text-[var(--text)]">
+                        {c.authorName ?? "Student"}:{" "}
+                      </span>
+                      <span className="text-[var(--text-muted)]">{c.body}</span>
+                    </div>
+                    {c.canDelete && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => handleDeleteComment(c.id)}
+                      >
+                        Delete
+                      </Button>
+                    )}
                   </div>
                 ))}
                 <div className="flex gap-2">

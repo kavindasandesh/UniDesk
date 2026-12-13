@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@unidesk/db";
 import { newsComments, newsLikes, newsPosts, users } from "@unidesk/db/schema";
 import { auth } from "@/auth";
+import { deleteNewsCommentWithRepo, type NewsRepo } from "@/lib/news/service";
 
 const createPostSchema = z.object({
   title: z.string().trim().min(3).max(160),
@@ -19,9 +20,37 @@ const createCommentSchema = z.object({
   body: z.string().trim().min(1).max(800),
 });
 
+function createCommentRepo(): NewsRepo {
+  return {
+    async hasLike(postId, userId) {
+      const [row] = await db
+        .select({ postId: newsLikes.postId })
+        .from(newsLikes)
+        .where(and(eq(newsLikes.postId, postId), eq(newsLikes.userId, userId)))
+        .limit(1);
+      return Boolean(row);
+    },
+    async addLike() {},
+    async removeLike() {},
+    async findCommentById(commentId) {
+      const [row] = await db
+        .select({ id: newsComments.id, authorId: newsComments.authorId })
+        .from(newsComments)
+        .where(eq(newsComments.id, commentId))
+        .limit(1);
+      return row ?? null;
+    },
+    async deleteComment(commentId) {
+      await db.delete(newsComments).where(eq(newsComments.id, commentId));
+    },
+  };
+}
+
 export async function listNewsFeed() {
   const session = await auth();
   const userId = session?.user?.id ?? null;
+  const userRole = session?.user?.role;
+  const isAdmin = userRole === "admin" || userRole === "super_admin";
 
   const posts = await db
     .select({
@@ -48,6 +77,7 @@ export async function listNewsFeed() {
       .select({
         id: newsComments.id,
         postId: newsComments.postId,
+        authorId: newsComments.authorId,
         body: newsComments.body,
         createdAt: newsComments.createdAt,
         authorName: users.fullName,
@@ -74,7 +104,14 @@ export async function listNewsFeed() {
   return posts.map((p) => ({
     ...p,
     likedByMe: likedSet.has(p.id),
-    comments: comments.filter((c) => c.postId === p.id),
+    comments: comments
+      .filter((c) => c.postId === p.id)
+      .map((c) => ({
+        id: c.id,
+        body: c.body,
+        authorName: c.authorName,
+        canDelete: Boolean(userId && (c.authorId === userId || isAdmin)),
+      })),
   }));
 }
 
@@ -160,4 +197,19 @@ export async function addNewsCommentAction(
 
   revalidatePath("/news");
   return { ok: true as const };
+}
+
+export async function deleteNewsCommentAction(commentId: string) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return { ok: false as const, error: "Please log in first." };
+
+  const res = await deleteNewsCommentWithRepo(
+    commentId,
+    userId,
+    session.user.role,
+    createCommentRepo(),
+  );
+  if (res.ok) revalidatePath("/news");
+  return res;
 }
