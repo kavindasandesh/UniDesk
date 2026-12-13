@@ -148,13 +148,7 @@ function createInMemoryProjectsRepo(): ProjectsRepo & {
         if (patch.completedAt !== undefined) m.completedAt = patch.completedAt;
       }
     },
-    async createTask(
-      projectId: string,
-      title: string,
-      _priority: string,
-      _assigneeName: string,
-      _userId: string,
-    ) {
+    async createTask(projectId: string, title: string) {
       state.tasks.push({ id: `t-${state.tasks.length + 1}`, projectId, title });
     },
     async createInvite(input: {

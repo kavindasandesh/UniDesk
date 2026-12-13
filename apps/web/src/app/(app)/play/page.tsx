@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
 import {
-  legalMoves,
   moveToUci,
   playMoves,
   squareName,
