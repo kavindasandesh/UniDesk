@@ -20,8 +20,11 @@ function isProtectedPath(pathname: string): boolean {
 
 export const proxy = auth((request) => {
   const { pathname } = request.nextUrl;
+  const devBypassAuth =
+    process.env.NODE_ENV !== "production" &&
+    process.env.DEV_BYPASS_AUTH === "true";
 
-  if (isProtectedPath(pathname)) {
+  if (isProtectedPath(pathname) && !devBypassAuth) {
     if (!request.auth?.user?.id) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
