@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Card } from "@unidesk/ui/Card";
 import { Logo } from "@unidesk/ui/Logo";
+
+export const metadata: Metadata = {
+  title: "UniDesk — Your Whole Uni Life, On One Desk",
+  description:
+    "Manage group projects, discover internships, track deadlines, share study resources, explore campus events, and calculate your GPA.",
+  openGraph: {
+    title: "UniDesk — Your Whole Uni Life, On One Desk",
+    description:
+      "Manage group projects, discover internships, track deadlines, share study resources, explore campus events, and calculate your GPA.",
+    type: "website",
+  },
+};
 
 export default function HomePage() {
   return (

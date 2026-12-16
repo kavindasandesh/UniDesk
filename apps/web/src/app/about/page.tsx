@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@unidesk/ui/Logo";
 import { Card } from "@unidesk/ui/Card";
+
+export const metadata: Metadata = {
+  title: "About UniDesk — Sri Lankan Student Workspace",
+  description:
+    "Learn about UniDesk, the all-in-one workspace built for Sri Lankan university students.",
+  openGraph: {
+    title: "About UniDesk — Sri Lankan Student Workspace",
+    description:
+      "Learn about UniDesk, the all-in-one workspace built for Sri Lankan university students.",
+    type: "website",
+  },
+};
 
 export default function AboutPage() {
   return (

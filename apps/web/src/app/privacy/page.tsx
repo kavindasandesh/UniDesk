@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@unidesk/ui/Logo";
 import { Card } from "@unidesk/ui/Card";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy — UniDesk",
+  description:
+    "How UniDesk collects, protects, and deletes student account data.",
+  openGraph: {
+    title: "Privacy Policy — UniDesk",
+    description:
+      "How UniDesk collects, protects, and deletes student account data.",
+    type: "website",
+  },
+};
 
 export default function PrivacyPage() {
   return (

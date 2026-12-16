@@ -1,6 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@unidesk/ui/Logo";
 import { Card } from "@unidesk/ui/Card";
+
+export const metadata: Metadata = {
+  title: "Terms of Service — UniDesk",
+  description:
+    "Terms and acceptable use guidelines for using UniDesk.",
+  openGraph: {
+    title: "Terms of Service — UniDesk",
+    description:
+      "Terms and acceptable use guidelines for using UniDesk.",
+    type: "website",
+  },
+};
 
 export default function TermsPage() {
   return (
