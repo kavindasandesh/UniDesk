@@ -6,8 +6,10 @@ import JSZip from "jszip";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
 import { FormError } from "@unidesk/ui/FormError";
+import { CameraScanner } from "@/components/app/CameraScanner";
 
 type StudioTool =
+  | "scan"
   | "merge"
   | "split"
   | "rotate"
@@ -25,6 +27,7 @@ interface StudioResult {
 }
 
 const TOOLS: ReadonlyArray<{ id: StudioTool; title: string; desc: string }> = [
+  { id: "scan", title: "Scan document", desc: "Camera or photo → flat PDF/image" },
   { id: "merge", title: "Merge PDFs", desc: "Combine multiple PDFs in order" },
   { id: "split", title: "Split / Extract", desc: "Extract page ranges or split all pages" },
   { id: "rotate", title: "Rotate PDF", desc: "Rotate all pages 90°, 180°, or 270°" },
@@ -339,6 +342,10 @@ export default function StudioPage() {
       <Card className="space-y-4">
         <FormError message={error} />
 
+        {tool === "scan" ? (
+          <CameraScanner onResult={addResult} />
+        ) : (
+          <>
         <label className="flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--border)] bg-[var(--surface-2)] p-6 text-center hover:border-[var(--accent)]">
           <input
             type="file"
@@ -487,6 +494,8 @@ export default function StudioPage() {
         <Button type="button" loading={busy} onClick={runTool}>
           Run {TOOLS.find((t) => t.id === tool)?.title}
         </Button>
+          </>
+        )}
       </Card>
 
       {results.length > 0 && (
