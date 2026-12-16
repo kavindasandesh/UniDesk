@@ -7,6 +7,7 @@ import { Logo } from "@unidesk/ui/Logo";
 import { Sidebar, type SidebarNavItem } from "@unidesk/ui/Sidebar";
 import { useCareerState } from "@/components/app/CareerStateProvider";
 import { signOutAction } from "@/lib/api/auth";
+import { InstallAppBanner } from "@/components/app/InstallAppBanner";
 
 const COMING_SOON_ITEMS: ReadonlyArray<{
   id: string;
@@ -241,6 +242,7 @@ export function AppShell({
           ))}
         </ul>
       </nav>
+      <InstallAppBanner />
     </div>
   );
 }
