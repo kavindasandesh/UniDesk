@@ -27,6 +27,9 @@ import {
   updateProjectTaskStatusAction,
 } from "@/lib/projects/actions";
 import { bookEventTicket } from "@/lib/events/service";
+import { hashPassword } from "@unidesk/db/password";
+import { createDrizzleAccountRepo } from "@/lib/account/drizzle-repo";
+import { deleteStudentAccountWithRepo } from "@/lib/account/service";
 import {
   respondBorrowRequestAction,
   withdrawBorrowRequestAction,
@@ -334,6 +337,35 @@ describe.skipIf(!DB_URL)("student features against local Postgres", () => {
       as(admin, "admin");
       expect((await deleteNewsCommentAction(c2)).ok).toBe(true);
       expect(await exists(c2)).toBe(false);
+    });
+  });
+
+  describe("Account deletion", () => {
+    it("deletes user and cascading personal records after password and DELETE confirmation", async () => {
+      const id = randomUUID();
+      const pwHash = await hashPassword("ValidPass123!");
+      await pool.query(
+        `INSERT INTO users (id, university_id, email, full_name, password_hash, role, email_verified_at)
+         VALUES ($1, $2, $3, 'Delete Test', $4, 'student', NOW())`,
+        [id, `DEL-${id.slice(0, 6)}`, `${id}@test.local`, pwHash],
+      );
+
+      const repo = createDrizzleAccountRepo();
+      const bad = await deleteStudentAccountWithRepo(
+        id,
+        { password: "WrongPassword", confirmation: "DELETE" },
+        repo,
+      );
+      expect(bad.ok).toBe(false);
+      expect(await count("SELECT count(*) n FROM users WHERE id=$1", [id])).toBe(1);
+
+      const ok = await deleteStudentAccountWithRepo(
+        id,
+        { password: "ValidPass123!", confirmation: "DELETE" },
+        repo,
+      );
+      expect(ok.ok).toBe(true);
+      expect(await count("SELECT count(*) n FROM users WHERE id=$1", [id])).toBe(0);
     });
   });
 });
