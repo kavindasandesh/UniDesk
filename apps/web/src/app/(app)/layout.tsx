@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { auth } from "@/auth";
+import { isDevAuthBypassEnabled } from "@/lib/env/testing-flags";
 import { AppShell } from "@/components/app/AppShell";
 import { CareerStateProvider } from "@/components/app/CareerStateProvider";
 import {
@@ -22,9 +23,7 @@ export default async function AppGroupLayout({
   children: ReactNode;
 }) {
   const session = await auth();
-  const devBypassAuth =
-    process.env.NODE_ENV !== "production" &&
-    process.env.DEV_BYPASS_AUTH === "true";
+  const devBypassAuth = isDevAuthBypassEnabled();
   const studentName =
     session?.user?.name || (devBypassAuth ? "Dev Student" : "Student");
   const studentId =

@@ -69,11 +69,13 @@ test.describe("Dashboard and Career Hub", () => {
     ).toBeVisible();
   });
 
-  test("student session cannot access /admin/vacancies and is redirected to /dashboard", async ({
+  test("/admin and /admin/vacancies return 404 on the student site", async ({
     page,
   }) => {
-    await page.goto("/admin/vacancies");
-    await expect(page).toHaveURL(/\/dashboard$/);
+    const res1 = await page.goto("/admin");
+    expect(res1?.status()).toBe(404);
+    const res2 = await page.goto("/admin/vacancies");
+    expect(res2?.status()).toBe(404);
   });
 
   test("Career Hub renders filters and My Applications tab", async ({

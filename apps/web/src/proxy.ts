@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import { authConfig } from "@/auth.config";
+import { isDevAuthBypassEnabled } from "@/lib/env/testing-flags";
 import { buildCsp } from "@/lib/security/csp";
 
 const { auth } = NextAuth(authConfig);
@@ -16,7 +17,6 @@ const PROTECTED_PREFIXES = [
   "/play",
   "/studio",
   "/coming-soon",
-  "/admin",
 ];
 
 function isProtectedPath(pathname: string): boolean {
@@ -27,9 +27,7 @@ function isProtectedPath(pathname: string): boolean {
 
 export const proxy = auth((request) => {
   const { pathname } = request.nextUrl;
-  const devBypassAuth =
-    process.env.NODE_ENV !== "production" &&
-    process.env.DEV_BYPASS_AUTH === "true";
+  const devBypassAuth = isDevAuthBypassEnabled();
 
   if (isProtectedPath(pathname) && !devBypassAuth) {
     if (!request.auth?.user?.id) {
@@ -37,17 +35,6 @@ export const proxy = auth((request) => {
       loginUrl.pathname = "/login";
       loginUrl.searchParams.set("callbackUrl", pathname);
       return NextResponse.redirect(loginUrl);
-    }
-
-    if (
-      (pathname === "/admin" || pathname.startsWith("/admin/")) &&
-      request.auth.user?.role !== "admin" &&
-      request.auth.user?.role !== "super_admin"
-    ) {
-      const dashboardUrl = request.nextUrl.clone();
-      dashboardUrl.pathname = "/dashboard";
-      dashboardUrl.search = "";
-      return NextResponse.redirect(dashboardUrl);
     }
   }
 

@@ -15,6 +15,7 @@ const FORBIDDEN_SECRET_NAMES = [
   "CRON_SECRET",
   "ADMIN_ENCRYPTION_KEY",
   "ADMIN_SESSION_SECRET",
+  "PUSHER_SECRET",
   "ud_admin_session",
 ];
 

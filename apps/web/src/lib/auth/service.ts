@@ -10,6 +10,7 @@ import {
   type SignUpFormValues,
 } from "@unidesk/validation/auth";
 import { createAuthToken, hashAuthToken } from "@/lib/auth/tokens";
+import { isEmailVerificationDisabled } from "@/lib/env/testing-flags";
 import type { AuthEmailSender } from "@/lib/email/resend";
 
 export const MAX_FAILED_LOGINS = 5;
@@ -112,10 +113,6 @@ export type LoginField = "identifier" | "password";
 export type AuthServiceResult<TFields extends string = string> =
   | { ok: true; user: PublicAuthUser; verificationSkipped?: boolean }
   | { ok: false; error: string; fieldErrors?: AuthFieldErrors<TFields> };
-
-function isEmailVerificationDisabled(): boolean {
-  return process.env.DISABLE_EMAIL_VERIFICATION === "true";
-}
 
 function toPublicUser(user: DbUserRecord): PublicAuthUser {
   return {
