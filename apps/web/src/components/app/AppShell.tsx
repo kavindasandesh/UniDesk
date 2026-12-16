@@ -181,6 +181,7 @@ export function AppShell({
               studentName={studentName}
               studentId={studentId}
               logoutHref="/login"
+              accountHref="/account"
               onLogout={() => {
                 void signOutAction();
               }}

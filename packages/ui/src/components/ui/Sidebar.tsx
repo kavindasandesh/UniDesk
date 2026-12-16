@@ -23,6 +23,7 @@ export interface SidebarProps {
   logoutHref?: string;
   onLogout?: () => void;
   onEditProfile?: () => void;
+  accountHref?: string;
   ariaLabel?: string;
   className?: string;
 }
@@ -116,6 +117,7 @@ export function Sidebar({
   logoutHref,
   onLogout,
   onEditProfile,
+  accountHref,
   ariaLabel = "Primary navigation",
   className = "",
 }: SidebarProps) {
@@ -229,12 +231,34 @@ export function Sidebar({
       </div>
 
       <div className="relative mt-6">
-        {(logoutHref || onEditProfile) && profileMenuOpen && (
+        {(logoutHref || onEditProfile || accountHref) && profileMenuOpen && (
           <div
             role="region"
             aria-label="Account actions"
             className="mb-2 flex flex-col gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-1.5 shadow-lg"
           >
+            {accountHref && (
+              <Link
+                href={accountHref}
+                onClick={() => setProfileMenuOpen(false)}
+                className={`flex min-h-[44px] min-w-[44px] w-full items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                  isCollapsed ? "justify-center" : "gap-2.5"
+                }`}
+                aria-label="Account settings"
+                title="Account settings"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="h-4 w-4 shrink-0"
+                >
+                  <circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M4 16.5c0-2.5 2.7-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+                {!isCollapsed && <span>Account</span>}
+              </Link>
+            )}
             {onEditProfile && (
               <button
                 type="button"
@@ -325,7 +349,7 @@ export function Sidebar({
           </div>
         )}
 
-        {logoutHref || onEditProfile ? (
+        {logoutHref || onEditProfile || accountHref ? (
           <button
             type="button"
             onClick={() => setProfileMenuOpen((prev) => !prev)}

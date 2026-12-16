@@ -16,6 +16,7 @@ const PROTECTED_PREFIXES = [
   "/gpa",
   "/play",
   "/studio",
+  "/account",
   "/coming-soon",
 ];
 
