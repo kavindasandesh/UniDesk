@@ -11,12 +11,31 @@ describe("PWA manifest, service worker, and offline page (2d)", () => {
     expect(result.display).toBe("standalone");
     expect(result.background_color).toBe("#0F1014");
     expect(result.theme_color).toBe("#0F1014");
-    expect(result.icons).toEqual([
-      expect.objectContaining({
-        src: "/brand/logo.svg",
-        type: "image/svg+xml",
-      }),
-    ]);
+    expect(result.icons).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          src: "/brand/icon-192.png",
+          sizes: "192x192",
+          type: "image/png",
+        }),
+        expect.objectContaining({
+          src: "/brand/icon-512.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "any maskable",
+        }),
+        expect.objectContaining({
+          src: "/brand/logo.svg",
+          type: "image/svg+xml",
+        }),
+      ]),
+    );
+    expect(
+      fs.existsSync(path.resolve(process.cwd(), "public/brand/icon-192.png")),
+    ).toBe(true);
+    expect(
+      fs.existsSync(path.resolve(process.cwd(), "public/brand/icon-512.png")),
+    ).toBe(true);
   });
 
   it("caches only shell assets and offline page, never API or personal data", () => {
