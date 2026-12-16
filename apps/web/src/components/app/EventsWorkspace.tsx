@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
@@ -267,7 +268,12 @@ export function EventsWorkspace({
                     </span>
                   </div>
                   <h2 className="text-[18px] font-semibold text-[var(--text)]">
-                    {ev.title}
+                    <Link
+                      href={`/events/${ev.id}`}
+                      className="text-[var(--text)] no-underline hover:text-[var(--accent)] hover:underline"
+                    >
+                      {ev.title}
+                    </Link>
                   </h2>
                   <p className="text-[14px] text-[var(--text-muted)]">
                     {ev.venue}

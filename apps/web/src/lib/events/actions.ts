@@ -1,12 +1,23 @@
 "use server";
 
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@unidesk/db";
 import { events, eventTickets } from "@unidesk/db/schema";
 import { auth } from "@/auth";
 import { bookEventTicket, type bookTicketSchema } from "@/lib/events/service";
+
+export async function getPublishedEventById(id: string) {
+  const valid = z.string().uuid().safeParse(id);
+  if (!valid.success) return null;
+  const [row] = await db
+    .select()
+    .from(events)
+    .where(and(eq(events.id, valid.data), eq(events.status, "published")))
+    .limit(1);
+  return row ?? null;
+}
 
 const createEventSchema = z.object({
   title: z.string().trim().min(3).max(140),
