@@ -87,5 +87,14 @@ All ratios below are computed from exact sRGB relative luminance values:
 | `Checkbox` | Provides a `44×44px` touch target wrapper around `<input type="checkbox">` with linked helper/error announcements. |
 | `FormError` | Form-level `role="alert"` banner combining `--danger` border, warning icon, and `--danger-text` copy. |
 | `Card` | `12px`-radius `--surface` container bordered by `--border`. |
-| `Sidebar` | Collapsible (`248px` → `76px`) dark navigation rail with glowing `#B8F01E` active bar, monospace count pills, and pinned student footer (defined for Step 2 layout integration). |
+| `Sidebar` | Collapsible (`248px` → `76px`) dark navigation rail with glowing `#B8F01E` active bar, monospace count pills, account link, and pinned student footer. |
 | `ComingSoon` | Shared placeholder card for deferred routes (`/forgot-password` and post-v1 modules). |
+
+---
+
+## 5. UX Decisions & Dialog Accessibility
+
+- **Mobile Navigation (`<1024px`):** Top bar displays the UniDesk lockup, quick Account link, and a `Menu` button opening a focus-managed navigation sheet (`role="dialog"`, `aria-modal="true"`, `Esc` to close and return focus to trigger), paired with a 4-item bottom tab bar.
+- **Confirmation Dialogs (`/account` Delete Account & destructive actions):** Require explicit confirmation (`DELETE` + current password), trap/move focus to the dialog on open, close with `Esc` or the `44×44px` close button, and return focus to the triggering button.
+- **PWA & Offline Fallback:** `manifest.ts` uses `/brand/logo.svg` on `#0F1014` background; `sw.js` caches only the app shell (`/`, `/offline`, `/brand/logo.svg`) and never caches `/api/` or personal data. `InstallAppBanner` appears only after a prior visit and can be dismissed.
+- **Contrast Verification:** All new interactive controls (`--text` `#F2F2F0` on `--surface` `#171920` = 15.69:1, `--on-accent` `#0F1014` on `--accent` `#B8F01E` = 14.05:1, `--danger-text` `#FF8A80` on `--surface` `#171920` = 7.69:1) meet WCAG 2.2 AA/AAA.
