@@ -624,3 +624,40 @@ export const newsComments = pgTable(
   },
   (t) => [index("news_comments_post_created_idx").on(t.postId, t.createdAt)],
 );
+
+export const chessGames = pgTable(
+  "chess_games",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    whiteUserId: uuid("white_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    blackUserId: uuid("black_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    timeControlId: text("time_control_id")
+      .notNull()
+      .default("5"),
+    movesJson: text("moves_json").notNull().default("[]"),
+    whiteRemainingMs: integer("white_remaining_ms"),
+    blackRemainingMs: integer("black_remaining_ms"),
+    turnStartedAt: timestamp("turn_started_at", { withTimezone: true }),
+    status: text("status").notNull().default("waiting"),
+    result: text("result"),
+    resultReason: text("result_reason"),
+    whiteLastSeenAt: timestamp("white_last_seen_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    blackLastSeenAt: timestamp("black_last_seen_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("chess_games_status_idx").on(t.status, t.createdAt),
+    check(
+      "chess_games_status_check",
+      sql`status in ('waiting', 'active', 'finished', 'abandoned')`,
+    ),
+  ],
+);

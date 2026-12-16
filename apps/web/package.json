@@ -38,6 +38,8 @@
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "4.10.38",
     "pg": "^8.23.1",
+    "pusher": "^5.3.4",
+    "pusher-js": "^8.6.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import PusherClient from "pusher-js";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
 import {
@@ -10,6 +11,7 @@ import {
   TIME_CONTROLS,
   type ChessMove,
 } from "@/lib/chess/engine";
+import type { OnlineChessGameRecord } from "@/lib/chess/online-service";
 
 const PIECE_GLYPHS: Record<string, string> = {
   K: "♔",
@@ -38,6 +40,11 @@ export default function PlayPage() {
   const [selectedSq, setSelectedSq] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [vsBot, setVsBot] = useState(true);
+  const [onlineMode, setOnlineMode] = useState(false);
+  const [onlineGame, setOnlineGame] = useState<OnlineChessGameRecord | null>(null);
+  const [onlineError, setOnlineError] = useState<string | null>(null);
+  const [connectionWarning, setConnectionWarning] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [tcId, setTcId] = useState<string>("5");
   const [paused, setPaused] = useState(false);
 
@@ -86,7 +93,7 @@ export default function PlayPage() {
   };
 
   useEffect(() => {
-    if (!vsBot || effectiveOver || state.turn !== "b" || legal.length === 0) return;
+    if (onlineMode || !vsBot || effectiveOver || state.turn !== "b" || legal.length === 0) return;
     const timeout = setTimeout(() => {
       const captures = legal.filter((m) => m.capture);
       const pool = captures.length > 0 ? captures : legal;
@@ -102,14 +109,159 @@ export default function PlayPage() {
     return legal.filter((m) => m.from === selectedSq);
   }, [legal, selectedSq, effectiveOver]);
 
-  const handleSquareClick = (sq: number) => {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const gameParam = new URLSearchParams(window.location.search).get("game");
+    if (!gameParam) return;
+    setOnlineMode(true);
+    setVsBot(false);
+    fetch(`/api/chess/${encodeURIComponent(gameParam)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "join" }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.game) {
+          setOnlineGame(data.game);
+          setMoves(data.game.moves ?? []);
+          if (data.game.whiteRemainingMs !== null) {
+            setClocks({
+              w: data.game.whiteRemainingMs,
+              b: data.game.blackRemainingMs ?? data.game.whiteRemainingMs,
+            });
+          }
+        } else if (data?.error) {
+          setOnlineError(data.error);
+        }
+      })
+      .catch(() => {
+        setOnlineError("Could not join online game.");
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!onlineMode || !onlineGame?.id) return;
+    const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
+    const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
+
+    let pusher: PusherClient | null = null;
+    if (key && cluster) {
+      pusher = new PusherClient(key, {
+        cluster,
+        channelAuthorization: {
+          endpoint: "/api/pusher/auth",
+          transport: "ajax",
+        },
+      });
+      pusher.connection.bind("error", (err: { data?: { code?: number } }) => {
+        if (err?.data?.code === 4004) {
+          setConnectionWarning(
+            "Live Pusher connection limit reached. Your board stays synced with the server.",
+          );
+        } else {
+          setConnectionWarning(
+            "Live connection interrupted. Trying to reconnect within 60s...",
+          );
+        }
+      });
+      const channel = pusher.subscribe(`private-chess-${onlineGame.id}`);
+      channel.bind("game-updated", (payload: { game?: OnlineChessGameRecord }) => {
+        if (payload?.game) {
+          setOnlineGame(payload.game);
+          setMoves(payload.game.moves ?? []);
+          if (payload.game.whiteRemainingMs !== null) {
+            setClocks({
+              w: payload.game.whiteRemainingMs,
+              b: payload.game.blackRemainingMs ?? payload.game.whiteRemainingMs,
+            });
+          }
+        }
+      });
+    } else {
+      setConnectionWarning(
+        "Pusher sandbox keys are not configured; online moves still validate on the server.",
+      );
+    }
+
+    const heartbeat = setInterval(() => {
+      fetch(`/api/chess/${encodeURIComponent(onlineGame.id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "heartbeat" }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.game) {
+            setOnlineGame(data.game);
+            setMoves(data.game.moves ?? []);
+          }
+        })
+        .catch(() => {});
+    }, 10_000);
+
+    return () => {
+      clearInterval(heartbeat);
+      if (pusher) {
+        pusher.disconnect();
+      }
+    };
+  }, [onlineMode, onlineGame?.id]);
+
+  const createOnlineGame = async () => {
+    setOnlineError(null);
+    setConnectionWarning(null);
+    try {
+      const res = await fetch("/api/chess", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ timeControlId: tcId }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.game) {
+        setOnlineError(data?.error ?? "Unable to create online game.");
+        return;
+      }
+      setOnlineMode(true);
+      setVsBot(false);
+      setOnlineGame(data.game);
+      setMoves([]);
+      setSelectedSq(null);
+      window.history.replaceState(null, "", `/play?game=${data.game.id}`);
+    } catch {
+      setOnlineError("Unable to create online game.");
+    }
+  };
+
+  const handleSquareClick = async (sq: number) => {
     if (effectiveOver || paused) return;
-    if (vsBot && state.turn === "b") return;
+    if (!onlineMode && vsBot && state.turn === "b") return;
 
     const targetMoves = legalForSelected.filter((m) => m.to === sq);
     if (targetMoves.length > 0) {
       const queenPromo = targetMoves.find((m) => m.promo === "q");
-      commitMove(queenPromo ?? targetMoves[0]!);
+      const chosen = queenPromo ?? targetMoves[0]!;
+      if (onlineMode && onlineGame) {
+        setOnlineError(null);
+        const res = await fetch(`/api/chess/${encodeURIComponent(onlineGame.id)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "move", uci: moveToUci(chosen) }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setOnlineError(data?.error ?? "Move rejected by server.");
+          if (data?.game) setOnlineGame(data.game);
+          return;
+        }
+        if (data?.game) {
+          setOnlineGame(data.game);
+          setMoves(data.game.moves ?? []);
+        }
+        setSelectedSq(null);
+        return;
+      }
+      commitMove(chosen);
       return;
     }
 
@@ -144,9 +296,11 @@ export default function PlayPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant={vsBot ? "primary" : "secondary"}
+            variant={!onlineMode && vsBot ? "primary" : "secondary"}
             type="button"
             onClick={() => {
+              setOnlineMode(false);
+              setOnlineGame(null);
               setVsBot(true);
               resetGame();
             }}
@@ -154,20 +308,76 @@ export default function PlayPage() {
             vs Practice Bot
           </Button>
           <Button
-            variant={!vsBot ? "primary" : "secondary"}
+            variant={!onlineMode && !vsBot ? "primary" : "secondary"}
             type="button"
             onClick={() => {
+              setOnlineMode(false);
+              setOnlineGame(null);
               setVsBot(false);
               resetGame();
             }}
           >
             Pass &amp; Play
           </Button>
+          <Button
+            variant={onlineMode ? "primary" : "secondary"}
+            type="button"
+            onClick={() => {
+              void createOnlineGame();
+            }}
+          >
+            Play Online
+          </Button>
           <Button variant="secondary" type="button" onClick={() => setFlipped((f) => !f)}>
             Flip board
           </Button>
         </div>
       </div>
+
+      {onlineMode && (
+        <Card className="space-y-2 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[14px] font-semibold text-[var(--text)]">
+                Online Match{" "}
+                {onlineGame
+                  ? `(${onlineGame.status}${onlineGame.result ? ` · ${onlineGame.result}` : ""})`
+                  : ""}
+              </p>
+              <p className="text-[13px] text-[var(--text-muted)]">
+                {onlineGame?.resultReason ??
+                  (onlineGame?.status === "waiting"
+                    ? "Share this invite link so a second player can join:"
+                    : "Server-validated moves and clocks are active.")}
+              </p>
+            </div>
+            {onlineGame && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  const link = `${window.location.origin}/play?game=${onlineGame.id}`;
+                  navigator.clipboard?.writeText(link).catch(() => {});
+                  setCopiedLink(true);
+                  setTimeout(() => setCopiedLink(false), 2000);
+                }}
+              >
+                {copiedLink ? "Link Copied" : "Copy Invite Link"}
+              </Button>
+            )}
+          </div>
+          {connectionWarning && (
+            <p role="status" className="text-[13px] text-[var(--warning)]">
+              {connectionWarning}
+            </p>
+          )}
+          {onlineError && (
+            <p role="alert" className="text-[13px] text-[var(--danger-text)]">
+              {onlineError}
+            </p>
+          )}
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,520px)_1fr]">
         <Card className="space-y-3">
