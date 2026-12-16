@@ -27,7 +27,7 @@ describe("Server action permission & Zod validation checks", () => {
   it("rejects unauthenticated callers on every protected action", async () => {
     expect((await changeStudentPasswordAction({ currentPassword: "a", newPassword: "password123" })).ok).toBe(false);
     expect((await deleteStudentAccountAction({ password: "a", confirmation: "DELETE" })).ok).toBe(false);
-    expect((await bookEventTicketAction({ eventId: "00000000-0000-4000-8000-000000000001", ticketType: "General" })).ok).toBe(false);
+    expect((await bookEventTicketAction({ eventId: "00000000-0000-4000-8000-000000000001", quantity: 1 })).ok).toBe(false);
     expect((await toggleNewsLikeAction("00000000-0000-4000-8000-000000000001")).ok).toBe(false);
     expect((await addNewsCommentAction({ postId: "00000000-0000-4000-8000-000000000001", body: "hi" })).ok).toBe(false);
     expect((await addProjectTaskAction({ projectId: "00000000-0000-4000-8000-000000000001", title: "Task" })).ok).toBe(false);
@@ -51,7 +51,7 @@ describe("Server action permission & Zod validation checks", () => {
 
     const badUuid = await bookEventTicketAction({
       eventId: "not-a-uuid",
-      ticketType: "General",
+      quantity: 1,
     });
     expect(badUuid.ok).toBe(false);
 

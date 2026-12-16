@@ -113,8 +113,6 @@ export default function PlayPage() {
     if (typeof window === "undefined") return;
     const gameParam = new URLSearchParams(window.location.search).get("game");
     if (!gameParam) return;
-    setOnlineMode(true);
-    setVsBot(false);
     fetch(`/api/chess/${encodeURIComponent(gameParam)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -122,6 +120,8 @@ export default function PlayPage() {
     })
       .then((res) => res.json())
       .then((data) => {
+        setOnlineMode(true);
+        setVsBot(false);
         if (data?.game) {
           setOnlineGame(data.game);
           setMoves(data.game.moves ?? []);
@@ -178,10 +178,6 @@ export default function PlayPage() {
           }
         }
       });
-    } else {
-      setConnectionWarning(
-        "Pusher sandbox keys are not configured; online moves still validate on the server.",
-      );
     }
 
     const heartbeat = setInterval(() => {
@@ -366,9 +362,12 @@ export default function PlayPage() {
               </Button>
             )}
           </div>
-          {connectionWarning && (
+          {(connectionWarning ||
+            (!process.env.NEXT_PUBLIC_PUSHER_KEY ||
+              !process.env.NEXT_PUBLIC_PUSHER_CLUSTER)) && (
             <p role="status" className="text-[13px] text-[var(--warning)]">
-              {connectionWarning}
+              {connectionWarning ??
+                "Pusher sandbox keys are not configured; online moves still validate on the server."}
             </p>
           )}
           {onlineError && (
