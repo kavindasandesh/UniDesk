@@ -14,6 +14,7 @@ const VIEWPORTS = [
 
 test.describe("Frontend complete UX, security headers & accessibility", () => {
   test("public pages include security headers and pass axe at 375px and 1280px", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
     for (const route of PUBLIC_PAGES) {
       for (const vp of VIEWPORTS) {
         await page.setViewportSize(vp);
