@@ -87,8 +87,52 @@ export default function HomePage() {
               Stay updated on upcoming university events, workshops, and hackathons.
             </p>
           </Card>
+          <Card className="flex flex-col gap-2">
+            <h2 className="text-[20px] font-semibold text-[var(--text)]">
+              GPA &amp; Study Tools
+            </h2>
+            <p className="text-[16px] text-[var(--text-muted)]">
+              Track semester GPA across scales, share notes and resources, and edit PDFs in Studio.
+            </p>
+          </Card>
+          <Card className="flex flex-col gap-2">
+            <h2 className="text-[20px] font-semibold text-[var(--text)]">
+              Campus News &amp; Chess
+            </h2>
+            <p className="text-[16px] text-[var(--text-muted)]">
+              Read campus announcements, browse Sri Lankan universities, and play chess with peers.
+            </p>
+          </Card>
+          <Card className="flex flex-col gap-2">
+            <h2 className="text-[20px] font-semibold text-[var(--text)]">
+              PDF Studio &amp; Scanner
+            </h2>
+            <p className="text-[16px] text-[var(--text-muted)]">
+              Merge, split, rotate, compress, watermark, and scan documents right in your browser.
+            </p>
+          </Card>
         </div>
       </main>
+
+      <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-6 py-6">
+        <div className="mx-auto flex max-w-[960px] flex-wrap items-center justify-between gap-4 text-[14px] text-[var(--text-muted)]">
+          <span>UniDesk — Sri Lankan University Student Workspace</span>
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4">
+            <Link href="/universities" className="hover:text-[var(--text)] underline">
+              Universities
+            </Link>
+            <Link href="/about" className="hover:text-[var(--text)] underline">
+              About
+            </Link>
+            <Link href="/privacy" className="hover:text-[var(--text)] underline">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-[var(--text)] underline">
+              Terms
+            </Link>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
