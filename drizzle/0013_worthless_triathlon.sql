@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "currency" text DEFAULT 'LKR' NOT NULL;

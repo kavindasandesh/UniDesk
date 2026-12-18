@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@unidesk/db";
 import {
+  projectActivityLogs,
   projectExpenses,
   projectMembers,
   projectMessages,
@@ -28,11 +29,27 @@ import {
   updateMilestoneWithRepo,
 } from "@/lib/projects/service";
 
+const PROJECT_STATUSES = ["planning", "in_progress", "at_risk", "completed"] as const;
+
 const createProjectSchema = z.object({
-  title: z.string().trim().min(2).max(120),
+  title: z.string().trim().min(2, "Give your project a name.").max(120),
+  course: z.string().trim().max(80).default(""),
+  status: z.enum(PROJECT_STATUSES).default("planning"),
   description: z.string().trim().max(1000).default(""),
   university: z.string().trim().max(120).default(""),
+  startDate: z.string().trim().max(32).optional().default(""),
+  dueDate: z.string().trim().max(32).optional().default(""),
+  currency: z.string().trim().min(3).max(6).default("LKR"),
   budgetLkr: z.coerce.number().int().min(0).max(10_000_000).default(0),
+  color: z
+    .string()
+    .trim()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "Invalid colour.")
+    .default("#6F6CBE"),
+});
+
+const updateProjectSchema = createProjectSchema.extend({
+  projectId: z.string().uuid("Invalid project ID."),
 });
 
 const updateTaskStatusSchema = z.object({
@@ -75,7 +92,22 @@ export async function createProjectAction(input: z.input<typeof createProjectSch
 
   const parsed = createProjectSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false as const, error: "Invalid project details." };
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message ?? "Invalid project details.",
+    };
+  }
+
+  const startDt = parsed.data.startDate ? new Date(`${parsed.data.startDate}T00:00:00Z`) : null;
+  const dueDt = parsed.data.dueDate ? new Date(`${parsed.data.dueDate}T00:00:00Z`) : null;
+  if (startDt && Number.isNaN(startDt.getTime())) {
+    return { ok: false as const, error: "Invalid start date." };
+  }
+  if (dueDt && Number.isNaN(dueDt.getTime())) {
+    return { ok: false as const, error: "Invalid deadline date." };
+  }
+  if (startDt && dueDt && dueDt.getTime() < startDt.getTime()) {
+    return { ok: false as const, error: "The deadline is before the start date." };
   }
 
   const joinCode = randomBytes(4).toString("hex").toUpperCase();
@@ -87,9 +119,15 @@ export async function createProjectAction(input: z.input<typeof createProjectSch
       .values({
         ownerId: userId,
         title: parsed.data.title,
+        course: parsed.data.course,
+        status: parsed.data.status,
         description: parsed.data.description,
         university: parsed.data.university,
+        startDate: startDt,
+        dueDate: dueDt,
+        currency: parsed.data.currency,
         budgetLkr: parsed.data.budgetLkr,
+        color: parsed.data.color,
         joinCode,
         joinCodeExpiresAt,
       })
@@ -326,6 +364,89 @@ export async function updateProjectStatusAction(
     .set({ status: parsed.data.status, updatedAt: new Date() })
     .where(eq(projects.id, parsed.data.projectId));
 
+  revalidatePath("/projects");
+  return { ok: true };
+}
+
+export async function updateProjectAction(
+  rawInput: unknown,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "Please log in first." };
+
+  const parsed = updateProjectSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid project settings.",
+    };
+  }
+
+  const startDt = parsed.data.startDate ? new Date(`${parsed.data.startDate}T00:00:00Z`) : null;
+  const dueDt = parsed.data.dueDate ? new Date(`${parsed.data.dueDate}T00:00:00Z`) : null;
+  if (startDt && Number.isNaN(startDt.getTime())) {
+    return { ok: false, error: "Invalid start date." };
+  }
+  if (dueDt && Number.isNaN(dueDt.getTime())) {
+    return { ok: false, error: "Invalid deadline date." };
+  }
+  if (startDt && dueDt && dueDt.getTime() < startDt.getTime()) {
+    return { ok: false, error: "The deadline is before the start date." };
+  }
+
+  const repo = createDrizzleProjectsRepo();
+  const project = await repo.findProjectById(parsed.data.projectId);
+  if (!project || project.ownerId !== userId) {
+    return { ok: false, error: "Only the project owner can edit project settings." };
+  }
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(projects)
+      .set({
+        title: parsed.data.title,
+        course: parsed.data.course,
+        status: parsed.data.status,
+        description: parsed.data.description,
+        startDate: startDt,
+        dueDate: dueDt,
+        currency: parsed.data.currency,
+        budgetLkr: parsed.data.budgetLkr,
+        color: parsed.data.color,
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, parsed.data.projectId));
+
+    await tx.insert(projectActivityLogs).values({
+      projectId: parsed.data.projectId,
+      actorId: userId,
+      action: "project_updated",
+      detail: `Updated settings for "${parsed.data.title}"`,
+    });
+  });
+
+  revalidatePath("/projects");
+  return { ok: true };
+}
+
+export async function deleteProjectAction(
+  rawProjectId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "Please log in first." };
+
+  const idParsed = z.string().uuid("Invalid project ID.").safeParse(rawProjectId);
+  if (!idParsed.success) {
+    return { ok: false, error: "Invalid project ID." };
+  }
+
+  const repo = createDrizzleProjectsRepo();
+  const project = await repo.findProjectById(idParsed.data);
+  if (!project || project.ownerId !== userId) {
+    return { ok: false, error: "Only the project owner can delete this project." };
+  }
+
+  await db.delete(projects).where(eq(projects.id, idParsed.data));
   revalidatePath("/projects");
   return { ok: true };
 }

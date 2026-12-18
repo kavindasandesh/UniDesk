@@ -306,6 +306,7 @@ export const projects = pgTable(
       .default(sql`now() + interval '30 days'`)
       .notNull(),
     budgetLkr: integer("budget_lkr").notNull().default(0),
+    currency: text("currency").notNull().default("LKR"),
     course: text("course").notNull().default(""),
     color: text("color").notNull().default("#B8F01E"),
     startDate: timestamp("start_date", { withTimezone: true }),

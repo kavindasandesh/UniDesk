@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
@@ -11,17 +11,19 @@ import {
   addProjectTaskAction,
   createProjectAction,
   createProjectInviteAction,
+  deleteProjectAction,
   joinProjectByCodeAction,
   regenerateJoinCodeAction,
   sendProjectMessageAction,
   setMemberAccessAction,
   updateMilestoneAction,
+  updateProjectAction,
   updateProjectStatusAction,
   updateProjectTaskStatusAction,
 } from "@/lib/projects/actions";
 import { isMilestoneOverdue } from "@/lib/projects/service";
 import { useWorkspaceUx } from "@/components/app/WorkspaceUxProvider";
-import { timeAgo } from "@/lib/ux/format";
+import { CURRENCIES, formatMoney, timeAgo } from "@/lib/ux/format";
 
 export interface ProjectItem {
   id: string;
@@ -32,6 +34,11 @@ export interface ProjectItem {
   joinCode: string;
   joinCodeExpiresAt: Date | string;
   budgetLkr: number;
+  currency?: string;
+  course?: string;
+  color?: string;
+  startDate?: Date | string | null;
+  dueDate?: Date | string | null;
   myCanEdit: boolean;
   isOwner: boolean;
   tasks: Array<{
@@ -82,6 +89,15 @@ const TASK_STATUS_LABELS: Record<string, string> = {
   done: "Done",
 };
 
+const PROJECT_COLORS = [
+  "#6F6CBE",
+  "#2F8F5B",
+  "#3E8A84",
+  "#B8F01E",
+  "#C8692E",
+  "#1E2129",
+] as const;
+
 const EXPENSE_CATEGORIES = [
   "Components",
   "Materials",
@@ -109,9 +125,25 @@ export function ProjectsWorkspace({
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [projectModalMode, setProjectModalMode] = useState<"create" | "edit" | null>(() => {
+    if (typeof window === "undefined") return null;
+    return new URLSearchParams(window.location.search).get("new") === "1" ? "create" : null;
+  });
+  const [joinModalOpen, setJoinModalOpen] = useState(false);
+  const [confirmDeleteProject, setConfirmDeleteProject] = useState(false);
+
+  const todayIso = new Date().toISOString().slice(0, 10);
   const [title, setTitle] = useState("");
+  const [course, setCourse] = useState("");
+  const [projectStatus, setProjectStatus] = useState<
+    "planning" | "in_progress" | "at_risk" | "completed"
+  >("planning");
   const [description, setDescription] = useState("");
-  const [budgetLkr, setBudgetLkr] = useState("25000");
+  const [startDate, setStartDate] = useState(todayIso);
+  const [dueDate, setDueDate] = useState("");
+  const [currency, setCurrency] = useState("LKR");
+  const [budgetLkr, setBudgetLkr] = useState("");
+  const [color, setColor] = useState<string>(PROJECT_COLORS[0]);
   const [joinCode, setJoinCode] = useState("");
 
   const [taskTitle, setTaskTitle] = useState("");
@@ -132,23 +164,129 @@ export function ProjectsWorkspace({
   const active =
     initialProjects.find((p) => p.id === selectedId) ?? initialProjects[0] ?? null;
 
-  const handleCreate = async (e: FormEvent) => {
+  useEffect(() => {
+    if (!projectModalMode && !joinModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setProjectModalMode(null);
+        setJoinModalOpen(false);
+        setConfirmDeleteProject(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [projectModalMode, joinModalOpen]);
+
+  const openCreateProjectModal = () => {
+    setError(null);
+    setConfirmDeleteProject(false);
+    setTitle("");
+    setCourse("");
+    setProjectStatus("planning");
+    setDescription("");
+    setStartDate(new Date().toISOString().slice(0, 10));
+    setDueDate("");
+    setCurrency("LKR");
+    setBudgetLkr("");
+    setColor(PROJECT_COLORS[0]);
+    setProjectModalMode("create");
+  };
+
+  const openEditProjectModal = () => {
+    if (!active) return;
+    setError(null);
+    setConfirmDeleteProject(false);
+    setTitle(active.title);
+    setCourse(active.course ?? "");
+    setProjectStatus(
+      (active.status as "planning" | "in_progress" | "at_risk" | "completed") || "planning",
+    );
+    setDescription(active.description ?? "");
+    setStartDate(
+      active.startDate ? new Date(active.startDate).toISOString().slice(0, 10) : todayIso,
+    );
+    setDueDate(active.dueDate ? new Date(active.dueDate).toISOString().slice(0, 10) : "");
+    setCurrency(active.currency ?? "LKR");
+    setBudgetLkr(active.budgetLkr > 0 ? String(active.budgetLkr) : "");
+    setColor(active.color ?? PROJECT_COLORS[0]);
+    setProjectModalMode("edit");
+  };
+
+  const handleSaveProject = async (e: FormEvent) => {
     e.preventDefault();
+    if (!title.trim()) {
+      setError("Give your project a name.");
+      return;
+    }
+    if (dueDate && startDate && dueDate < startDate) {
+      setError("The deadline is before the start date.");
+      return;
+    }
     setBusy(true);
     setError(null);
+
+    if (projectModalMode === "edit" && active) {
+      const res = await updateProjectAction({
+        projectId: active.id,
+        title,
+        course,
+        status: projectStatus,
+        description,
+        startDate,
+        dueDate,
+        currency,
+        budgetLkr: Number(budgetLkr) || 0,
+        color,
+      });
+      setBusy(false);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setProjectModalMode(null);
+      toast("Project saved", "info");
+      router.refresh();
+      return;
+    }
+
     const res = await createProjectAction({
       title,
+      course,
+      status: projectStatus,
       description,
+      startDate,
+      dueDate,
+      currency,
       budgetLkr: Number(budgetLkr) || 0,
+      color,
     });
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
       return;
     }
-    setTitle("");
-    setDescription("");
+    setProjectModalMode(null);
     setSelectedId(res.projectId);
+    setActiveTab("team");
+    toast("Project created. Invite your team with the code.", "info");
+    router.refresh();
+  };
+
+  const handleDeleteProject = async () => {
+    if (!active) return;
+    setBusy(true);
+    setError(null);
+    const res = await deleteProjectAction(active.id);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setProjectModalMode(null);
+    setConfirmDeleteProject(false);
+    setSelectedId("");
+    toast("Project deleted", "info");
     router.refresh();
   };
 
@@ -163,7 +301,9 @@ export function ProjectsWorkspace({
       return;
     }
     setJoinCode("");
+    setJoinModalOpen(false);
     setSelectedId(res.projectId);
+    toast("Joined project!", "info");
     router.refresh();
   };
 
@@ -302,82 +442,46 @@ export function ProjectsWorkspace({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-          Group Projects
-        </h1>
-        <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-          Manage tasks, milestones, budgets, and mentor/lecturer invites.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
+            Projects
+          </h1>
+          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+            Plan group and final-year projects together: tasks, budget, timeline and a mentor, in one place.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" onClick={() => setJoinModalOpen(true)}>
+            Join with code
+          </Button>
+          <Button type="button" onClick={openCreateProjectModal}>
+            + New project
+          </Button>
+        </div>
       </div>
 
       <FormError message={error} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <form onSubmit={handleCreate} className="space-y-3">
-            <h2 className="text-[18px] font-semibold text-[var(--text)]">
-              Create project
-            </h2>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Project title (e.g. Autonomous Rover)"
-              required
-              className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
-            />
-            <input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Short description"
-              className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
-            />
-            <div className="flex flex-wrap items-center gap-3">
-              <input
-                type="number"
-                min={0}
-                value={budgetLkr}
-                onChange={(e) => setBudgetLkr(e.target.value)}
-                placeholder="Budget (LKR)"
-                aria-label="Budget in LKR"
-                className="min-h-[44px] w-44 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
-              />
-              <Button type="submit" loading={busy}>
-                Create Project
-              </Button>
-            </div>
-          </form>
-        </Card>
-
-        <Card>
-          <form onSubmit={handleJoin} className="space-y-3">
-            <h2 className="text-[18px] font-semibold text-[var(--text)]">
-              Join with code
-            </h2>
-            <p className="text-[14px] text-[var(--text-muted)]">
-              Enter a project code (valid for 30 days) shared by a teammate.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <input
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                placeholder="e.g. A1B2C3D4"
-                required
-                className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[15px] uppercase text-[var(--text)]"
-              />
-              <Button type="submit" variant="secondary" loading={busy}>
-                Join Project
-              </Button>
-            </div>
-          </form>
-        </Card>
-      </div>
-
       {initialProjects.length === 0 ? (
-        <Card>
-          <p className="text-[15px] text-[var(--text-muted)]">
-            No projects yet. Create your first project or join one with a code.
-          </p>
+        <Card className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
+          <div className="space-y-2">
+            <h2 className="text-[20px] font-semibold text-[var(--text)]">
+              Start your first project
+            </h2>
+            <p className="max-w-[60ch] text-[15px] text-[var(--text-muted)]">
+              Create a project and share the code or link with your group. Add a mentor, split
+              the tasks, track spending and keep the deadline in view.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Button type="button" onClick={openCreateProjectModal}>
+                + New project
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setJoinModalOpen(true)}>
+                I have a code
+              </Button>
+            </div>
+          </div>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -471,6 +575,15 @@ export function ProjectsWorkspace({
                     Copy Invite
                   </Button>
 
+                  {active.isOwner && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={openEditProjectModal}
+                    >
+                      Settings
+                    </Button>
+                  )}
                   {active.expenses.length > 0 && (
                     <Button
                       type="button"
@@ -930,6 +1043,283 @@ export function ProjectsWorkspace({
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {projectModalMode && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setProjectModalMode(null);
+          }}
+        >
+          <div className="w-full max-w-xl rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+            <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
+              <h2
+                id="project-modal-title"
+                className="text-[20px] font-semibold text-[var(--text)]"
+              >
+                {projectModalMode === "create" ? "New project" : "Project settings"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setProjectModalMode(null)}
+                aria-label="Close project modal"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--bg)]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProject} className="mt-4 space-y-4">
+              <div className="space-y-1">
+                <label htmlFor="pf-name" className="block text-[14px] font-medium text-[var(--text)]">
+                  Project name
+                </label>
+                <input
+                  id="pf-name"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  maxLength={120}
+                  placeholder="e.g. Autonomous line-follower robot"
+                  required
+                  className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label htmlFor="pf-course" className="block text-[14px] font-medium text-[var(--text)]">
+                    Module or course
+                  </label>
+                  <input
+                    id="pf-course"
+                    value={course}
+                    onChange={(e) => setCourse(e.target.value)}
+                    maxLength={80}
+                    placeholder="e.g. ME4090 Design project"
+                    className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="pf-status" className="block text-[14px] font-medium text-[var(--text)]">
+                    Status
+                  </label>
+                  <select
+                    id="pf-status"
+                    value={projectStatus}
+                    onChange={(e) =>
+                      setProjectStatus(
+                        e.target.value as "planning" | "in_progress" | "at_risk" | "completed",
+                      )
+                    }
+                    className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                  >
+                    <option value="planning">Planning</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="at_risk">At risk</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="pf-desc" className="block text-[14px] font-medium text-[var(--text)]">
+                  What&apos;s it about?
+                </label>
+                <textarea
+                  id="pf-desc"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  maxLength={1000}
+                  rows={3}
+                  className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="space-y-1">
+                  <label htmlFor="pf-start" className="block text-[14px] font-medium text-[var(--text)]">
+                    Start
+                  </label>
+                  <input
+                    id="pf-start"
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="pf-due" className="block text-[14px] font-medium text-[var(--text)]">
+                    Deadline
+                  </label>
+                  <input
+                    id="pf-due"
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="pf-budget" className="block text-[14px] font-medium text-[var(--text)]">
+                    Budget ({formatMoney(Number(budgetLkr) || 0, currency)})
+                  </label>
+                  <div className="flex gap-1.5">
+                    <select
+                      aria-label="Currency"
+                      value={currency}
+                      onChange={(e) => setCurrency(e.target.value)}
+                      className="min-h-[44px] w-24 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2 font-mono text-[13px] text-[var(--text)]"
+                    >
+                      {CURRENCIES.map(([code]) => (
+                        <option key={code} value={code}>
+                          {code}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      id="pf-budget"
+                      type="number"
+                      min={0}
+                      step={100}
+                      value={budgetLkr}
+                      onChange={(e) => setBudgetLkr(e.target.value)}
+                      aria-label="Budget amount"
+                      className="min-h-[44px] min-w-0 flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="block text-[14px] font-medium text-[var(--text)]">Colour</span>
+                <div className="flex flex-wrap gap-2">
+                  {PROJECT_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setColor(c)}
+                      aria-label={`Colour ${c}`}
+                      aria-pressed={color === c}
+                      className={`h-11 w-11 rounded-full border-2 transition-transform ${
+                        color === c
+                          ? "scale-105 border-[var(--accent)] ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--surface)]"
+                          : "border-[var(--border)]"
+                      }`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] pt-4">
+                {projectModalMode === "edit" && (
+                  <div className="mr-auto flex items-center gap-2">
+                    {!confirmDeleteProject ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => setConfirmDeleteProject(true)}
+                        className="text-[var(--danger-text)]"
+                      >
+                        Delete project
+                      </Button>
+                    ) : (
+                      <>
+                        <Button
+                          type="button"
+                          disabled={busy}
+                          onClick={handleDeleteProject}
+                          className="border border-[var(--danger)] bg-[var(--danger)] text-[var(--text)]"
+                        >
+                          Confirm delete
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => setConfirmDeleteProject(false)}
+                        >
+                          Keep
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setProjectModalMode(null)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" loading={busy}>
+                  {projectModalMode === "create" ? "✓ Create project" : "Save"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {joinModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="join-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setJoinModalOpen(false);
+          }}
+        >
+          <div className="w-full max-w-md rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+            <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
+              <h2
+                id="join-modal-title"
+                className="text-[20px] font-semibold text-[var(--text)]"
+              >
+                Join a project
+              </h2>
+              <button
+                type="button"
+                onClick={() => setJoinModalOpen(false)}
+                aria-label="Close join modal"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--bg)]"
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handleJoin} className="mt-4 space-y-4">
+              <p className="text-[14px] text-[var(--text-muted)]">
+                Enter the project code your team or student shared with you (valid for 30 days).
+              </p>
+              <input
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                placeholder="e.g. A1B2C3D4"
+                required
+                aria-label="Project code"
+                className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-center font-mono text-[16px] uppercase tracking-widest text-[var(--text)]"
+              />
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setJoinModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" loading={busy}>
+                  Find project
+                </Button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>
