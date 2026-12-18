@@ -19,9 +19,13 @@ import {
   type ApplicationStatusValue,
 } from "@unidesk/validation/applications";
 import { VACANCY_TYPES } from "@unidesk/validation/vacancies";
+import {
+  CareerCompaniesTab,
+  CareerPrepGuidesTab,
+} from "@/components/app/CareerPrepAndCompanies";
 
 type SortOption = "deadline-asc" | "deadline-desc" | "newest";
-type HubTab = "vacancies" | "applications";
+type HubTab = "vacancies" | "applications" | "companies" | "guides";
 
 export default function CareerHubPage() {
   const {
@@ -181,10 +185,46 @@ export default function CareerHubPage() {
           >
             My Applications ({applications.length})
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "companies"}
+            onClick={() => setTab("companies")}
+            className={`min-h-[44px] rounded-[8px] px-4 py-2 text-[14px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+              tab === "companies"
+                ? "bg-[var(--surface-2)] text-[var(--text)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text)]"
+            }`}
+          >
+            Companies
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "guides"}
+            onClick={() => setTab("guides")}
+            className={`min-h-[44px] rounded-[8px] px-4 py-2 text-[14px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+              tab === "guides"
+                ? "bg-[var(--surface-2)] text-[var(--text)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text)]"
+            }`}
+          >
+            Prep Guides
+          </button>
         </div>
       </section>
 
-      {tab === "vacancies" ? (
+      {tab === "companies" ? (
+        <CareerCompaniesTab
+          vacancies={vacancies}
+          onSelectCompany={(companyName) => {
+            setQuery(companyName);
+            setTab("vacancies");
+          }}
+        />
+      ) : tab === "guides" ? (
+        <CareerPrepGuidesTab />
+      ) : tab === "vacancies" ? (
         <>
           <Card className="flex flex-col gap-4">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">

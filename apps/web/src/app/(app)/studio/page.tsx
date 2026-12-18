@@ -85,8 +85,23 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1_048_576).toFixed(2)} MB`;
 }
 
+const VALID_TOOLS = new Set<StudioTool>([
+  "scan",
+  "merge",
+  "split",
+  "rotate",
+  "img2pdf",
+  "pdf2img",
+  "compress",
+  "watermark",
+]);
+
 export default function StudioPage() {
-  const [tool, setTool] = useState<StudioTool>("merge");
+  const [tool, setTool] = useState<StudioTool>(() => {
+    if (typeof window === "undefined") return "merge";
+    const param = new URLSearchParams(window.location.search).get("tool");
+    return param && VALID_TOOLS.has(param as StudioTool) ? (param as StudioTool) : "merge";
+  });
   const [files, setFiles] = useState<File[]>([]);
   const [outputName, setOutputName] = useState("unidesk-output");
   const [pageRange, setPageRange] = useState("1-end");

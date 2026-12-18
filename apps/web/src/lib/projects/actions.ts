@@ -8,6 +8,7 @@ import { db } from "@unidesk/db";
 import {
   projectExpenses,
   projectMembers,
+  projectMessages,
   projects,
   projectTasks,
 } from "@unidesk/db/schema";
@@ -261,4 +262,70 @@ export async function setMemberAccessAction(input: {
   );
   if (res.ok) revalidatePath("/projects");
   return res;
+}
+
+const sendProjectMessageSchema = z.object({
+  projectId: z.string().uuid(),
+  body: z.string().trim().min(1, "Write a message first.").max(600),
+});
+
+export async function sendProjectMessageAction(
+  rawInput: unknown,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "Please log in first." };
+
+  const parsed = sendProjectMessageSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid message.",
+    };
+  }
+
+  const repo = createDrizzleProjectsRepo();
+  const membership = await repo.findMember(parsed.data.projectId, userId);
+  if (!membership) {
+    return { ok: false, error: "You are not a member of this project." };
+  }
+
+  await db.insert(projectMessages).values({
+    projectId: parsed.data.projectId,
+    authorId: userId,
+    body: parsed.data.body,
+  });
+
+  revalidatePath("/projects");
+  return { ok: true };
+}
+
+const updateProjectStatusSchema = z.object({
+  projectId: z.string().uuid(),
+  status: z.enum(["planning", "in_progress", "at_risk", "completed"]),
+});
+
+export async function updateProjectStatusAction(
+  rawInput: unknown,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: "Please log in first." };
+
+  const parsed = updateProjectStatusSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid project status." };
+  }
+
+  const repo = createDrizzleProjectsRepo();
+  const membership = await repo.findMember(parsed.data.projectId, userId);
+  if (!membership || !membership.canEdit) {
+    return { ok: false, error: "You do not have permission to update status." };
+  }
+
+  await db
+    .update(projects)
+    .set({ status: parsed.data.status, updatedAt: new Date() })
+    .where(eq(projects.id, parsed.data.projectId));
+
+  revalidatePath("/projects");
+  return { ok: true };
 }

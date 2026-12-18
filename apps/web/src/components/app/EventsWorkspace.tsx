@@ -7,6 +7,8 @@ import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
 import { FormError } from "@unidesk/ui/FormError";
 import { bookEventTicketAction, createEventAction } from "@/lib/events/actions";
+import { SL_DISTRICTS } from "@/lib/lanka/institutions";
+import { useWorkspaceUx } from "@/components/app/WorkspaceUxProvider";
 
 const EVENT_CATEGORIES = [
   "Workshop",
@@ -51,7 +53,12 @@ export function EventsWorkspace({
   initialTickets: TicketRecord[];
 }) {
   const router = useRouter();
+  const { openReportModal, copyToClipboard, toast } = useWorkspaceUx();
+  const [activeTab, setActiveTab] = useState<"browse" | "tickets">("browse");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [districtFilter, setDistrictFilter] = useState<string>("all");
+  const [timeFilter, setTimeFilter] = useState<"upcoming" | "week" | "past" | "all">("upcoming");
+  const [searchQuery, setSearchQuery] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,16 +67,36 @@ export function EventsWorkspace({
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<string>("Workshop");
   const [university, setUniversity] = useState("");
+  const [district, setDistrict] = useState("");
   const [venue, setVenue] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [ticketPriceLkr, setTicketPriceLkr] = useState("0");
   const [seatLimit, setSeatLimit] = useState("100");
   const [description, setDescription] = useState("");
 
+  const [nowMs] = useState(() => Date.now());
+
   const filtered = useMemo(() => {
-    if (categoryFilter === "all") return initialEvents;
-    return initialEvents.filter((e) => e.category === categoryFilter);
-  }, [initialEvents, categoryFilter]);
+    const q = searchQuery.trim().toLowerCase();
+    const weekEnd = nowMs + 7 * 24 * 60 * 60 * 1000;
+    return initialEvents.filter((e) => {
+      if (categoryFilter !== "all" && e.category !== categoryFilter) return false;
+      if (districtFilter !== "all" && e.district !== districtFilter) return false;
+      const startMs = new Date(e.startsAt).getTime();
+      if (timeFilter === "upcoming" && startMs < nowMs) return false;
+      if (timeFilter === "week" && (startMs < nowMs || startMs > weekEnd)) return false;
+      if (timeFilter === "past" && startMs >= nowMs) return false;
+      if (
+        q &&
+        !e.title.toLowerCase().includes(q) &&
+        !e.venue.toLowerCase().includes(q) &&
+        !e.university.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [initialEvents, categoryFilter, districtFilter, timeFilter, searchQuery, nowMs]);
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
@@ -79,6 +106,7 @@ export function EventsWorkspace({
       title,
       category,
       university,
+      district,
       venue,
       startsAt,
       ticketPriceLkr: Number(ticketPriceLkr) || 0,
@@ -109,6 +137,7 @@ export function EventsWorkspace({
       return;
     }
     setNotice(`Ticket booked! Code: ${res.ticketCode}`);
+    toast("Ticket booked!", "info");
     router.refresh();
   };
 
@@ -126,6 +155,35 @@ export function EventsWorkspace({
         <Button type="button" onClick={() => setShowCreate((v) => !v)}>
           {showCreate ? "Close Form" : "+ Host Event"}
         </Button>
+      </div>
+
+      <div role="tablist" aria-label="Events sections" className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "browse"}
+          onClick={() => setActiveTab("browse")}
+          className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
+            activeTab === "browse"
+              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+          }`}
+        >
+          Browse Events ({initialEvents.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "tickets"}
+          onClick={() => setActiveTab("tickets")}
+          className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
+            activeTab === "tickets"
+              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+          }`}
+        >
+          My Tickets ({initialTickets.length})
+        </button>
       </div>
 
       <FormError message={error} />
@@ -165,6 +223,19 @@ export function EventsWorkspace({
               placeholder="University or institute"
               className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             />
+            <select
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              aria-label="Event district"
+              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+            >
+              <option value="">District (optional)</option>
+              {SL_DISTRICTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
             <input
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
@@ -216,7 +287,81 @@ export function EventsWorkspace({
         </Card>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      {activeTab === "tickets" ? (
+        <Card className="space-y-3">
+          <h2 className="text-[18px] font-semibold text-[var(--text)]">My Tickets</h2>
+          {initialTickets.length === 0 ? (
+            <p className="text-[14px] text-[var(--text-muted)]">
+              No tickets booked yet. Browse upcoming events to reserve your seat.
+            </p>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {initialTickets.map((t) => {
+                const ev = initialEvents.find((e) => e.id === t.eventId);
+                return (
+                  <div
+                    key={t.id}
+                    className="flex items-center justify-between gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2"
+                  >
+                    <div>
+                      <div className="text-[14px] font-medium text-[var(--text)]">
+                        {ev?.title ?? "Event Ticket"} (×{t.quantity})
+                      </div>
+                      {ev && (
+                        <div className="text-[12px] text-[var(--text-muted)]">
+                          {ev.venue} · {new Date(ev.startsAt).toLocaleDateString()}
+                        </div>
+                      )}
+                    </div>
+                    <span className="font-mono text-[13px] text-[var(--accent)]">
+                      {t.ticketCode}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      ) : (
+        <>
+          <div className="grid gap-3 md:grid-cols-[1fr_180px_180px]">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search events, venues, or universities..."
+              aria-label="Search events"
+              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+            />
+            <select
+              value={timeFilter}
+              onChange={(e) =>
+                setTimeFilter(e.target.value as "upcoming" | "week" | "past" | "all")
+              }
+              aria-label="Filter by time"
+              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+            >
+              <option value="upcoming">Upcoming</option>
+              <option value="week">This week</option>
+              <option value="past">Past events</option>
+              <option value="all">All dates</option>
+            </select>
+            <select
+              value={districtFilter}
+              onChange={(e) => setDistrictFilter(e.target.value)}
+              aria-label="Filter by district"
+              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+            >
+              <option value="all">All districts</option>
+              {SL_DISTRICTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setCategoryFilter("all")}
@@ -289,41 +434,46 @@ export function EventsWorkspace({
                   )}
                 </div>
 
-                <Button
-                  type="button"
-                  disabled={seatsLeft <= 0 || busy}
-                  onClick={() => handleBook(ev.id)}
-                >
-                  {seatsLeft > 0 ? "Book Ticket" : "Sold Out"}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    disabled={seatsLeft <= 0 || busy}
+                    onClick={() => handleBook(ev.id)}
+                  >
+                    {seatsLeft > 0 ? "Book Ticket" : "Sold Out"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() =>
+                      copyToClipboard(
+                        `${window.location.origin}/events/${ev.id}`,
+                        "Event link copied",
+                      )
+                    }
+                  >
+                    Share
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() =>
+                      openReportModal({
+                        targetType: "event",
+                        targetId: ev.id,
+                        targetTitle: ev.title,
+                      })
+                    }
+                  >
+                    Report
+                  </Button>
+                </div>
               </Card>
             );
           })}
         </div>
       )}
-
-      {initialTickets.length > 0 && (
-        <Card className="space-y-3">
-          <h2 className="text-[18px] font-semibold text-[var(--text)]">My Tickets</h2>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {initialTickets.map((t) => {
-              const ev = initialEvents.find((e) => e.id === t.eventId);
-              return (
-                <div
-                  key={t.id}
-                  className="flex items-center justify-between rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2"
-                >
-                  <span className="text-[14px] text-[var(--text)]">
-                    {ev?.title ?? "Event Ticket"} (×{t.quantity})
-                  </span>
-                  <span className="font-mono text-[13px] text-[var(--accent)]">
-                    {t.ticketCode}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
+        </>
       )}
     </div>
   );

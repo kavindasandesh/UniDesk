@@ -7,7 +7,18 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/about", "/privacy", "/terms", "/universities", "/login", "/signup"],
+        allow: [
+          "/",
+          "/about",
+          "/privacy",
+          "/terms",
+          "/universities",
+          "/gpa-calculator",
+          "/pdf-tools",
+          "/e/",
+          "/login",
+          "/signup",
+        ],
         disallow: [
           "/account",
           "/projects",
@@ -18,6 +29,7 @@ export default function robots(): MetadataRoute.Robots {
           "/news",
           "/gpa",
           "/play",
+          "/links",
           "/career-hub",
           "/coming-soon",
           "/api/",

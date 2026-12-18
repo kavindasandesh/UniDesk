@@ -492,6 +492,24 @@ export default function PlayPage() {
                 <Button type="button" onClick={() => resetGame()}>
                   New game
                 </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={history.length === 0}
+                  onClick={() => {
+                    const pgn = Array.from(
+                      { length: Math.ceil(history.length / 2) },
+                      (_, idx) => {
+                        const w = history[idx * 2]?.san ?? "";
+                        const b = history[idx * 2 + 1]?.san ?? "";
+                        return `${idx + 1}. ${w}${b ? ` ${b}` : ""}`;
+                      },
+                    ).join(" ");
+                    navigator.clipboard?.writeText(pgn).catch(() => {});
+                  }}
+                >
+                  Copy PGN
+                </Button>
               </div>
             </div>
 

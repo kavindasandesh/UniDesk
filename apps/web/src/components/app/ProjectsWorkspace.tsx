@@ -13,11 +13,15 @@ import {
   createProjectInviteAction,
   joinProjectByCodeAction,
   regenerateJoinCodeAction,
+  sendProjectMessageAction,
   setMemberAccessAction,
   updateMilestoneAction,
+  updateProjectStatusAction,
   updateProjectTaskStatusAction,
 } from "@/lib/projects/actions";
 import { isMilestoneOverdue } from "@/lib/projects/service";
+import { useWorkspaceUx } from "@/components/app/WorkspaceUxProvider";
+import { timeAgo } from "@/lib/ux/format";
 
 export interface ProjectItem {
   id: string;
@@ -62,6 +66,13 @@ export interface ProjectItem {
     createdAt: Date | string;
     actorName: string | null;
   }>;
+  messages?: Array<{
+    id: string;
+    authorId: string;
+    body: string;
+    createdAt: Date | string;
+    authorName: string | null;
+  }>;
 }
 
 const TASK_STATUS_LABELS: Record<string, string> = {
@@ -88,7 +99,12 @@ export function ProjectsWorkspace({
   initialProjects: ProjectItem[];
 }) {
   const router = useRouter();
+  const { copyToClipboard, toast } = useWorkspaceUx();
   const [selectedId, setSelectedId] = useState<string>(initialProjects[0]?.id ?? "");
+  const [activeTab, setActiveTab] = useState<
+    "all" | "overview" | "tasks" | "budget" | "timeline" | "team" | "chat"
+  >("all");
+  const [chatDraft, setChatDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -384,6 +400,105 @@ export function ProjectsWorkspace({
 
           {active && (
             <div className="space-y-6">
+              {/* 6-Tab Project Navigation + Status & Invite Utilities */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3">
+                <div role="tablist" aria-label="Project sections" className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ["all", "All"],
+                      ["overview", "Overview"],
+                      ["tasks", "Tasks"],
+                      ["budget", "Budget"],
+                      ["timeline", "Timeline"],
+                      ["team", "Team & Mentors"],
+                      ["chat", `Discussion (${active.messages?.length ?? 0})`],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === key}
+                      onClick={() => setActiveTab(key)}
+                      className={`min-h-[44px] rounded-[8px] px-3.5 text-[14px] font-medium transition-colors ${
+                        activeTab === key
+                          ? "bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+                          : "bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {active.myCanEdit && (
+                    <select
+                      aria-label="Project status"
+                      value={active.status}
+                      onChange={async (e) => {
+                        const res = await updateProjectStatusAction({
+                          projectId: active.id,
+                          status: e.target.value as
+                            | "planning"
+                            | "in_progress"
+                            | "at_risk"
+                            | "completed",
+                        });
+                        if (!res.ok) setError(res.error);
+                        else {
+                          toast("Project status updated.");
+                          router.refresh();
+                        }
+                      }}
+                      className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--text)]"
+                    >
+                      <option value="planning">Planning</option>
+                      <option value="in_progress">In progress</option>
+                      <option value="at_risk">At risk</option>
+                      <option value="completed">Completed</option>
+                    </select>
+                  )}
+
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      const msg = `Join our project "${active.title}" on UniDesk.\nEnter code: ${active.joinCode} under Projects → Join with code.`;
+                      void copyToClipboard(msg, "WhatsApp-ready invite message copied.");
+                    }}
+                  >
+                    Copy Invite
+                  </Button>
+
+                  {active.expenses.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        const q = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+                        const csv = [
+                          "Item,Category,Amount (LKR)",
+                          ...active.expenses.map((ex) =>
+                            [ex.title, ex.category, ex.amountLkr].map(q).join(","),
+                          ),
+                        ].join("\n");
+                        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = `${active.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-expenses.csv`;
+                        a.click();
+                        setTimeout(() => URL.revokeObjectURL(url), 4000);
+                      }}
+                    >
+                      Export CSV
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {(activeTab === "all" || activeTab === "overview" || activeTab === "tasks" || activeTab === "budget") && (
               <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
                 <Card className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -568,7 +683,9 @@ export function ProjectsWorkspace({
                   </div>
                 </Card>
               </div>
+              )}
 
+              {(activeTab === "all" || activeTab === "timeline" || activeTab === "team") && (
               <div className="grid gap-6 lg:grid-cols-2">
                 <Card className="space-y-4">
                   <h3 className="text-[18px] font-semibold text-[var(--text)]">
@@ -737,6 +854,80 @@ export function ProjectsWorkspace({
                   )}
                 </Card>
               </div>
+              )}
+
+              {(activeTab === "all" || activeTab === "chat") && (
+                <Card className="space-y-4 p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[18px] font-semibold text-[var(--text)]">
+                      Team &amp; Mentor Discussion
+                    </h3>
+                    <span className="font-mono text-[12px] text-[var(--text-muted)]">
+                      {active.messages?.length ?? 0} messages
+                    </span>
+                  </div>
+
+                  <div className="max-h-72 space-y-2 overflow-y-auto rounded-[8px] border border-[var(--border)] bg-[var(--bg)] p-3">
+                    {(active.messages ?? []).length === 0 ? (
+                      <p className="py-4 text-center text-[14px] text-[var(--text-muted)]">
+                        Start the conversation. Team members and mentors can discuss progress here.
+                      </p>
+                    ) : (
+                      (active.messages ?? []).map((msg) => (
+                        <div
+                          key={msg.id}
+                          className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+                            <span className="font-semibold text-[var(--text)]">
+                              {msg.authorName ?? "Member"}
+                            </span>
+                            <span className="font-mono">{timeAgo(msg.createdAt)}</span>
+                          </div>
+                          <p className="mt-1 whitespace-pre-wrap text-[14px] text-[var(--text)]">
+                            {msg.body}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const body = chatDraft.trim();
+                      if (!body) return;
+                      setBusy(true);
+                      setError(null);
+                      const res = await sendProjectMessageAction({
+                        projectId: active.id,
+                        body,
+                      });
+                      setBusy(false);
+                      if (!res.ok) {
+                        setError(res.error);
+                        return;
+                      }
+                      setChatDraft("");
+                      router.refresh();
+                    }}
+                    className="flex flex-wrap gap-2"
+                  >
+                    <input
+                      type="text"
+                      maxLength={600}
+                      value={chatDraft}
+                      onChange={(e) => setChatDraft(e.target.value)}
+                      placeholder="Message the team or leave mentor feedback…"
+                      aria-label="Project discussion message"
+                      className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                    />
+                    <Button type="submit" loading={busy}>
+                      Send
+                    </Button>
+                  </form>
+                </Card>
+              )}
             </div>
           )}
         </div>

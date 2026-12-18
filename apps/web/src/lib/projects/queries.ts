@@ -4,6 +4,7 @@ import {
   projectActivityLogs,
   projectExpenses,
   projectMembers,
+  projectMessages,
   projectMilestones,
   projects,
   projectTasks,
@@ -23,7 +24,7 @@ export async function listProjectsForUser(userId: string) {
   if (memberships.length === 0) return [];
   const projectIds = memberships.map((m) => m.projectId);
 
-  const [projRows, taskRows, expenseRows, milestoneRows, memberRows, logRows] =
+  const [projRows, taskRows, expenseRows, milestoneRows, memberRows, logRows, msgRows] =
     await Promise.all([
       db
         .select()
@@ -69,6 +70,20 @@ export async function listProjectsForUser(userId: string) {
         .leftJoin(users, eq(projectActivityLogs.actorId, users.id))
         .where(inArray(projectActivityLogs.projectId, projectIds))
         .orderBy(desc(projectActivityLogs.createdAt)),
+      db
+        .select({
+          id: projectMessages.id,
+          projectId: projectMessages.projectId,
+          authorId: projectMessages.authorId,
+          body: projectMessages.body,
+          createdAt: projectMessages.createdAt,
+          authorName: users.fullName,
+        })
+        .from(projectMessages)
+        .leftJoin(users, eq(projectMessages.authorId, users.id))
+        .where(inArray(projectMessages.projectId, projectIds))
+        .orderBy(asc(projectMessages.createdAt))
+        .catch(() => []),
     ]);
 
   return projRows.map((p) => {
@@ -83,6 +98,7 @@ export async function listProjectsForUser(userId: string) {
       milestones: milestoneRows.filter((ms) => ms.projectId === p.id),
       members,
       activityLogs: logRows.filter((l) => l.projectId === p.id),
+      messages: msgRows.filter((msg) => msg.projectId === p.id),
     };
   });
 }

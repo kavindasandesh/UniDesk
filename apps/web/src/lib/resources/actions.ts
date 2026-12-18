@@ -1,10 +1,15 @@
 "use server";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@unidesk/db";
-import { borrowRequests, resources, users } from "@unidesk/db/schema";
+import {
+  borrowRequests,
+  resources,
+  studyResources,
+  users,
+} from "@unidesk/db/schema";
 import { auth } from "@/auth";
 import {
   createResourceSchema,
@@ -181,4 +186,133 @@ export async function withdrawBorrowRequestAction(requestId: string) {
   );
   if (res.ok) revalidatePath("/resources");
   return res;
+}
+
+const createStudyResourceSchema = z.object({
+  title: z.string().trim().min(3, "Title is required.").max(140),
+  description: z.string().trim().max(1200).default(""),
+  category: z.string().trim().min(2).max(80).default("Lecture notes"),
+  subject: z.string().trim().max(80).default(""),
+  university: z.string().trim().max(120).default(""),
+  faculty: z.string().trim().max(80).default(""),
+  department: z.string().trim().max(80).default(""),
+  url: z
+    .string()
+    .trim()
+    .url("Enter a valid https link to the file.")
+    .refine((u) => u.startsWith("https://"), "Resource link must start with https://"),
+  tags: z.array(z.string().trim().max(40)).max(12).optional().default([]),
+});
+
+export async function listStudyResources() {
+  try {
+    const rows = await db
+      .select({
+        id: studyResources.id,
+        ownerId: studyResources.ownerId,
+        ownerName: users.fullName,
+        title: studyResources.title,
+        description: studyResources.description,
+        category: studyResources.category,
+        subject: studyResources.subject,
+        university: studyResources.university,
+        faculty: studyResources.faculty,
+        department: studyResources.department,
+        url: studyResources.url,
+        tagsJson: studyResources.tagsJson,
+        downloads: studyResources.downloads,
+        createdAt: studyResources.createdAt,
+      })
+      .from(studyResources)
+      .leftJoin(users, eq(studyResources.ownerId, users.id))
+      .where(eq(studyResources.status, "published"))
+      .orderBy(desc(studyResources.createdAt))
+      .limit(100);
+
+    return rows.map((r) => {
+      let tags: string[] = [];
+      try {
+        const parsed = JSON.parse(r.tagsJson);
+        if (Array.isArray(parsed)) {
+          tags = parsed.filter((x): x is string => typeof x === "string");
+        }
+      } catch {
+        tags = [];
+      }
+      return {
+        id: r.id,
+        ownerId: r.ownerId,
+        ownerName: r.ownerName,
+        title: r.title,
+        description: r.description,
+        category: r.category,
+        subject: r.subject,
+        university: r.university,
+        faculty: r.faculty,
+        department: r.department,
+        url: r.url,
+        tags,
+        downloads: r.downloads,
+        createdAt: r.createdAt.toISOString(),
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function createStudyResourceAction(
+  input: z.input<typeof createStudyResourceSchema>,
+) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return { ok: false as const, error: "Please log in first." };
+
+  const parsed = createStudyResourceSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false as const,
+      error: parsed.error.issues[0]?.message ?? "Invalid study resource details.",
+    };
+  }
+
+  await db.insert(studyResources).values({
+    ownerId: userId,
+    title: parsed.data.title,
+    description: parsed.data.description,
+    category: parsed.data.category,
+    subject: parsed.data.subject,
+    university: parsed.data.university,
+    faculty: parsed.data.faculty,
+    department: parsed.data.department,
+    url: parsed.data.url,
+    tagsJson: JSON.stringify(parsed.data.tags),
+    status: "published",
+  });
+
+  revalidatePath("/resources");
+  return { ok: true as const };
+}
+
+export async function incrementStudyResourceOpenAction(resourceId: string) {
+  if (!z.string().uuid().safeParse(resourceId).success) return;
+  await db
+    .update(studyResources)
+    .set({ downloads: sql`${studyResources.downloads} + 1` })
+    .where(eq(studyResources.id, resourceId))
+    .catch(() => {});
+}
+
+export async function deleteStudyResourceAction(resourceId: string) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return { ok: false as const, error: "Unauthorized." };
+  if (!z.string().uuid().safeParse(resourceId).success) {
+    return { ok: false as const, error: "Invalid ID." };
+  }
+  await db
+    .delete(studyResources)
+    .where(and(eq(studyResources.id, resourceId), eq(studyResources.ownerId, userId)));
+  revalidatePath("/resources");
+  return { ok: true as const };
 }

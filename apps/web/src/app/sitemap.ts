@@ -6,6 +6,8 @@ const PUBLIC_ROUTES = [
   "/privacy",
   "/terms",
   "/universities",
+  "/gpa-calculator",
+  "/pdf-tools",
   "/login",
   "/signup",
 ] as const;

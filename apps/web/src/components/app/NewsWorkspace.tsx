@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
@@ -9,8 +9,11 @@ import {
   addNewsCommentAction,
   createNewsPostAction,
   deleteNewsCommentAction,
+  toggleNewsBookmarkAction,
   toggleNewsLikeAction,
 } from "@/lib/news/actions";
+import { estimateReadingMinutes, timeAgo } from "@/lib/ux/format";
+import { useWorkspaceUx } from "@/components/app/WorkspaceUxProvider";
 
 const NEWS_CATEGORIES = [
   "Campus News",
@@ -23,13 +26,18 @@ const NEWS_CATEGORIES = [
 export interface NewsPostItem {
   id: string;
   title: string;
+  section?: string;
   category: string;
   university: string;
+  summary?: string;
   body: string;
+  featured?: boolean;
   likesCount: number;
   createdAt: Date | string;
   authorName: string | null;
   likedByMe: boolean;
+  bookmarkedByMe?: boolean;
+  isAuthor?: boolean;
   comments: Array<{
     id: string;
     body: string;
@@ -38,23 +46,51 @@ export interface NewsPostItem {
   }>;
 }
 
+const SECTION_TABS = [
+  { id: "news", label: "University News" },
+  { id: "community", label: "Community" },
+  { id: "edu", label: "Educational Content" },
+  { id: "bookmarks", label: "Bookmarks" },
+  { id: "mine", label: "My Submissions" },
+] as const;
+
 export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }) {
   const router = useRouter();
+  const { openReportModal, toast } = useWorkspaceUx();
+  const [activeSection, setActiveSection] = useState<
+    "all" | "news" | "community" | "edu" | "bookmarks" | "mine"
+  >("all");
   const [showCreate, setShowCreate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
+  const [section, setSection] = useState<"news" | "community" | "edu">("news");
   const [category, setCategory] = useState<string>("Campus News");
   const [university, setUniversity] = useState("");
+  const [summary, setSummary] = useState("");
   const [body, setBody] = useState("");
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+
+  const visiblePosts = useMemo(() => {
+    if (activeSection === "all") return initialPosts;
+    if (activeSection === "bookmarks") return initialPosts.filter((p) => p.bookmarkedByMe);
+    if (activeSection === "mine") return initialPosts.filter((p) => p.isAuthor);
+    return initialPosts.filter((p) => (p.section ?? "news") === activeSection);
+  }, [initialPosts, activeSection]);
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await createNewsPostAction({ title, category, university, body });
+    const res = await createNewsPostAction({
+      title,
+      section,
+      category,
+      university,
+      summary,
+      body,
+    });
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
@@ -62,8 +98,20 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
     }
     setShowCreate(false);
     setTitle("");
+    setSummary("");
     setBody("");
+    toast("Post published.", "info");
     router.refresh();
+  };
+
+  const handleBookmark = async (postId: string) => {
+    setError(null);
+    const res = await toggleNewsBookmarkAction(postId);
+    if (!res.ok) setError(res.error);
+    else {
+      toast(res.bookmarked ? "Saved to Bookmarks" : "Removed from Bookmarks", "info");
+      router.refresh();
+    }
   };
 
   const handleLike = async (postId: string) => {
@@ -115,10 +163,42 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
 
       <FormError message={error} />
 
+      <div role="tablist" aria-label="News sections" className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSection === "all"}
+          onClick={() => setActiveSection("all")}
+          className={`min-h-[44px] rounded-[8px] border px-3 text-[13px] font-medium ${
+            activeSection === "all"
+              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+          }`}
+        >
+          All ({initialPosts.length})
+        </button>
+        {SECTION_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeSection === tab.id}
+            onClick={() => setActiveSection(tab.id)}
+            className={`min-h-[44px] rounded-[8px] border px-3 text-[13px] font-medium ${
+              activeSection === tab.id
+                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {showCreate && (
         <Card>
           <form onSubmit={handleCreate} className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -126,6 +206,18 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
                 required
                 className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               />
+              <select
+                value={section}
+                onChange={(e) =>
+                  setSection(e.target.value as "news" | "community" | "edu")
+                }
+                aria-label="News section"
+                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              >
+                <option value="news">University News</option>
+                <option value="community">Community</option>
+                <option value="edu">Educational Content</option>
+              </select>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -138,6 +230,12 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
                 ))}
               </select>
             </div>
+            <input
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="Short summary (optional)"
+              className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+            />
             <input
               value={university}
               onChange={(e) => setUniversity(e.target.value)}
@@ -159,41 +257,73 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
         </Card>
       )}
 
-      {initialPosts.length === 0 ? (
+      {visiblePosts.length === 0 ? (
         <Card>
           <p className="text-[15px] text-[var(--text-muted)]">
-            No posts yet. Start the conversation with your first campus update.
+            {activeSection === "bookmarks"
+              ? "No bookmarked posts yet. Tap Save on any article to keep it here."
+              : "No posts yet. Start the conversation with your first campus update."}
           </p>
         </Card>
       ) : (
         <div className="space-y-4">
-          {initialPosts.map((post) => (
+          {visiblePosts.map((post) => (
             <Card key={post.id} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] text-[var(--accent)]">
-                  {post.category}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] text-[var(--accent)]">
+                    {post.category}
+                  </span>
+                  <span className="font-mono text-[12px] text-[var(--text-muted)]">
+                    {estimateReadingMinutes(post.body)} min read
+                  </span>
+                </div>
                 <span className="font-mono text-[12px] text-[var(--text-muted)]">
                   {post.authorName ?? "Student"}
                   {post.university ? ` · ${post.university}` : ""} ·{" "}
-                  {new Date(post.createdAt).toLocaleDateString()}
+                  {timeAgo(post.createdAt)}
                 </span>
               </div>
 
               <h2 className="text-[20px] font-semibold text-[var(--text)]">
                 {post.title}
               </h2>
+              {post.summary && (
+                <p className="text-[14px] font-medium text-[var(--text)]">
+                  {post.summary}
+                </p>
+              )}
               <p className="prose-measure whitespace-pre-wrap text-[15px] text-[var(--text-muted)]">
                 {post.body}
               </p>
 
-              <div className="flex items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button
                   type="button"
                   variant={post.likedByMe ? "primary" : "secondary"}
                   onClick={() => handleLike(post.id)}
                 >
                   ♥ {post.likesCount}
+                </Button>
+                <Button
+                  type="button"
+                  variant={post.bookmarkedByMe ? "primary" : "ghost"}
+                  onClick={() => handleBookmark(post.id)}
+                >
+                  {post.bookmarkedByMe ? "Saved" : "Save"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() =>
+                    openReportModal({
+                      targetType: post.section === "community" ? "post" : "article",
+                      targetId: post.id,
+                      targetTitle: post.title,
+                    })
+                  }
+                >
+                  Report
                 </Button>
                 <span className="font-mono text-[13px] text-[var(--text-muted)]">
                   {post.comments.length} comment{post.comments.length === 1 ? "" : "s"}

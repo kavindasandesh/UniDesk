@@ -7,6 +7,8 @@ import { Card } from "@unidesk/ui/Card";
 import { FormError } from "@unidesk/ui/FormError";
 import {
   createResourceAction,
+  createStudyResourceAction,
+  incrementStudyResourceOpenAction,
   requestResourceAction,
   respondBorrowRequestAction,
   withdrawBorrowRequestAction,
@@ -16,6 +18,8 @@ import {
   RESOURCE_CONDITIONS,
   type ResourceCondition,
 } from "@/lib/resources/service";
+import { useWorkspaceUx } from "@/components/app/WorkspaceUxProvider";
+import { RESOURCE_CATEGORIES } from "@/lib/ux/format";
 
 const MODE_LABELS: Record<string, string> = {
   sell: "For sale",
@@ -53,16 +57,47 @@ export interface SentBorrowRequest {
   status: string;
 }
 
+export interface StudyResourceItem {
+  id: string;
+  ownerId: string;
+  ownerName: string | null;
+  title: string;
+  description: string;
+  category: string;
+  subject: string;
+  university: string;
+  faculty: string;
+  department: string;
+  url: string;
+  tags: string[];
+  downloads: number;
+  createdAt: string;
+}
+
 export function ResourcesWorkspace({
   initialItems,
   initialIncoming,
   initialMyRequests,
+  initialStudyResources = [],
 }: {
   initialItems: ResourceItem[];
   initialIncoming: IncomingBorrowRequest[];
   initialMyRequests: SentBorrowRequest[];
+  initialStudyResources?: StudyResourceItem[];
 }) {
   const router = useRouter();
+  const { openReportModal, copyToClipboard } = useWorkspaceUx();
+  const [activeTab, setActiveTab] = useState<"components" | "digital">("components");
+  const [studyQuery, setStudyQuery] = useState("");
+  const [studyCategory, setStudyCategory] = useState("all");
+  const [showStudyCreate, setShowStudyCreate] = useState(false);
+  const [srTitle, setSrTitle] = useState("");
+  const [srCategory, setSrCategory] = useState<string>(RESOURCE_CATEGORIES[0]);
+  const [srSubject, setSrSubject] = useState("");
+  const [srUniversity, setSrUniversity] = useState("");
+  const [srUrl, setSrUrl] = useState("");
+  const [srDescription, setSrDescription] = useState("");
+
   const [modeFilter, setModeFilter] = useState<string>("all");
   const [conditionFilter, setConditionFilter] = useState<string>("all");
   const [showCreate, setShowCreate] = useState(false);
@@ -151,20 +186,104 @@ export function ResourcesWorkspace({
     router.refresh();
   };
 
+  const filteredStudy = useMemo(() => {
+    const q = studyQuery.trim().toLowerCase();
+    return initialStudyResources.filter((sr) => {
+      if (studyCategory !== "all" && sr.category !== studyCategory) return false;
+      if (!q) return true;
+      return `${sr.title} ${sr.subject} ${sr.description} ${sr.university} ${sr.tags.join(" ")}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [initialStudyResources, studyQuery, studyCategory]);
+
+  const handleCreateStudy = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const res = await createStudyResourceAction({
+      title: srTitle,
+      category: srCategory,
+      subject: srSubject,
+      university: srUniversity,
+      url: srUrl,
+      description: srDescription,
+    });
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setShowStudyCreate(false);
+    setSrTitle("");
+    setSrSubject("");
+    setSrUrl("");
+    setSrDescription("");
+    setNotice("Study resource shared.");
+    router.refresh();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-            Borrow &amp; Share · Components
+            Resource Marketplace
           </h1>
           <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Lend, share, exchange, or sell lab kits, textbooks, and electronics with students.
+            Lend, share, exchange, or sell lab gear and share lecture notes &amp; past papers.
           </p>
         </div>
-        <Button type="button" onClick={() => setShowCreate((v) => !v)}>
-          {showCreate ? "Close Form" : "+ Post Resource"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setActiveTab("digital");
+              setShowStudyCreate((v) => !v);
+            }}
+          >
+            {showStudyCreate && activeTab === "digital" ? "Close Study Form" : "+ Share Study Resource"}
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              setActiveTab("components");
+              setShowCreate((v) => !v);
+            }}
+          >
+            {showCreate && activeTab === "components" ? "Close Form" : "+ Post Resource"}
+          </Button>
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="Resource Marketplace sections" className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "components"}
+          onClick={() => setActiveTab("components")}
+          className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
+            activeTab === "components"
+              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+          }`}
+        >
+          Lab Gear &amp; Components ({initialItems.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "digital"}
+          onClick={() => setActiveTab("digital")}
+          className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
+            activeTab === "digital"
+              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+          }`}
+        >
+          Study Resources ({initialStudyResources.length})
+        </button>
       </div>
 
       <FormError message={error} />
@@ -247,7 +366,162 @@ export function ResourcesWorkspace({
         </Card>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {activeTab === "digital" ? (
+        <div className="space-y-5">
+          {showStudyCreate && (
+            <Card>
+              <form onSubmit={handleCreateStudy} className="grid gap-3 sm:grid-cols-2">
+                <input
+                  value={srTitle}
+                  onChange={(e) => setSrTitle(e.target.value)}
+                  placeholder="Title (e.g. ME3021 Fluid Mechanics Notes 2025)"
+                  required
+                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)] sm:col-span-2"
+                />
+                <select
+                  value={srCategory}
+                  onChange={(e) => setSrCategory(e.target.value)}
+                  aria-label="Study resource category"
+                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                >
+                  {RESOURCE_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={srSubject}
+                  onChange={(e) => setSrSubject(e.target.value)}
+                  placeholder="Subject / module code"
+                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                />
+                <input
+                  value={srUniversity}
+                  onChange={(e) => setSrUniversity(e.target.value)}
+                  placeholder="University (optional)"
+                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                />
+                <input
+                  type="url"
+                  value={srUrl}
+                  onChange={(e) => setSrUrl(e.target.value)}
+                  placeholder="https://drive.google.com/… (link to file)"
+                  required
+                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                />
+                <textarea
+                  value={srDescription}
+                  onChange={(e) => setSrDescription(e.target.value)}
+                  placeholder="What it covers, semester/year..."
+                  rows={2}
+                  className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)] sm:col-span-2"
+                />
+                <div className="sm:col-span-2">
+                  <Button type="submit" loading={busy}>
+                    Share Study Resource
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          )}
+
+          <div className="flex flex-wrap gap-3">
+            <input
+              type="search"
+              value={studyQuery}
+              onChange={(e) => setStudyQuery(e.target.value)}
+              placeholder="Search notes, past papers, subjects…"
+              aria-label="Search study resources"
+              className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[15px] text-[var(--text)]"
+            />
+            <select
+              value={studyCategory}
+              onChange={(e) => setStudyCategory(e.target.value)}
+              aria-label="Filter study resources by category"
+              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+            >
+              <option value="all">All categories</option>
+              {RESOURCE_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {filteredStudy.length === 0 ? (
+            <Card>
+              <p className="text-[15px] text-[var(--text-muted)]">
+                No study resources match yet. Share lecture notes or past papers using the button above.
+              </p>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {filteredStudy.map((sr) => (
+                <Card key={sr.id} className="flex flex-col justify-between gap-3 p-5">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] text-[var(--accent)]">
+                        {sr.category}
+                      </span>
+                      <span className="font-mono text-[12px] text-[var(--text-muted)]">
+                        {sr.downloads} opens
+                      </span>
+                    </div>
+                    <h2 className="text-[18px] font-semibold text-[var(--text)]">
+                      {sr.title}
+                    </h2>
+                    <p className="text-[13px] text-[var(--text-muted)]">
+                      {[sr.subject, sr.university, sr.ownerName ?? "Student"]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    {sr.description && (
+                      <p className="text-[14px] text-[var(--text-muted)]">{sr.description}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <a
+                      href={sr.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => void incrementStudyResourceOpenAction(sr.id)}
+                      className="inline-flex min-h-[44px] items-center rounded-[8px] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] no-underline"
+                    >
+                      Open Resource ↗
+                    </a>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() =>
+                        void copyToClipboard(`${sr.title}\n${sr.url}`, "Resource link copied.")
+                      }
+                    >
+                      Copy Link
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() =>
+                        openReportModal({
+                          targetType: "resource",
+                          targetId: sr.id,
+                          targetTitle: sr.title,
+                        })
+                      }
+                    >
+                      Report
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -350,6 +624,19 @@ export function ResourcesWorkspace({
                   >
                     Request
                   </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() =>
+                      openReportModal({
+                        targetType: "listing",
+                        targetId: item.id,
+                        targetTitle: item.title,
+                      })
+                    }
+                  >
+                    Report
+                  </Button>
                 </div>
               </Card>
             );
@@ -435,6 +722,8 @@ export function ResourcesWorkspace({
             ))}
           </div>
         </Card>
+      )}
+      </>
       )}
     </div>
   );

@@ -8,7 +8,9 @@ import {
   changeStudentPasswordAction,
   deleteStudentAccountAction,
 } from "@/lib/account/actions";
+import { deleteAllSavedLinksAction } from "@/lib/links/actions";
 import { useCareerState } from "@/components/app/CareerStateProvider";
+import { useWorkspaceUx } from "@/components/app/WorkspaceUxProvider";
 
 export interface AccountWorkspaceProps {
   studentName: string;
@@ -32,6 +34,9 @@ export function AccountWorkspace({
 }: AccountWorkspaceProps) {
   const router = useRouter();
   const { reopenProfileSetup } = useCareerState();
+  const { toast } = useWorkspaceUx();
+  const [confirmClearLinks, setConfirmClearLinks] = useState(false);
+  const [clearingLinks, setClearingLinks] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -297,6 +302,86 @@ export function AccountWorkspace({
             {pwPending ? "Updating..." : "Update Password"}
           </Button>
         </form>
+      </Card>
+
+      <Card className="space-y-4 p-6">
+        <div className="space-y-1">
+          <h2 className="text-[18px] font-semibold text-[var(--text)]">
+            Your Data &amp; Saved Links
+          </h2>
+          <p className="text-[14px] text-[var(--text-muted)]">
+            Export a JSON copy of your profile metadata or clear your saved study links.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              const payload = {
+                exportedAt: new Date().toISOString(),
+                studentName,
+                studentId,
+                email,
+                university: university ?? null,
+                faculty: faculty ?? null,
+                academicYear: academicYear ?? null,
+              };
+              const blob = new Blob([JSON.stringify(payload, null, 2)], {
+                type: "application/json",
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "unidesk-my-data.json";
+              a.click();
+              URL.revokeObjectURL(url);
+              toast("Exported unidesk-my-data.json", "info");
+            }}
+          >
+            Export My Data (JSON)
+          </Button>
+
+          {!confirmClearLinks ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setConfirmClearLinks(true)}
+            >
+              Delete All Saved Links
+            </Button>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                disabled={clearingLinks}
+                onClick={async () => {
+                  setClearingLinks(true);
+                  const res = await deleteAllSavedLinksAction();
+                  setClearingLinks(false);
+                  setConfirmClearLinks(false);
+                  if (res.ok) {
+                    toast("All saved links deleted.", "info");
+                    router.refresh();
+                  } else {
+                    toast(res.error, "error");
+                  }
+                }}
+                className="border border-[var(--danger)] bg-[var(--danger)] text-[var(--text)] hover:opacity-90"
+              >
+                {clearingLinks ? "Deleting..." : "Confirm Delete Saved Links"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setConfirmClearLinks(false)}
+              >
+                Cancel
+              </Button>
+            </div>
+          )}
+        </div>
       </Card>
 
       <Card className="space-y-4 border-[var(--danger)]/50 p-6">

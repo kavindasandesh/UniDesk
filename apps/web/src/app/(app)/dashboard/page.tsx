@@ -16,6 +16,7 @@ import {
 } from "@/components/app/VacancyBadges";
 import { getDaysRemaining } from "@/lib/vacancies/dates";
 import { APPLICATION_STATUS_VALUES } from "@unidesk/validation/applications";
+import { DashboardHubExtras } from "@/components/app/DashboardHubExtras";
 
 const ROLE_OPTIONS: readonly UserIdentityRole[] = [
   "A student",
@@ -478,6 +479,8 @@ export default function DashboardPage() {
           </ul>
         </Card>
       </section>
+
+      <DashboardHubExtras />
     </div>
   );
 }
