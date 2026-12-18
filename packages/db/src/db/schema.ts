@@ -39,6 +39,13 @@ export const users = pgTable("users", {
   country: text("country"),
   faculty: text("faculty"),
   academicYear: text("academic_year"),
+  degree: text("degree"),
+  department: text("department"),
+  bio: text("bio"),
+  currency: text("currency").notNull().default("LKR"),
+  interestsJson: text("interests_json").notNull().default("[]"),
+  mentorAvailable: boolean("mentor_available").notNull().default(false),
+  mentorExpertise: text("mentor_expertise"),
   profileCompleted: boolean("profile_completed").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
@@ -299,6 +306,9 @@ export const projects = pgTable(
       .default(sql`now() + interval '30 days'`)
       .notNull(),
     budgetLkr: integer("budget_lkr").notNull().default(0),
+    course: text("course").notNull().default(""),
+    color: text("color").notNull().default("#B8F01E"),
+    startDate: timestamp("start_date", { withTimezone: true }),
     dueDate: timestamp("due_date", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -502,6 +512,10 @@ export const eventTickets = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     quantity: integer("quantity").notNull().default(1),
     ticketCode: text("ticket_code").notNull(),
+    attendeeName: text("attendee_name").notNull().default(""),
+    ticketType: text("ticket_type").notNull().default("General admission"),
+    status: text("status").notNull().default("confirmed"),
+    checkedInAt: timestamp("checked_in_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -520,6 +534,7 @@ export const resources = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    category: text("category").notNull().default("Electronic components"),
     mode: text("mode").notNull().default("lend"),
     condition: text("condition").notNull().default("good"),
     priceLkr: integer("price_lkr").notNull().default(0),
@@ -554,6 +569,10 @@ export const borrowRequests = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     message: text("message").notNull(),
+    fromDate: text("from_date"),
+    toDate: text("to_date"),
+    contact: text("contact"),
+    repliesJson: text("replies_json").notNull().default("[]"),
     status: text("status").notNull().default("pending"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -576,9 +595,13 @@ export const newsPosts = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    section: text("section").notNull().default("news"),
     category: text("category").notNull().default("Campus News"),
     university: text("university").notNull().default(""),
+    summary: text("summary").notNull().default(""),
     body: text("body").notNull(),
+    tagsJson: text("tags_json").notNull().default("[]"),
+    featured: boolean("featured").notNull().default(false),
     likesCount: integer("likes_count").notNull().default(0),
     status: text("status").notNull().default("published"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -645,6 +668,7 @@ export const chessGames = pgTable(
     status: text("status").notNull().default("waiting"),
     result: text("result"),
     resultReason: text("result_reason"),
+    drawOfferBy: text("draw_offer_by"),
     whiteLastSeenAt: timestamp("white_last_seen_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -660,4 +684,94 @@ export const chessGames = pgTable(
       sql`status in ('waiting', 'active', 'finished', 'abandoned')`,
     ),
   ],
+);
+
+export const savedLinks = pgTable(
+  "saved_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    type: text("type").notNull().default("Website"),
+    category: text("category").notNull().default(""),
+    tagsJson: text("tags_json").notNull().default("[]"),
+    pinned: boolean("pinned").notNull().default(false),
+    favourite: boolean("favourite").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index("saved_links_user_created_idx").on(t.userId, t.createdAt)],
+);
+
+export const studyResources = pgTable(
+  "study_resources",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    category: text("category").notNull().default("Lecture notes"),
+    subject: text("subject").notNull().default(""),
+    university: text("university").notNull().default(""),
+    faculty: text("faculty").notNull().default(""),
+    department: text("department").notNull().default(""),
+    url: text("url").notNull(),
+    tagsJson: text("tags_json").notNull().default("[]"),
+    downloads: integer("downloads").notNull().default(0),
+    status: text("status").notNull().default("published"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("study_resources_status_created_idx").on(t.status, t.createdAt),
+    check(
+      "study_resources_status_check",
+      sql`status in ('published', 'pending', 'hidden')`,
+    ),
+  ],
+);
+
+export const projectMessages = pgTable(
+  "project_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [index("project_messages_project_created_idx").on(t.projectId, t.createdAt)],
+);
+
+export const newsBookmarks = pgTable(
+  "news_bookmarks",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => newsPosts.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.postId] })],
 );

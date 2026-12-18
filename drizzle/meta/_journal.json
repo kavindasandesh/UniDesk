@@ -85,6 +85,13 @@
       "when": 1797436734727,
       "tag": "0011_loud_lifeguard",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797582291616,
+      "tag": "0012_curvy_gertrude_yorkes",
+      "breakpoints": true
     }
   ]
 }
