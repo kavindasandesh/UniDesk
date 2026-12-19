@@ -13,6 +13,23 @@ import {
 export interface LandingLiveStats {
   publishedEvents: number;
   publishedVacancies: number;
+  availableGear: number;
+}
+
+export interface LandingVacancyPreview {
+  id: string;
+  title: string;
+  company: string;
+  type: string;
+  deadline: string | null;
+}
+
+export interface LandingEventPreview {
+  id: string;
+  title: string;
+  university: string;
+  ticketPriceLkr: number;
+  seatsLeft: number;
 }
 
 function CountUpNumber({
@@ -337,9 +354,15 @@ const CAMPUS_BADGES = [
 ] as const;
 
 export function LandingExperience({
+  isAuthenticated,
   liveStats,
+  topVacancies,
+  topEvents,
 }: {
+  isAuthenticated: boolean;
   liveStats: LandingLiveStats;
+  topVacancies: LandingVacancyPreview[];
+  topEvents: LandingEventPreview[];
 }) {
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -440,12 +463,20 @@ export function LandingExperience({
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <Link href="/login" className={acrylicButton}>
-              Log In
-            </Link>
-            <Link href="/signup" className={primaryButton}>
-              Get Started
-            </Link>
+            {isAuthenticated ? (
+              <Link href="/dashboard" className={primaryButton}>
+                Open Dashboard →
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className={acrylicButton}>
+                  Log In
+                </Link>
+                <Link href="/signup" className={primaryButton}>
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -567,30 +598,33 @@ export function LandingExperience({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[12px] uppercase tracking-wider text-[var(--accent)]">
-                      Application Tracker
+                      Live Opportunities
                     </span>
                     <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                      {liveStats.publishedVacancies > 0
-                        ? `${liveStats.publishedVacancies} live`
-                        : "Live roles"}
+                      {liveStats.publishedVacancies} open
                     </span>
                   </div>
                   <div className="space-y-2">
-                    {[
-                      ["Saved", "Software Engineering Intern", "3d left"],
-                      ["Applied", "Data Science Trainee", "In review"],
-                      ["Interview", "Embedded Systems Intern", "Fri 10:00"],
-                    ].map(([stage, role, meta]) => (
-                      <div
-                        key={role}
-                        className="flex items-center justify-between gap-2 rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px]"
-                      >
-                        <span className="truncate font-medium text-[var(--text)]">{role}</span>
-                        <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
-                          {stage} · {meta}
-                        </span>
-                      </div>
-                    ))}
+                    {topVacancies.length > 0 ? (
+                      topVacancies.map((v) => (
+                        <Link
+                          key={v.id}
+                          href={isAuthenticated ? `/career-hub/${v.id}` : "/signup"}
+                          className="flex items-center justify-between gap-2 rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px] no-underline transition-colors hover:border-[var(--accent)]/40"
+                        >
+                          <span className="truncate font-medium text-[var(--text)]">
+                            {v.title} · {v.company}
+                          </span>
+                          <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
+                            {v.deadline ?? v.type}
+                          </span>
+                        </Link>
+                      ))
+                    ) : (
+                      <p className="rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-3 text-[13px] text-[var(--text-muted)]">
+                        Create a free account to browse verified internships &amp; track applications.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -630,25 +664,32 @@ export function LandingExperience({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[12px] uppercase tracking-wider text-[var(--accent)]">
-                      Campus Events
+                      Upcoming Events
                     </span>
                     <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                      {SL_DISTRICTS.length} districts
+                      {liveStats.publishedEvents} published
                     </span>
                   </div>
                   <div className="space-y-2">
-                    {[
-                      ["Hackathon & Pitch Night", "UCSC · Free"],
-                      ["Robotics Workshop", "Moratuwa · Ticket code"],
-                    ].map(([ev, sub]) => (
-                      <div
-                        key={ev}
-                        className="flex items-center justify-between rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[13px]"
-                      >
-                        <span className="font-medium text-[var(--text)]">{ev}</span>
-                        <span className="font-mono text-[11px] text-[var(--accent)]">{sub}</span>
-                      </div>
-                    ))}
+                    {topEvents.length > 0 ? (
+                      topEvents.map((ev) => (
+                        <Link
+                          key={ev.id}
+                          href={`/events/${ev.id}`}
+                          className="flex items-center justify-between gap-2 rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[13px] no-underline transition-colors hover:border-[var(--accent)]/40"
+                        >
+                          <span className="truncate font-medium text-[var(--text)]">{ev.title}</span>
+                          <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
+                            {ev.ticketPriceLkr === 0 ? "Free" : `LKR ${ev.ticketPriceLkr}`} ·{" "}
+                            {ev.seatsLeft} left
+                          </span>
+                        </Link>
+                      ))
+                    ) : (
+                      <p className="rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-3 text-[13px] text-[var(--text-muted)]">
+                        Explore workshops, hackathons, and campus events across {SL_DISTRICTS.length} districts.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
