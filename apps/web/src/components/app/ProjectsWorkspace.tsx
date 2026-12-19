@@ -90,12 +90,12 @@ const TASK_STATUS_LABELS: Record<string, string> = {
 };
 
 const PROJECT_COLORS = [
-  "#6F6CBE",
-  "#2F8F5B",
-  "#3E8A84",
-  "#B8F01E",
-  "#C8692E",
-  "#1E2129",
+  "#818CF8",
+  "#34D399",
+  "#2DD4BF",
+  "#60A5FA",
+  "#FB7185",
+  "#F59E0B",
 ] as const;
 
 const EXPENSE_CATEGORIES = [

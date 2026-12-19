@@ -45,7 +45,7 @@ const createProjectSchema = z.object({
     .string()
     .trim()
     .regex(/^#[0-9A-Fa-f]{6}$/, "Invalid colour.")
-    .default("#6F6CBE"),
+    .default("#818CF8"),
 });
 
 const updateProjectSchema = createProjectSchema.extend({

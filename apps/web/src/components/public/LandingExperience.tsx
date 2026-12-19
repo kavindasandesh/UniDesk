@@ -328,12 +328,12 @@ const PIECE_GLYPH: Record<string, string> = {
 };
 
 const CAMPUS_BADGES = [
-  { code: "UoM", bg: "#2E3A59" },
-  { code: "USJ", bg: "#2F6B4F" },
-  { code: "UoC", bg: "#234E52" },
-  { code: "UoP", bg: "#4C3B6E" },
-  { code: "SLIIT", bg: "#6E472B" },
-  { code: "NSBM", bg: "#3B4A28" },
+  { code: "UoM", bg: "#818CF8" },
+  { code: "USJ", bg: "#34D399" },
+  { code: "UoC", bg: "#2DD4BF" },
+  { code: "UoP", bg: "#60A5FA" },
+  { code: "SLIIT", bg: "#FB7185" },
+  { code: "NSBM", bg: "#F59E0B" },
 ] as const;
 
 export function LandingExperience({
@@ -553,7 +553,7 @@ export function LandingExperience({
                     {CAMPUS_BADGES.map((b) => (
                       <span
                         key={b.code}
-                        className="inline-flex h-10 min-w-[48px] items-center justify-center rounded-full border border-white/15 px-2.5 font-mono text-[12px] font-bold text-[var(--text)] shadow-sm"
+                        className="inline-flex h-10 min-w-[48px] items-center justify-center rounded-full border border-white/15 px-2.5 font-mono text-[12px] font-bold text-[var(--on-accent)] shadow-sm"
                         style={{ backgroundColor: b.bg }}
                       >
                         {b.code}
