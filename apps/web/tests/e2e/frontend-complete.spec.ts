@@ -121,7 +121,7 @@ test.describe("Frontend complete UX, security headers & accessibility", () => {
     }
 
     await page.goto("/projects");
-    await page.getByRole("button", { name: "+ New project" }).click();
+    await page.getByRole("button", { name: "+ New project" }).first().click();
     await expect(page.getByRole("dialog", { name: /New project/i })).toBeVisible();
     await page.getByLabel("Project name").fill("Autonomous Line Follower");
     await page.getByRole("button", { name: /Create project/i }).click();

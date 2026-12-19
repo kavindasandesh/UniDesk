@@ -96,28 +96,28 @@ test.describe("Dashboard and Career Hub", () => {
     ).toBeVisible();
   });
 
-  test("every coming soon sidebar item opens the shared ComingSoon page", async ({
+  test("every workspace sidebar item opens its real page", async ({
     page,
   }) => {
     await page.goto("/dashboard");
 
-    const sections = [
-      "Projects",
-      "Events",
-      "Resources",
-      "News",
-      "GPA",
-      "Play",
-      "Studio",
+    const sections: Array<[string, RegExp]> = [
+      ["Projects", /\/projects/],
+      ["Marketplace", /\/resources/],
+      ["Scan & PDF", /\/studio/],
+      ["GPA Tracker", /\/gpa/],
+      ["Uni Events", /\/events/],
+      ["Uni News", /\/news/],
+      ["Saved Links", /\/links/],
     ];
 
-    for (const label of sections) {
+    for (const [label, urlPattern] of sections) {
       await page
         .getByRole("navigation", { name: "Primary navigation links" })
         .getByRole("link", { name: label })
         .click();
-      await expect(page).toHaveURL(/\/coming-soon\?section=/);
-      await expect(page.getByText("Coming soon")).toBeVisible();
+      await expect(page).toHaveURL(urlPattern);
+      await expect(page.locator("h1").first()).toBeVisible();
     }
   });
 
