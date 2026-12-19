@@ -268,7 +268,7 @@ export function ProjectsWorkspace({
     }
     setProjectModalMode(null);
     setSelectedId(res.projectId);
-    setActiveTab("team");
+    setActiveTab("all");
     toast("Project created. Invite your team with the code.", "info");
     router.refresh();
   };
@@ -660,6 +660,7 @@ export function ProjectsWorkspace({
                         className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                       />
                       <select
+                        aria-label="Task priority"
                         value={taskPriority}
                         onChange={(e) =>
                           setTaskPriority(e.target.value as "high" | "med" | "low")
@@ -746,6 +747,7 @@ export function ProjectsWorkspace({
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <select
+                          aria-label="Expense category"
                           value={expenseCategory}
                           onChange={(e) =>
                             setExpenseCategory(
@@ -898,6 +900,7 @@ export function ProjectsWorkspace({
                           className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                         />
                         <select
+                          aria-label="Invite role"
                           value={inviteRole}
                           onChange={(e) =>
                             setInviteRole(e.target.value as "mentor" | "lecturer")

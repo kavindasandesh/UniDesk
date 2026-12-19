@@ -401,8 +401,9 @@ export function AccountWorkspace({
           <Button
             ref={deleteTriggerRef}
             type="button"
+            variant="secondary"
             onClick={() => setDeleteDialogOpen(true)}
-            className="border border-[var(--danger)] bg-[var(--danger)] text-[var(--text)] hover:opacity-90"
+            className="border-[var(--danger)] bg-[var(--danger-bg)] text-[var(--danger-text)] hover:bg-[var(--danger)] hover:text-white"
           >
             Delete Account
           </Button>

@@ -407,7 +407,7 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
         <div ref={notifWrapRef} className="relative">
           <button
             type="button"
-            aria-label="Notifications"
+            aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
             aria-expanded={notifOpen}
             onClick={() => {
               setNotifOpen((prev) => {
@@ -416,7 +416,7 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                 return next;
               });
             }}
-            className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] transition-colors hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
               <path
@@ -427,12 +427,15 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                 strokeLinejoin="round"
               />
             </svg>
-            {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-[999px] bg-[var(--accent)] px-1 font-mono text-[11px] font-bold text-[var(--on-accent)]">
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </span>
-            )}
           </button>
+          {unreadCount > 0 && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1.5 right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-[999px] bg-[var(--accent)] px-1 font-mono text-[11px] font-bold text-[var(--on-accent)]"
+            >
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
 
           {notifOpen && (
             <div
