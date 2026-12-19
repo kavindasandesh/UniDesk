@@ -343,6 +343,7 @@ export function LandingExperience({
 }) {
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
   const [activeFeatureIdx, setActiveFeatureIdx] = useState(0);
   const [uniQuery, setUniQuery] = useState("");
   const [uniGroup, setUniGroup] = useState<"" | "state" | "priv" | "inst" | "prof">("");
@@ -456,6 +457,22 @@ export function LandingExperience({
           aria-label="UniDesk highlights"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            const startX = touchStartX.current;
+            touchStartX.current = null;
+            if (startX === null) return;
+            const dx = (e.changedTouches[0]?.clientX ?? startX) - startX;
+            if (Math.abs(dx) > 48) {
+              setSlideIdx((prev) =>
+                dx < 0
+                  ? (prev + 1) % HERO_SLIDES.length
+                  : (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length,
+              );
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowRight") {
               setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
@@ -464,7 +481,9 @@ export function LandingExperience({
             }
           }}
           tabIndex={0}
-          className="relative overflow-hidden rounded-[20px] border border-white/12 bg-[rgba(23,25,32,0.58)] p-6 shadow-[inset_0_1px_0_rgba(242,242,240,0.12),0_28px_72px_-20px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:p-10 lg:p-12"
+          className={`relative overflow-hidden rounded-[20px] border border-white/12 bg-[rgba(23,25,32,0.58)] p-6 shadow-[inset_0_1px_0_rgba(242,242,240,0.12),0_28px_72px_-20px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:p-10 lg:p-12 ${
+            paused ? "hero-paused" : ""
+          }`}
         >
           <div
             aria-hidden="true"
@@ -476,7 +495,7 @@ export function LandingExperience({
           />
 
           <div className="relative grid items-center gap-8 lg:grid-cols-[1.35fr_0.9fr]">
-            <div className="space-y-5">
+            <div key={slideIdx} className="hero-slide-enter space-y-5">
               <span className="inline-flex min-h-[32px] items-center gap-2 rounded-full border border-white/15 bg-[rgba(15,16,20,0.55)] px-3.5 py-1 text-[13px] font-medium text-[var(--text)] backdrop-blur-md">
                 <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                 {activeSlide.tag}
@@ -512,31 +531,143 @@ export function LandingExperience({
               </div>
             </div>
 
-            {/* Floating Acrylic 73+ Universities & Live Pulse Widget */}
-            <div className="rounded-[16px] border border-white/15 bg-[rgba(15,16,20,0.56)] p-6 shadow-[inset_0_1px_0_rgba(242,242,240,0.12)] backdrop-blur-2xl">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-[family-name:var(--font-brand)] text-[44px] font-extrabold leading-none text-[var(--text)]">
-                  {SL_INSTITUTIONS.length}+
-                </span>
-                <span className="rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-2.5 py-0.5 font-mono text-[12px] text-[var(--accent)]">
-                  {SL_DISTRICTS.length} districts
-                </span>
-              </div>
-              <p className="mt-2 text-[15px] text-[var(--text-muted)]">
-                universities, campuses &amp; institutes across Sri Lanka
-              </p>
+            {/* Floating Acrylic Slide-Aware Preview Widget */}
+            <div
+              key={`widget-${slideIdx}`}
+              className="hero-slide-enter rounded-[16px] border border-white/15 bg-[rgba(15,16,20,0.56)] p-6 shadow-[inset_0_1px_0_rgba(242,242,240,0.12)] backdrop-blur-2xl"
+            >
+              {slideIdx === 0 && (
+                <>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-[family-name:var(--font-brand)] text-[44px] font-extrabold leading-none text-[var(--text)]">
+                      {SL_INSTITUTIONS.length}+
+                    </span>
+                    <span className="rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-2.5 py-0.5 font-mono text-[12px] text-[var(--accent)]">
+                      {SL_DISTRICTS.length} districts
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[15px] text-[var(--text-muted)]">
+                    universities, campuses &amp; institutes across Sri Lanka
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {CAMPUS_BADGES.map((b) => (
+                      <span
+                        key={b.code}
+                        className="inline-flex h-10 min-w-[48px] items-center justify-center rounded-full border border-white/15 px-2.5 font-mono text-[12px] font-bold text-[var(--text)] shadow-sm"
+                        style={{ backgroundColor: b.bg }}
+                      >
+                        {b.code}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                {CAMPUS_BADGES.map((b) => (
-                  <span
-                    key={b.code}
-                    className="inline-flex h-10 min-w-[48px] items-center justify-center rounded-full border border-white/15 px-2.5 font-mono text-[12px] font-bold text-[var(--text)] shadow-sm"
-                    style={{ backgroundColor: b.bg }}
-                  >
-                    {b.code}
-                  </span>
-                ))}
-              </div>
+              {slideIdx === 1 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[12px] uppercase tracking-wider text-[var(--accent)]">
+                      Application Tracker
+                    </span>
+                    <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                      {liveStats.publishedVacancies > 0
+                        ? `${liveStats.publishedVacancies} live`
+                        : "Live roles"}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {[
+                      ["Saved", "Software Engineering Intern", "3d left"],
+                      ["Applied", "Data Science Trainee", "In review"],
+                      ["Interview", "Embedded Systems Intern", "Fri 10:00"],
+                    ].map(([stage, role, meta]) => (
+                      <div
+                        key={role}
+                        className="flex items-center justify-between gap-2 rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px]"
+                      >
+                        <span className="truncate font-medium text-[var(--text)]">{role}</span>
+                        <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
+                          {stage} · {meta}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {slideIdx === 2 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[12px] uppercase tracking-wider text-[var(--accent)]">
+                      Project Workspace
+                    </span>
+                    <span className="rounded-[6px] border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-2 py-0.5 font-mono text-[12px] text-[var(--accent)]">
+                      Code: K7Q2MX
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-[12px]">
+                    {[
+                      ["To do", "PCB layout"],
+                      ["Doing", "PID tuning"],
+                      ["Done", "CAD chassis"],
+                    ].map(([col, task]) => (
+                      <div
+                        key={col}
+                        className="rounded-[8px] border border-white/10 bg-white/[0.03] p-2.5"
+                      >
+                        <div className="font-mono text-[11px] text-[var(--text-muted)]">{col}</div>
+                        <div className="mt-1 font-medium text-[var(--text)]">{task}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-[13px] text-[var(--text-muted)]">
+                    4-column Kanban, LKR budget ledger, milestones &amp; mentor invites.
+                  </p>
+                </div>
+              )}
+
+              {slideIdx === 3 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[12px] uppercase tracking-wider text-[var(--accent)]">
+                      Campus Events
+                    </span>
+                    <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                      {SL_DISTRICTS.length} districts
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {[
+                      ["Hackathon & Pitch Night", "UCSC · Free"],
+                      ["Robotics Workshop", "Moratuwa · Ticket code"],
+                    ].map(([ev, sub]) => (
+                      <div
+                        key={ev}
+                        className="flex items-center justify-between rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[13px]"
+                      >
+                        <span className="font-medium text-[var(--text)]">{ev}</span>
+                        <span className="font-mono text-[11px] text-[var(--accent)]">{sub}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {slideIdx === 4 && (
+                <div className="space-y-3">
+                  <div className="flex items-baseline justify-between">
+                    <span className="font-[family-name:var(--font-brand)] text-[40px] font-extrabold leading-none text-[var(--accent)]">
+                      3.82
+                    </span>
+                    <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-3 py-1 font-mono text-[12px] font-semibold text-[var(--accent)]">
+                      First Class
+                    </span>
+                  </div>
+                  <p className="text-[14px] text-[var(--text-muted)]">
+                    UGC 4.0 &amp; 4.2 scales, Honours thresholds, and target GPA planner.
+                  </p>
+                </div>
+              )}
 
               <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-4 text-[13px]">
                 <div className="rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2">
@@ -565,13 +696,27 @@ export function LandingExperience({
                   role="tab"
                   aria-selected={slideIdx === idx}
                   onClick={() => setSlideIdx(idx)}
-                  className={`min-h-[44px] rounded-[8px] border px-3.5 text-[13px] font-medium transition-all ${
+                  className={`relative min-h-[44px] overflow-hidden rounded-[8px] border px-3.5 text-[13px] font-medium transition-all ${
                     slideIdx === idx
                       ? "border-[var(--accent)]/60 bg-[var(--accent)]/15 text-[var(--accent)]"
                       : "border-white/10 bg-white/[0.03] text-[var(--text-muted)] hover:border-white/20 hover:text-[var(--text)]"
                   }`}
                 >
-                  {s.short}
+                  <span>{s.short}</span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10"
+                  >
+                    {slideIdx === idx && (
+                      <span
+                        key={`prog-${slideIdx}`}
+                        className="hero-progress-bar block h-full w-full bg-[var(--accent)]"
+                      />
+                    )}
+                    {idx < slideIdx && (
+                      <span className="block h-full w-full bg-[var(--accent)]/50" />
+                    )}
+                  </span>
                 </button>
               ))}
             </div>
