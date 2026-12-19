@@ -11,6 +11,7 @@ import {
   WorkspaceUxProvider,
   useWorkspaceUx,
 } from "@/components/app/WorkspaceUxProvider";
+import { useTheme } from "@/components/ThemeProvider";
 import { signOutAction } from "@/lib/api/auth";
 import { getDaysRemaining } from "@/lib/vacancies/dates";
 
@@ -493,6 +494,7 @@ function AppShellInner({
   const searchParams = useSearchParams();
   const activeSection = searchParams.get("section");
   const { reopenProfileSetup, vacancies } = useCareerState();
+  const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hideBottomBar, setHideBottomBar] = useState(false);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -590,6 +592,8 @@ function AppShellInner({
               studentId={studentId}
               logoutHref="/login"
               accountHref="/account"
+              theme={theme}
+              onToggleTheme={toggleTheme}
               onLogout={() => {
                 void signOutAction();
               }}
@@ -675,6 +679,16 @@ function AppShellInner({
                   </nav>
                 </div>
                 <div className="space-y-2 border-t border-[var(--border)] pt-3">
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="flex min-h-[44px] w-full items-center justify-between rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                  >
+                    <span>{theme === "dark" ? "Light theme" : "Dark theme"}</span>
+                    <span className="font-mono text-[12px] text-[var(--text-muted)]">
+                      {theme === "dark" ? "☀" : "☾"}
+                    </span>
+                  </button>
                   <Link
                     href="/account"
                     onClick={() => setMobileMenuOpen(false)}

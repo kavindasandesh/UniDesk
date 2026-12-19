@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Logo } from "@unidesk/ui/Logo";
+import { useTheme } from "@/components/ThemeProvider";
 import {
   SL_DISTRICTS,
   SL_GROUP_LABELS,
@@ -364,6 +365,7 @@ export function LandingExperience({
   topVacancies: LandingVacancyPreview[];
   topEvents: LandingEventPreview[];
 }) {
+  const { theme, toggleTheme } = useTheme();
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -417,10 +419,10 @@ export function LandingExperience({
   }, [uniQuery, uniGroup]);
 
   const acrylicCard =
-    "rounded-[12px] border border-white/10 bg-[rgba(23,25,32,0.68)] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(242,242,240,0.08),0_20px_56px_-16px_rgba(0,0,0,0.55)]";
+    "acrylic-card rounded-[12px] border border-[var(--border)]";
 
   const acrylicButton =
-    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-white/12 bg-[rgba(30,33,41,0.62)] px-4 py-2.5 text-[15px] font-medium text-[var(--text)] no-underline backdrop-blur-md transition-colors duration-150 hover:border-[var(--accent)]/40 hover:bg-[rgba(38,42,52,0.84)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
+    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)]/80 px-4 py-2.5 text-[15px] font-medium text-[var(--text)] no-underline backdrop-blur-md transition-colors duration-150 hover:border-[var(--accent)]/60 hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
 
   const primaryButton =
     "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] bg-[var(--accent)] px-5 py-2.5 text-[15px] font-semibold text-[var(--on-accent)] no-underline shadow-[0_8px_24px_-6px_rgba(184,240,30,0.35)] transition-[filter,transform] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
@@ -438,7 +440,7 @@ export function LandingExperience({
       />
 
       {/* Sticky Acrylic Header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[rgba(15,16,20,0.72)] backdrop-blur-xl">
+      <header className="acrylic-panel sticky top-0 z-40 border-b border-[var(--border)]">
         <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-6">
           <Logo variant="responsive" size="sm" href="/" />
 
@@ -463,6 +465,44 @@ export function LandingExperience({
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Light theme" : "Dark theme"}
+              className="inline-flex h-[44px] w-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)]/80 text-[var(--text)] backdrop-blur-md transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+            >
+              {theme === "dark" ? (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="h-5 w-5"
+                >
+                  <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+                  <path
+                    d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              ) : (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="h-5 w-5"
+                >
+                  <path
+                    d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+            </button>
             {isAuthenticated ? (
               <Link href="/dashboard" className={primaryButton}>
                 Open Dashboard →
@@ -512,7 +552,7 @@ export function LandingExperience({
             }
           }}
           tabIndex={0}
-          className={`relative overflow-hidden rounded-[20px] border border-white/12 bg-[rgba(23,25,32,0.58)] p-6 shadow-[inset_0_1px_0_rgba(242,242,240,0.12),0_28px_72px_-20px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:p-10 lg:p-12 ${
+          className={`acrylic-card relative overflow-hidden rounded-[20px] border border-[var(--border)] p-6 sm:p-10 lg:p-12 ${
             paused ? "hero-paused" : ""
           }`}
         >
@@ -565,7 +605,7 @@ export function LandingExperience({
             {/* Floating Acrylic Slide-Aware Preview Widget */}
             <div
               key={`widget-${slideIdx}`}
-              className="hero-slide-enter rounded-[16px] border border-white/15 bg-[rgba(15,16,20,0.56)] p-6 shadow-[inset_0_1px_0_rgba(242,242,240,0.12)] backdrop-blur-2xl"
+              className="hero-slide-enter acrylic-panel rounded-[16px] border border-[var(--border)] p-6"
             >
               {slideIdx === 0 && (
                 <>

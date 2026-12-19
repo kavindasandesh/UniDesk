@@ -13,7 +13,7 @@ export function FormError({ message, id, className = "" }: FormErrorProps) {
     <div
       id={id}
       role="alert"
-      className={`flex items-start gap-3 rounded-[8px] border border-[var(--danger)] bg-[#1F1416] px-4 py-3 text-[14px] leading-snug text-[var(--danger-text)] ${className}`}
+      className={`flex items-start gap-3 rounded-[8px] border border-[var(--danger)] bg-[var(--danger-bg)] px-4 py-3 text-[14px] leading-snug text-[var(--danger-text)] ${className}`}
     >
       <svg
         aria-hidden="true"

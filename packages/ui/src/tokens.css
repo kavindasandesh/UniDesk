@@ -10,8 +10,10 @@
   --on-accent: #0F1014;
   --danger: #D92D20;
   --danger-text: #FF8A80;
+  --danger-bg: rgba(217, 45, 32, 0.14);
   --warning: #FFB84D;
   --focus: #B8F01E;
+  --surface-hover: #262A34;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
