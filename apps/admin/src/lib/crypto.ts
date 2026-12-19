@@ -43,12 +43,17 @@ export function decryptSecret(encrypted: string): string {
   if (!ivPart || !tagPart || !ciphertextPart || extra.length > 0) {
     throw new Error("Invalid encrypted secret.");
   }
+  const tag = Buffer.from(tagPart, "base64");
+  if (tag.length !== 16) {
+    throw new Error("Invalid encrypted secret.");
+  }
   const decipher = createDecipheriv(
     "aes-256-gcm",
     encryptionKey(),
     Buffer.from(ivPart, "base64"),
+    { authTagLength: 16 },
   );
-  decipher.setAuthTag(Buffer.from(tagPart, "base64"));
+  decipher.setAuthTag(tag);
   return Buffer.concat([
     decipher.update(Buffer.from(ciphertextPart, "base64")),
     decipher.final(),

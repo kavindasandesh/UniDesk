@@ -1,0 +1,9 @@
+title = "UniDesk Gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allowlist unit test dummy password fixtures in account.test.ts"
+paths = ['''apps/web/tests/unit/account\.test\.ts''']
+regexes = ['''StudentPass123''']

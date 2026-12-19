@@ -106,8 +106,8 @@ test.describe("Online chess two-player lifecycle (2b)", () => {
       const pool = new Pool({ connectionString: process.env.DATABASE_URL });
       await pool.query(
         `UPDATE chess_games
-         SET white_time_ms = 10,
-             last_move_at = now() - interval '5 seconds'
+         SET white_remaining_ms = 10,
+             turn_started_at = now() - interval '5 seconds'
          WHERE id = $1`,
         [gameId],
       );
