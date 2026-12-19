@@ -1003,6 +1003,39 @@ export function LandingExperience({
             </p>
           </div>
 
+          {/* Dual-row scrolling university marquee */}
+          <div
+            aria-hidden="true"
+            className="uni-marquee-wrap uni-marquee-mask space-y-3 overflow-hidden py-1"
+          >
+            {[0, 1].map((row) => {
+              const items = SL_INSTITUTIONS.filter((x) => x.shortName).filter(
+                (_, i) => i % 2 === row,
+              );
+              const doubled = [...items, ...items];
+              return (
+                <div
+                  key={row}
+                  className={row === 0 ? "uni-marquee-track" : "uni-marquee-track-rev"}
+                >
+                  {doubled.map((inst, idx) => (
+                    <span
+                      key={`${inst.name}-${idx}`}
+                      className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/12 bg-[rgba(23,25,32,0.68)] px-3.5 py-2 backdrop-blur-md"
+                    >
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] font-mono text-[10px] font-bold text-[var(--accent)]">
+                        {inst.shortName.slice(0, 4)}
+                      </span>
+                      <span className="whitespace-nowrap text-[14px] font-medium text-[var(--text)]">
+                        {inst.name}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <input
               type="search"

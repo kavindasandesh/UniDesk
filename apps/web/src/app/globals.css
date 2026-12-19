@@ -198,6 +198,39 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes uni-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.uni-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.uni-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+  animation: uni-marquee 44s linear infinite;
+}
+
+.uni-marquee-track-rev {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+  animation: uni-marquee 52s linear infinite reverse;
+}
+
+.uni-marquee-wrap:hover .uni-marquee-track,
+.uni-marquee-wrap:hover .uni-marquee-track-rev {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
