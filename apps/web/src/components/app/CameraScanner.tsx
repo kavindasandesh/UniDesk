@@ -6,7 +6,7 @@ import { FormError } from "@unidesk/ui/FormError";
 import {
   clamp01,
   DEFAULT_CORNERS,
-  detectPageCorners,
+  detectPageQuad,
   flattenScannedQuad,
   nudgeCornerWithKey,
   scannedImageToPdfBytes,
@@ -34,6 +34,7 @@ export function CameraScanner({
   const [cameraBlocked, setCameraBlocked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
+  const [edgeNotice, setEdgeNotice] = useState<string | null>(null);
   const [quad, setQuad] = useState<CornerQuad>(DEFAULT_CORNERS);
   const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
   const [outputFormat, setOutputFormat] = useState<"pdf" | "jpg" | "png">("pdf");
@@ -84,7 +85,13 @@ export function CameraScanner({
 
   const loadCanvasIntoEditor = (canvas: HTMLCanvasElement) => {
     sourceCanvasRef.current = canvas;
-    setQuad(detectPageCorners(canvas));
+    const { corners, detected } = detectPageQuad(canvas);
+    setQuad(corners);
+    setEdgeNotice(
+      detected
+        ? "Page edges detected automatically. Drag any corner or use arrow keys to adjust."
+        : "No page edges detected automatically — adjust the four corners manually by dragging or using arrow keys.",
+    );
     setCapturedUrl(canvas.toDataURL("image/jpeg", 0.92));
   };
 
@@ -191,6 +198,14 @@ export function CameraScanner({
   return (
     <div className="space-y-4">
       <FormError message={error} />
+      {edgeNotice && (
+        <p
+          role="status"
+          className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-[var(--text-muted)]"
+        >
+          {edgeNotice}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         {!cameraActive ? (

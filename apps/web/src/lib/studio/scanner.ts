@@ -40,18 +40,18 @@ export function nudgeCornerWithKey(
 }
 
 /**
- * Simple contrast-based bounding-box edge detection over an image canvas,
- * returning normalized [TL, TR, BR, BL] corners with a safe fallback.
+ * Pure pixel-buffer page-edge detection over an RGBA buffer,
+ * returning normalized [TL, TR, BR, BL] corners and whether a page was found.
  */
-export function detectPageCorners(canvas: HTMLCanvasElement): CornerQuad {
-  const ctx = canvas.getContext("2d");
-  if (!ctx || canvas.width < 16 || canvas.height < 16) {
-    return DEFAULT_CORNERS;
+export function detectPageCornersFromPixels(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+): { corners: CornerQuad; detected: boolean } {
+  if (w < 16 || h < 16 || data.length < w * h * 4) {
+    return { corners: DEFAULT_CORNERS, detected: false };
   }
-  const w = canvas.width;
-  const h = canvas.height;
-  const { data } = ctx.getImageData(0, 0, w, h);
-  const step = Math.max(2, Math.floor(Math.min(w, h) / 120));
+  const step = Math.max(1, Math.floor(Math.min(w, h) / 120));
 
   let minX = w;
   let minY = h;
@@ -64,9 +64,12 @@ export function detectPageCorners(canvas: HTMLCanvasElement): CornerQuad {
       const idx = (y * w + x) * 4;
       const lum = (data[idx]! + data[idx + 1]! + data[idx + 2]!) / 3;
       const rightIdx = (y * w + (x + step)) * 4;
+      const downIdx = ((y + step) * w + x) * 4;
       const rightLum =
         (data[rightIdx]! + data[rightIdx + 1]! + data[rightIdx + 2]!) / 3;
-      if (Math.abs(lum - rightLum) > 28) {
+      const downLum =
+        (data[downIdx]! + data[downIdx + 1]! + data[downIdx + 2]!) / 3;
+      if (Math.abs(lum - rightLum) > 28 || Math.abs(lum - downLum) > 28) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
@@ -77,15 +80,38 @@ export function detectPageCorners(canvas: HTMLCanvasElement): CornerQuad {
   }
 
   if (hits < 12 || maxX - minX < w * 0.25 || maxY - minY < h * 0.25) {
-    return DEFAULT_CORNERS;
+    return { corners: DEFAULT_CORNERS, detected: false };
   }
 
-  return [
-    { x: clamp01(minX / w), y: clamp01(minY / h) },
-    { x: clamp01(maxX / w), y: clamp01(minY / h) },
-    { x: clamp01(maxX / w), y: clamp01(maxY / h) },
-    { x: clamp01(minX / w), y: clamp01(maxY / h) },
-  ];
+  return {
+    detected: true,
+    corners: [
+      { x: clamp01(minX / w), y: clamp01(minY / h) },
+      { x: clamp01(maxX / w), y: clamp01(minY / h) },
+      { x: clamp01(maxX / w), y: clamp01(maxY / h) },
+      { x: clamp01(minX / w), y: clamp01(maxY / h) },
+    ],
+  };
+}
+
+/**
+ * Simple contrast-based bounding-box edge detection over an image canvas,
+ * returning normalized [TL, TR, BR, BL] corners and detection status.
+ */
+export function detectPageQuad(canvas: HTMLCanvasElement): {
+  corners: CornerQuad;
+  detected: boolean;
+} {
+  const ctx = canvas.getContext("2d");
+  if (!ctx || canvas.width < 16 || canvas.height < 16) {
+    return { corners: DEFAULT_CORNERS, detected: false };
+  }
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return detectPageCornersFromPixels(data, canvas.width, canvas.height);
+}
+
+export function detectPageCorners(canvas: HTMLCanvasElement): CornerQuad {
+  return detectPageQuad(canvas).corners;
 }
 
 /**
