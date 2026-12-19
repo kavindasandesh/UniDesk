@@ -7,3 +7,7 @@ allowBuilds:
   workerd: true
 overrides:
   esbuild: ">=0.25.0"
+  # pdfjs-dist only runs in the browser here. Its optional Node-only canvas
+  # packages are never used, so drop them from the dependency tree.
+  canvas: "-"
+  "@napi-rs/canvas": "-"

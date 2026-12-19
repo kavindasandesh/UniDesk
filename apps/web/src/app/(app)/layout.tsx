@@ -22,13 +22,8 @@ export default async function AppGroupLayout({
   children: ReactNode;
 }) {
   const session = await auth();
-  const devBypassAuth =
-    process.env.NODE_ENV !== "production" &&
-    process.env.DEV_BYPASS_AUTH === "true";
-  const studentName =
-    session?.user?.name || (devBypassAuth ? "Dev Student" : "Student");
-  const studentId =
-    session?.user?.universityId || (devBypassAuth ? "EN121385" : "");
+  const studentName = session?.user?.name || "Student";
+  const studentId = session?.user?.universityId || "";
 
   let initialVacancies: DbVacancyRecord[] = [];
   let initialSavedIds: string[] = [];

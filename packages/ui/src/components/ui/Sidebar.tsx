@@ -23,6 +23,9 @@ export interface SidebarProps {
   logoutHref?: string;
   onLogout?: () => void;
   onEditProfile?: () => void;
+  accountHref?: string;
+  theme?: "dark" | "light";
+  onToggleTheme?: () => void;
   ariaLabel?: string;
   className?: string;
 }
@@ -116,6 +119,9 @@ export function Sidebar({
   logoutHref,
   onLogout,
   onEditProfile,
+  accountHref,
+  theme = "dark",
+  onToggleTheme,
   ariaLabel = "Primary navigation",
   className = "",
 }: SidebarProps) {
@@ -229,12 +235,81 @@ export function Sidebar({
       </div>
 
       <div className="relative mt-6">
-        {(logoutHref || onEditProfile) && profileMenuOpen && (
+        {(logoutHref || onEditProfile || accountHref || onToggleTheme) && profileMenuOpen && (
           <div
             role="region"
             aria-label="Account actions"
             className="mb-2 flex flex-col gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-1.5 shadow-lg"
           >
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleTheme();
+                }}
+                className={`flex min-h-[44px] min-w-[44px] w-full items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] cursor-pointer transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                  isCollapsed ? "justify-center" : "gap-2.5"
+                }`}
+                aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                title={theme === "dark" ? "Light theme" : "Dark theme"}
+              >
+                {theme === "dark" ? (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    className="h-4 w-4 shrink-0"
+                  >
+                    <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+                    <path
+                      d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    className="h-4 w-4 shrink-0"
+                  >
+                    <path
+                      d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+                {!isCollapsed && (
+                  <span>{theme === "dark" ? "Light theme" : "Dark theme"}</span>
+                )}
+              </button>
+            )}
+            {accountHref && (
+              <Link
+                href={accountHref}
+                onClick={() => setProfileMenuOpen(false)}
+                className={`flex min-h-[44px] min-w-[44px] w-full items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                  isCollapsed ? "justify-center" : "gap-2.5"
+                }`}
+                aria-label="Account settings"
+                title="Account settings"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="h-4 w-4 shrink-0"
+                >
+                  <circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M4 16.5c0-2.5 2.7-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+                {!isCollapsed && <span>Account</span>}
+              </Link>
+            )}
             {onEditProfile && (
               <button
                 type="button"
@@ -325,7 +400,7 @@ export function Sidebar({
           </div>
         )}
 
-        {logoutHref || onEditProfile ? (
+        {logoutHref || onEditProfile || accountHref ? (
           <button
             type="button"
             onClick={() => setProfileMenuOpen((prev) => !prev)}

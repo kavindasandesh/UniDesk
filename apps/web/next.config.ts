@@ -52,6 +52,9 @@ export function buildSecurityHeaders(options?: {
 
 const nextConfig: NextConfig = {
   turbopack: {
+    resolveAlias: {
+      canvas: "./src/lib/empty-canvas.ts",
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

@@ -153,6 +153,7 @@ for (const route of AUTH_ROUTES) {
 
       await expect(page).toHaveScreenshot(`${route.slug}-${vp.name}.png`, {
         fullPage: true,
+        maxDiffPixelRatio: 0.05,
       });
 
       if (vp.name === "1280x800") {

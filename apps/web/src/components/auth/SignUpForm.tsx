@@ -85,7 +85,7 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
     }
 
     setCreatedUser(result.user);
-    router.push(result.verificationSkipped ? "/login" : "/check-email");
+    router.push("/check-email");
   };
 
   return (

@@ -8,8 +8,16 @@ const { auth } = NextAuth(authConfig);
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/career-hub",
+  "/projects",
+  "/events",
+  "/resources",
+  "/news",
+  "/gpa",
+  "/play",
+  "/studio",
+  "/links",
+  "/account",
   "/coming-soon",
-  "/admin",
 ];
 
 function isProtectedPath(pathname: string): boolean {
@@ -20,27 +28,13 @@ function isProtectedPath(pathname: string): boolean {
 
 export const proxy = auth((request) => {
   const { pathname } = request.nextUrl;
-  const devBypassAuth =
-    process.env.NODE_ENV !== "production" &&
-    process.env.DEV_BYPASS_AUTH === "true";
 
-  if (isProtectedPath(pathname) && !devBypassAuth) {
+  if (isProtectedPath(pathname)) {
     if (!request.auth?.user?.id) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
       loginUrl.searchParams.set("callbackUrl", pathname);
       return NextResponse.redirect(loginUrl);
-    }
-
-    if (
-      (pathname === "/admin" || pathname.startsWith("/admin/")) &&
-      request.auth.user?.role !== "admin" &&
-      request.auth.user?.role !== "super_admin"
-    ) {
-      const dashboardUrl = request.nextUrl.clone();
-      dashboardUrl.pathname = "/dashboard";
-      dashboardUrl.search = "";
-      return NextResponse.redirect(dashboardUrl);
     }
   }
 
