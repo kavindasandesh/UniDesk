@@ -1,7 +1,6 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import { authConfig } from "@/auth.config";
-import { isDevAuthBypassEnabled } from "@/lib/env/testing-flags";
 import { buildCsp } from "@/lib/security/csp";
 
 const { auth } = NextAuth(authConfig);
@@ -29,9 +28,8 @@ function isProtectedPath(pathname: string): boolean {
 
 export const proxy = auth((request) => {
   const { pathname } = request.nextUrl;
-  const devBypassAuth = isDevAuthBypassEnabled();
 
-  if (isProtectedPath(pathname) && !devBypassAuth) {
+  if (isProtectedPath(pathname)) {
     if (!request.auth?.user?.id) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";

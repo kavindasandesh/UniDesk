@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   GENERIC_LOGIN_ERROR,
   UNVERIFIED_LOGIN_ERROR,
@@ -297,5 +297,37 @@ describe("backend auth service (Step 3b)", () => {
       { repo, now },
     );
     expect(reusedReset.ok).toBe(false);
+  });
+
+  it("no environment variable can disable email verification", async () => {
+    vi.stubEnv("DISABLE_EMAIL_VERIFICATION", "true");
+    vi.stubEnv("DEV_BYPASS_AUTH", "true");
+    try {
+      const { repo } = createInMemoryAuthRepo();
+      const emailSender = {
+        async sendVerificationEmail() {},
+        async sendPasswordResetEmail() {},
+      };
+
+      await signUpWithService(
+        {
+          fullName: "Nimal Perera",
+          universityId: "EN777",
+          email: "nimal@uom.lk",
+          password: "Password1",
+          confirmPassword: "Password1",
+          acceptTerms: true,
+        },
+        { repo, emailSender },
+      );
+
+      const res = await authenticateWithService(
+        { identifier: "en777", password: "Password1" },
+        { repo },
+      );
+      expect(res).toEqual({ ok: false, error: UNVERIFIED_LOGIN_ERROR });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

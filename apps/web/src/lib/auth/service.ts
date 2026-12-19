@@ -10,7 +10,6 @@ import {
   type SignUpFormValues,
 } from "@unidesk/validation/auth";
 import { createAuthToken, hashAuthToken } from "@/lib/auth/tokens";
-import { isEmailVerificationDisabled } from "@/lib/env/testing-flags";
 import type { AuthEmailSender } from "@/lib/email/resend";
 
 export const MAX_FAILED_LOGINS = 5;
@@ -111,7 +110,7 @@ export type SignUpField =
 export type LoginField = "identifier" | "password";
 
 export type AuthServiceResult<TFields extends string = string> =
-  | { ok: true; user: PublicAuthUser; verificationSkipped?: boolean }
+  | { ok: true; user: PublicAuthUser }
   | { ok: false; error: string; fieldErrors?: AuthFieldErrors<TFields> };
 
 function toPublicUser(user: DbUserRecord): PublicAuthUser {
@@ -178,15 +177,6 @@ export async function signUpWithService(
   });
 
   const now = (deps.now ?? (() => new Date()))();
-  if (isEmailVerificationDisabled()) {
-    await deps.repo.markEmailVerified(created.id, now);
-    return {
-      ok: true,
-      user: toPublicUser(created),
-      verificationSkipped: true,
-    };
-  }
-
   const { rawToken, tokenHash } = createAuthToken();
   await deps.repo.createAuthToken({
     userId: created.id,
@@ -251,7 +241,7 @@ export async function authenticateWithService(
     };
   }
 
-  if (!user.emailVerifiedAt && !isEmailVerificationDisabled()) {
+  if (!user.emailVerifiedAt) {
     return {
       ok: false,
       error: UNVERIFIED_LOGIN_ERROR,
