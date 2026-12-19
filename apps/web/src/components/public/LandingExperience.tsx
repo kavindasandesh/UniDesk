@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Logo } from "@unidesk/ui/Logo";
 import {
@@ -13,6 +13,67 @@ import {
 export interface LandingLiveStats {
   publishedEvents: number;
   publishedVacancies: number;
+}
+
+function CountUpNumber({
+  target,
+  suffix = "",
+}: {
+  target: number;
+  suffix?: string;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [value, setValue] = useState(target);
+  const hasAnimatedRef = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || target <= 0) return;
+    if (
+      typeof window === "undefined" ||
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry?.isIntersecting || hasAnimatedRef.current) return;
+        hasAnimatedRef.current = true;
+        observer.disconnect();
+
+        let start: number | null = null;
+        const duration = 1100;
+        const step = (ts: number) => {
+          if (start === null) start = ts;
+          const p = Math.min(1, (ts - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          setValue(Math.round(target * eased));
+          if (p < 1) {
+            rafId = window.requestAnimationFrame(step);
+          }
+        };
+        rafId = window.requestAnimationFrame(step);
+      },
+      { threshold: 0.4 },
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [target]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {value}
+      {suffix}
+    </span>
+  );
 }
 
 interface HeroSlide {
@@ -543,16 +604,24 @@ export function LandingExperience({
           aria-label="Platform numbers"
           className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
         >
-          {[
-            [String(stateUniCount), "state universities"],
-            [`${SL_INSTITUTIONS.length}+`, "campuses & institutes"],
-            [String(SL_DISTRICTS.length), "districts covered"],
-            ["12", "tools in one app"],
-            ["Free", "for every student"],
-          ].map(([num, label]) => (
-            <div key={label} className={`${acrylicCard} px-5 py-4`}>
-              <div className="font-mono text-[26px] font-bold text-[var(--accent)]">{num}</div>
-              <div className="mt-1 text-[14px] text-[var(--text-muted)]">{label}</div>
+          {(
+            [
+              { target: stateUniCount, suffix: "", label: "state universities" },
+              { target: SL_INSTITUTIONS.length, suffix: "+", label: "campuses & institutes" },
+              { target: SL_DISTRICTS.length, suffix: "", label: "districts covered" },
+              { target: 12, suffix: "", label: "tools in one app" },
+              { text: "Free", label: "to join" },
+            ] as const
+          ).map((item) => (
+            <div key={item.label} className={`${acrylicCard} px-5 py-4`}>
+              <div className="font-mono text-[26px] font-bold text-[var(--accent)]">
+                {"text" in item ? (
+                  item.text
+                ) : (
+                  <CountUpNumber target={item.target} suffix={item.suffix} />
+                )}
+              </div>
+              <div className="mt-1 text-[14px] text-[var(--text-muted)]">{item.label}</div>
             </div>
           ))}
         </section>
