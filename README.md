@@ -135,8 +135,8 @@ UniDesk/
 
 ### Prerequisites
 
-- Node.js `22.x`
-- pnpm `12.28.0` (`corepack enable`)
+- Node.js `22` (pinned in [`.nvmrc`](.nvmrc) and `apps/web/package.json` `engines.node`)
+- pnpm `12.28.0` (pinned in `package.json` `packageManager`; `corepack enable`)
 - Docker Desktop (for local PostgreSQL)
 
 ### 1. Clone and install
@@ -265,7 +265,7 @@ Schema definitions live in `packages/db/src/db/schema.ts` and SQL migrations liv
 - Both apps enforce `Content-Security-Policy` (`frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Cache-Control: no-store` on admin responses.
 - CI runs `pnpm check:secrets`, `pnpm audit --prod --audit-level=high`, Gitleaks, and Semgrep (`.github/workflows/security.yml`).
 
-Please report security issues privately to `[security contact placeholder]`. Do not open a public issue.
+Please report security issues privately through [GitHub Private Vulnerability Reporting](https://github.com/kavindasandesh/UniDesk/security/advisories/new). Do not open a public issue.
 
 ## Deployment
 
@@ -281,9 +281,9 @@ Full production deployment instructions will be added before launch. For admin o
 
 ## Licence
 
-All rights reserved. This repository is proprietary and not licensed for reuse. [Licence to be confirmed by the owner.]
+Copyright (c) 2026 Kavinda Sandesh. All rights reserved. This repository is proprietary and not licensed for reuse; see [LICENSE](LICENSE) for full terms. Use of the hosted service is governed by its Terms of Service, once published.
 
 ## Contact
 
-- Project maintainer: `[owner contact placeholder]`
+- Project maintainer: [Kavinda Sandesh on GitHub](https://github.com/kavindasandesh)
 - Bug reports and feature tracking: [GitHub Issues](https://github.com/kavindasandesh/UniDesk/issues)
