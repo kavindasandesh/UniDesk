@@ -527,8 +527,8 @@ function TopUtilityBar({
         <div ref={whoWrapRef} className="relative">
           <button
             type="button"
+            aria-label={`${studentName} account menu`}
             aria-expanded={whoOpen}
-            aria-haspopup="menu"
             onClick={() => setWhoOpen((prev) => !prev)}
             className="inline-flex h-[46px] items-center gap-2.5 rounded-full border border-[var(--line2)] bg-[var(--card2)] py-1 pr-3.5 pl-1 text-[var(--text)] transition-colors hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
           >
@@ -559,13 +559,12 @@ function TopUtilityBar({
 
           {whoOpen && (
             <div
-              role="menu"
+              role="region"
               aria-label="Profile quick menu"
               className="absolute right-0 top-[54px] z-40 w-52 rounded-[20px] border border-[var(--line2)] bg-[var(--surface)] p-1.5 shadow-2xl"
             >
               <Link
                 href="/account"
-                role="menuitem"
                 onClick={() => setWhoOpen(false)}
                 className="flex min-h-[42px] items-center gap-2.5 rounded-[12px] px-3 text-[13.5px] font-semibold text-[var(--text)] no-underline hover:bg-[var(--soft)]"
               >
@@ -573,7 +572,6 @@ function TopUtilityBar({
               </Link>
               <button
                 type="button"
-                role="menuitem"
                 onClick={() => {
                   setWhoOpen(false);
                   onEditProfile();
@@ -584,7 +582,6 @@ function TopUtilityBar({
               </button>
               <button
                 type="button"
-                role="menuitem"
                 onClick={() => {
                   setWhoOpen(false);
                   void signOutAction();
@@ -741,7 +738,7 @@ function AppShellInner({
             <Logo variant="icon" size="md" href="/dashboard" />
           </div>
 
-          <nav className="flex flex-1 flex-col items-center gap-1.5">
+          <nav aria-label="Primary navigation links" className="flex flex-1 flex-col items-center gap-1.5">
             {navItems.map((item) => (
               <Link
                 key={item.id}

@@ -369,14 +369,14 @@ export default function DashboardPage() {
 
         {/* Carousel Navigation Overlay */}
         <div className="absolute right-6 bottom-5 left-7 z-20 flex items-center justify-between sm:left-9">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             {slides.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 aria-label={`Go to slide ${idx + 1}`}
                 onClick={() => setSlideIdx(idx)}
-                className="inline-flex min-h-[32px] items-center justify-center px-0.5 focus-visible:outline-2 focus-visible:outline-white"
+                className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center focus-visible:outline-2 focus-visible:outline-white"
               >
                 <span
                   className={`block h-2 rounded-full transition-all ${

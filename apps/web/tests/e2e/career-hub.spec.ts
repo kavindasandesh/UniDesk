@@ -39,7 +39,7 @@ test.describe("Dashboard and Career Hub", () => {
     await page.goto("/dashboard");
 
     await expect(
-      page.getByRole("heading", { name: /Welcome Back\.\. Kavinda/i }),
+      page.getByRole("heading", { name: /Good (morning|afternoon|evening), Kavinda/i }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
