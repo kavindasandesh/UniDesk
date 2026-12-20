@@ -157,16 +157,16 @@ export default function CareerHubPage() {
         <div
           role="tablist"
           aria-label="Career Hub sections"
-          className="inline-flex gap-1 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-1"
+          className="inline-flex flex-wrap gap-1 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-1.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={tab === "vacancies"}
             onClick={() => setTab("vacancies")}
-            className={`min-h-[44px] rounded-[8px] px-4 py-2 text-[14px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+            className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
               tab === "vacancies"
-                ? "bg-[var(--surface-2)] text-[var(--text)]"
+                ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                 : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
@@ -177,9 +177,9 @@ export default function CareerHubPage() {
             role="tab"
             aria-selected={tab === "applications"}
             onClick={() => setTab("applications")}
-            className={`min-h-[44px] rounded-[8px] px-4 py-2 text-[14px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+            className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
               tab === "applications"
-                ? "bg-[var(--surface-2)] text-[var(--text)]"
+                ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                 : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
@@ -190,9 +190,9 @@ export default function CareerHubPage() {
             role="tab"
             aria-selected={tab === "companies"}
             onClick={() => setTab("companies")}
-            className={`min-h-[44px] rounded-[8px] px-4 py-2 text-[14px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+            className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
               tab === "companies"
-                ? "bg-[var(--surface-2)] text-[var(--text)]"
+                ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                 : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
@@ -203,9 +203,9 @@ export default function CareerHubPage() {
             role="tab"
             aria-selected={tab === "guides"}
             onClick={() => setTab("guides")}
-            className={`min-h-[44px] rounded-[8px] px-4 py-2 text-[14px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+            className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
               tab === "guides"
-                ? "bg-[var(--surface-2)] text-[var(--text)]"
+                ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                 : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
@@ -241,7 +241,7 @@ export default function CareerHubPage() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Role, company, or location"
-                  className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 />
               </div>
 
@@ -256,7 +256,7 @@ export default function CareerHubPage() {
                   id="career-type-filter"
                   value={selectedType}
                   onChange={(event) => setSelectedType(event.target.value)}
-                  className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
                   <option value="all">All types</option>
                   {VACANCY_TYPES.map((type) => (
@@ -278,7 +278,7 @@ export default function CareerHubPage() {
                   id="career-field-filter"
                   value={selectedField}
                   onChange={(event) => setSelectedField(event.target.value)}
-                  className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
                   <option value="all">All fields</option>
                   {availableFields.map((field) => (
@@ -302,7 +302,7 @@ export default function CareerHubPage() {
                   onChange={(event) =>
                     setSortBy(event.target.value as SortOption)
                   }
-                  className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
                   <option value="deadline-asc">Closing date (soonest)</option>
                   <option value="deadline-desc">Closing date (latest)</option>
@@ -350,7 +350,7 @@ export default function CareerHubPage() {
                     setSelectedField("all");
                     setHideClosed(false);
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] cursor-pointer hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-bold text-[var(--text)] cursor-pointer hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
                   Reset filters
                 </button>
@@ -371,7 +371,7 @@ export default function CareerHubPage() {
                       <div className="flex min-w-0 items-start gap-3">
                         <span
                           aria-hidden="true"
-                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] font-mono text-[13px] font-semibold text-[var(--text)]"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] font-mono text-[13px] font-bold text-[var(--accent-text)]"
                         >
                           {getCompanyInitials(vacancy.company)}
                         </span>
@@ -400,10 +400,10 @@ export default function CareerHubPage() {
                             : `Save ${vacancy.title}`
                         }
                         onClick={() => void toggleSave(vacancy.id)}
-                        className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[8px] border px-3 text-[14px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                        className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border-[1.5px] px-3.5 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
                           saved
-                            ? "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--text)]"
-                            : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                            ? "border-[var(--edge)] bg-[var(--mint-bg)] text-[var(--mint-ink)]"
+                            : "border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
                         }`}
                       >
                         {saved ? "Saved" : "Save"}
@@ -411,16 +411,16 @@ export default function CareerHubPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--text)]">
+                      <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-0.5 text-[12px] font-bold text-[var(--text)]">
                         {vacancy.type}
                       </span>
                       {vacancy.field && (
-                        <span className="rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--text-muted)]">
+                        <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-0.5 text-[12px] font-medium text-[var(--text-muted)]">
                           {vacancy.field}
                         </span>
                       )}
                       {trackedApp && (
-                        <span className="rounded-[999px] border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 font-mono text-[12px] text-[var(--text)]">
+                        <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] px-3 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
                           {APPLICATION_STATUS_LABELS[trackedApp.status]}
                         </span>
                       )}
@@ -430,7 +430,7 @@ export default function CareerHubPage() {
                       <DeadlineBadge deadline={vacancy.deadline} />
                       <Link
                         href={`/career-hub/${vacancy.id}`}
-                        className="inline-flex min-h-[44px] items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                        className="inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                       >
                         View details
                       </Link>
@@ -462,7 +462,7 @@ export default function CareerHubPage() {
                     required
                     value={extTitle}
                     onChange={(e) => setExtTitle(e.target.value)}
-                    className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -477,7 +477,7 @@ export default function CareerHubPage() {
                     required
                     value={extCompany}
                     onChange={(e) => setExtCompany(e.target.value)}
-                    className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -493,7 +493,7 @@ export default function CareerHubPage() {
                     onChange={(e) =>
                       setExtStatus(e.target.value as ApplicationStatusValue)
                     }
-                    className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   >
                     {APPLICATION_STATUS_VALUES.map((st) => (
                       <option key={st} value={st}>
@@ -515,7 +515,7 @@ export default function CareerHubPage() {
                     value={extUrl}
                     onChange={(e) => setExtUrl(e.target.value)}
                     placeholder="https://"
-                    className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -527,7 +527,7 @@ export default function CareerHubPage() {
                     value={extNote}
                     onChange={(e) => setExtNote(e.target.value)}
                     placeholder="Contact person, documents sent…"
-                    className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   />
                 </div>
               </div>
@@ -583,7 +583,7 @@ export default function CareerHubPage() {
                           e.target.value as ApplicationStatusValue,
                         )
                       }
-                      className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[16px]"
+                      className="min-h-[44px] flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                     >
                       {APPLICATION_STATUS_VALUES.map((st) => (
                         <option key={st} value={st}>
@@ -610,7 +610,7 @@ export default function CareerHubPage() {
                             [app.id]: e.target.value,
                           }))
                         }
-                        className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[14px]"
+                        className="min-h-[44px] flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px]"
                       />
                       <Button
                         type="button"

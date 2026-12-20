@@ -182,7 +182,7 @@ export default function GpaPage() {
           <select
             value={scaleId}
             onChange={(e) => setScaleId(e.target.value as GpaScaleId)}
-            className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+            className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
           >
             {Object.values(GPA_SCALES).map((s) => (
               <option key={s.id} value={s.id}>
@@ -235,7 +235,7 @@ export default function GpaPage() {
           </Card>
 
           {isExample && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[14px] text-[var(--text-muted)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 py-3 text-[14px] text-[var(--text-muted)]">
               <span>Example data loaded. Edit any course or clear it to start fresh.</span>
               <Button variant="secondary" type="button" onClick={clearExample}>
                 Clear example
@@ -276,7 +276,7 @@ export default function GpaPage() {
                   {sem.courses.map((course) => (
                     <div
                       key={course.id}
-                      className="grid grid-cols-1 gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-2.5 sm:grid-cols-[1fr_88px_110px_auto_auto] sm:items-center"
+                      className="grid grid-cols-1 gap-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-2.5 sm:grid-cols-[1fr_88px_110px_auto_auto] sm:items-center"
                     >
                       <input
                         value={course.name}
@@ -286,7 +286,7 @@ export default function GpaPage() {
                         placeholder="Course name"
                         aria-label="Course name"
                         maxLength={80}
-                        className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[15px] text-[var(--text)] placeholder:text-[var(--text-muted)]"
+                        className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 text-[15px] text-[var(--text)] placeholder:text-[var(--text-muted)]"
                       />
                       <input
                         type="number"
@@ -299,7 +299,7 @@ export default function GpaPage() {
                           })
                         }
                         aria-label="Credits"
-                        className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-[15px] text-[var(--text)]"
+                        className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 font-mono text-[15px] text-[var(--text)]"
                       />
                       {scale.pct ? (
                         <input
@@ -313,7 +313,7 @@ export default function GpaPage() {
                           }
                           placeholder="%"
                           aria-label="Mark percent"
-                          className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-[15px] text-[var(--text)]"
+                          className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 font-mono text-[15px] text-[var(--text)]"
                         />
                       ) : (
                         <select
@@ -322,7 +322,7 @@ export default function GpaPage() {
                             updateCourse(sem.id, course.id, { grade: e.target.value })
                           }
                           aria-label="Grade"
-                          className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-[15px] text-[var(--text)]"
+                          className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 font-mono text-[15px] text-[var(--text)]"
                         >
                           <option value="">–</option>
                           {(scale.grades ?? []).map(([g]) => (
@@ -391,7 +391,7 @@ export default function GpaPage() {
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
                   placeholder={scale.pct ? "70" : (scale.max * 0.85).toFixed(2)}
-                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
+                  className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -405,7 +405,7 @@ export default function GpaPage() {
                   value={remainingCredits}
                   onChange={(e) => setRemainingCredits(e.target.value)}
                   placeholder="60"
-                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
+                  className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
                 />
               </label>
             </div>
@@ -470,7 +470,7 @@ export default function GpaPage() {
                 {scale.grades.map(([g, pts]) => (
                   <div
                     key={g}
-                    className="flex items-center justify-between rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1.5 font-mono text-[13px]"
+                    className="flex items-center justify-between rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1.5 font-mono text-[13px]"
                   >
                     <span className="font-semibold text-[var(--text)]">{g}</span>
                     <span className="text-[var(--text-muted)]">{pts}</span>

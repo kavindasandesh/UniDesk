@@ -149,7 +149,7 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/career-hub"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[8px] bg-[var(--accent)] px-5 py-2.5 text-[16px] font-semibold text-[var(--on-accent)] no-underline transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] px-5 py-2.5 text-[15px] font-bold text-[var(--on-accent-fill)] no-underline transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
           >
             Browse Career Hub
           </Link>
@@ -160,7 +160,7 @@ export default function DashboardPage() {
         <section aria-labelledby="profile-setup-heading">
           <Card className="flex flex-col gap-5 p-6">
             <div className="flex flex-col gap-1">
-              <span className="w-fit rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-0.5 font-mono text-[12px] text-[var(--text-muted)]">
+              <span className="w-fit rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] px-3 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
                 First time
               </span>
               <h2
@@ -188,7 +188,7 @@ export default function DashboardPage() {
                 <div
                   role="radiogroup"
                   aria-labelledby="iam-label"
-                  className="flex flex-wrap gap-1.5 rounded-[999px] border border-[var(--border)] bg-[var(--bg)] p-1.5"
+                  className="flex flex-wrap gap-1.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-1.5"
                 >
                   {ROLE_OPTIONS.map((option) => {
                     const selected = role === option;
@@ -199,9 +199,9 @@ export default function DashboardPage() {
                         role="radio"
                         aria-checked={selected}
                         onClick={() => setRole(option)}
-                        className={`min-h-[44px] rounded-[999px] px-4 py-2 text-[14px] font-medium cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                        className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
                           selected
-                            ? "bg-[var(--text)] text-[var(--bg)] font-semibold"
+                            ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)] border border-[var(--edge)]"
                             : "text-[var(--text-muted)] hover:text-[var(--text)]"
                         }`}
                       >
@@ -224,7 +224,7 @@ export default function DashboardPage() {
                     id="setup-university"
                     value={university}
                     onChange={(event) => setUniversity(event.target.value)}
-                    className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                    className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                   >
                     <option value="">Choose your university or institute</option>
                     {UNIVERSITIES.map((uni) => (
@@ -247,7 +247,7 @@ export default function DashboardPage() {
                     type="text"
                     value={country}
                     onChange={(event) => setCountry(event.target.value)}
-                    className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                    className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                   />
                 </div>
               </div>
@@ -264,7 +264,7 @@ export default function DashboardPage() {
                     id="setup-faculty"
                     value={faculty}
                     onChange={(event) => setFaculty(event.target.value)}
-                    className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                    className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                   >
                     <option value="">Choose your faculty</option>
                     {FACULTIES.map((item) => (
@@ -286,7 +286,7 @@ export default function DashboardPage() {
                     id="setup-academic-year"
                     value={academicYear}
                     onChange={(event) => setAcademicYear(event.target.value)}
-                    className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                    className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                   >
                     <option value="">Select</option>
                     {ACADEMIC_YEARS.map((year) => (
@@ -317,7 +317,7 @@ export default function DashboardPage() {
             <h2 className="text-[16px] font-semibold text-[var(--text)]">
               Saved Vacancies
             </h2>
-            <span className="rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[12px] text-[var(--text-muted)]">
+            <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[var(--text-muted)]">
               {openVacancies.length} open
             </span>
           </div>
@@ -347,7 +347,7 @@ export default function DashboardPage() {
             <h2 className="text-[16px] font-semibold text-[var(--text)]">
               Application summary
             </h2>
-            <span className="rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[12px] text-[var(--text)]">
+            <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--mint-bg)] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[var(--mint-ink)]">
               {trackedCount} tracked
             </span>
           </div>
@@ -361,7 +361,7 @@ export default function DashboardPage() {
             className="h-2 w-full overflow-hidden rounded-[999px] bg-[var(--surface-2)]"
           >
             <div
-              className="h-full rounded-[999px] bg-[var(--accent)] transition-[width] duration-200"
+              className="h-full rounded-full bg-[var(--accent-fill)] transition-[width] duration-200"
               style={{ width: `${progressRatio}%` }}
             />
           </div>
@@ -370,7 +370,7 @@ export default function DashboardPage() {
             {APPLICATION_STATUS_VALUES.map((status) => (
               <div
                 key={status}
-                className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2 py-2 text-center"
+                className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2 py-2 text-center"
               >
                 <dt className="text-[12px] text-[var(--text-muted)]">
                   {APPLICATION_STATUS_LABELS[status]}
@@ -425,7 +425,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/career-hub"
-              className="inline-flex min-h-[44px] items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+              className="inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
             >
               All vacancies
             </Link>
@@ -442,7 +442,7 @@ export default function DashboardPage() {
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] font-mono text-[12px] font-semibold text-[var(--text)]"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] font-mono text-[12px] font-bold text-[var(--accent-text)]"
                     >
                       {getCompanyInitials(vacancy.company)}
                     </span>
@@ -461,14 +461,14 @@ export default function DashboardPage() {
 
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                     {saved && (
-                      <span className="rounded-[999px] border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 font-mono text-[12px] text-[var(--text)]">
+                      <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--mint-bg)] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[var(--mint-ink)]">
                         Saved
                       </span>
                     )}
                     <DeadlineBadge deadline={vacancy.deadline} />
                     <Link
                       href={`/career-hub/${vacancy.id}`}
-                      className="inline-flex min-h-[44px] items-center rounded-[8px] px-3 text-[14px] font-medium text-[var(--text)] underline underline-offset-4 hover:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                      className="inline-flex min-h-[44px] items-center rounded-full px-3 text-[14px] font-bold text-[var(--accent-text)] underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                     >
                       Open
                     </Link>

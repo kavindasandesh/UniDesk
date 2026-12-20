@@ -265,7 +265,7 @@ export function ResourcesWorkspace({
           onClick={() => setActiveTab("components")}
           className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
             activeTab === "components"
-              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)] font-semibold"
               : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
           }`}
         >
@@ -278,7 +278,7 @@ export function ResourcesWorkspace({
           onClick={() => setActiveTab("digital")}
           className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
             activeTab === "digital"
-              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold"
+              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)] font-semibold"
               : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
           }`}
         >
@@ -290,7 +290,7 @@ export function ResourcesWorkspace({
       {notice && (
         <div
           role="status"
-          className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-[14px] text-[var(--accent)]"
+          className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-3 text-[14px] text-[var(--accent)]"
         >
           {notice}
         </div>
@@ -304,7 +304,7 @@ export function ResourcesWorkspace({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Item title (e.g. Arduino Mega + Sensor Kit)"
               required
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             />
             <select
               value={mode}
@@ -312,7 +312,7 @@ export function ResourcesWorkspace({
                 setMode(e.target.value as "sell" | "lend" | "exchange" | "free")
               }
               aria-label="Listing mode"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             >
               {Object.entries(MODE_LABELS).map(([k, label]) => (
                 <option key={k} value={k}>
@@ -324,7 +324,7 @@ export function ResourcesWorkspace({
               value={condition}
               onChange={(e) => setCondition(e.target.value as ResourceCondition)}
               aria-label="Condition"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             >
               {RESOURCE_CONDITIONS.map((c) => (
                 <option key={c} value={c}>
@@ -340,14 +340,14 @@ export function ResourcesWorkspace({
                 onChange={(e) => setPriceLkr(e.target.value)}
                 placeholder="Price (LKR)"
                 aria-label="Price LKR"
-                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
               />
             ) : (
               <input
                 value={university}
                 onChange={(e) => setUniversity(e.target.value)}
                 placeholder="University / Campus"
-                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               />
             )}
             <textarea
@@ -355,7 +355,7 @@ export function ResourcesWorkspace({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Details, pickup location, or swap preferences"
               rows={2}
-              className="sm:col-span-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
+              className="sm:col-span-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
             />
             <div>
               <Button type="submit" loading={busy}>
@@ -376,13 +376,13 @@ export function ResourcesWorkspace({
                   onChange={(e) => setSrTitle(e.target.value)}
                   placeholder="Title (e.g. ME3021 Fluid Mechanics Notes 2025)"
                   required
-                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)] sm:col-span-2"
+                  className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)] sm:col-span-2"
                 />
                 <select
                   value={srCategory}
                   onChange={(e) => setSrCategory(e.target.value)}
                   aria-label="Study resource category"
-                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                  className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
                 >
                   {RESOURCE_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -394,13 +394,13 @@ export function ResourcesWorkspace({
                   value={srSubject}
                   onChange={(e) => setSrSubject(e.target.value)}
                   placeholder="Subject / module code"
-                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                  className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
                 />
                 <input
                   value={srUniversity}
                   onChange={(e) => setSrUniversity(e.target.value)}
                   placeholder="University (optional)"
-                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                  className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
                 />
                 <input
                   type="url"
@@ -408,14 +408,14 @@ export function ResourcesWorkspace({
                   onChange={(e) => setSrUrl(e.target.value)}
                   placeholder="https://drive.google.com/… (link to file)"
                   required
-                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                  className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
                 />
                 <textarea
                   value={srDescription}
                   onChange={(e) => setSrDescription(e.target.value)}
                   placeholder="What it covers, semester/year..."
                   rows={2}
-                  className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)] sm:col-span-2"
+                  className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)] sm:col-span-2"
                 />
                 <div className="sm:col-span-2">
                   <Button type="submit" loading={busy}>
@@ -433,13 +433,13 @@ export function ResourcesWorkspace({
               onChange={(e) => setStudyQuery(e.target.value)}
               placeholder="Search notes, past papers, subjects…"
               aria-label="Search study resources"
-              className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 text-[15px] text-[var(--text)]"
             />
             <select
               value={studyCategory}
               onChange={(e) => setStudyCategory(e.target.value)}
               aria-label="Filter study resources by category"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
             >
               <option value="all">All categories</option>
               {RESOURCE_CATEGORIES.map((c) => (
@@ -528,7 +528,7 @@ export function ResourcesWorkspace({
             onClick={() => setModeFilter("all")}
             className={`min-h-[44px] rounded-full border px-4 text-[13px] font-medium ${
               modeFilter === "all"
-                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
             }`}
           >
@@ -541,7 +541,7 @@ export function ResourcesWorkspace({
               onClick={() => setModeFilter(k)}
               className={`min-h-[44px] rounded-full border px-4 text-[13px] font-medium ${
                 modeFilter === k
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                  ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                   : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
               }`}
             >
@@ -556,7 +556,7 @@ export function ResourcesWorkspace({
             value={conditionFilter}
             onChange={(e) => setConditionFilter(e.target.value)}
             aria-label="Filter by condition"
-            className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+            className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
           >
             <option value="all">All conditions</option>
             {RESOURCE_CONDITIONS.map((c) => (
@@ -614,7 +614,7 @@ export function ResourcesWorkspace({
                       }))
                     }
                     placeholder="Message owner to borrow/claim..."
-                    className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                    className="min-h-[44px] flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                   />
                   <Button
                     type="button"
@@ -653,7 +653,7 @@ export function ResourcesWorkspace({
             {initialIncoming.map((req) => (
               <div
                 key={req.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3"
               >
                 <div>
                   <div className="text-[14px] font-medium text-[var(--text)]">
@@ -697,7 +697,7 @@ export function ResourcesWorkspace({
             {initialMyRequests.map((req) => (
               <div
                 key={req.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3"
               >
                 <div>
                   <div className="text-[14px] font-medium text-[var(--text)]">

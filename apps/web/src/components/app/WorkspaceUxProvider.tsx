@@ -355,11 +355,11 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
             if (e.target === e.currentTarget) closeCreateModal();
           }}
         >
-          <div className="w-full max-w-lg rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-center justify-between gap-3">
               <h2
                 id="create-new-dialog-title"
-                className="text-[20px] font-bold text-[var(--text)]"
+                className="text-[20px] font-extrabold text-[var(--text)]"
               >
                 Create New
               </h2>
@@ -367,7 +367,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label="Close create dialog"
                 onClick={closeCreateModal}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
               >
                 <span aria-hidden="true">✕</span>
               </button>
@@ -382,17 +382,17 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
                     closeCreateModal();
                     router.push(item.href);
                   }}
-                  className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-left transition-colors hover:border-[var(--accent)] hover:bg-[#252832] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[16px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-3 text-left transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
                   <div>
-                    <p className="text-[15px] font-semibold text-[var(--text)]">
+                    <p className="text-[15px] font-bold text-[var(--text)]">
                       {item.title}
                     </p>
                     <p className="text-[13px] text-[var(--text-muted)]">
                       {item.desc}
                     </p>
                   </div>
-                  <span aria-hidden="true" className="text-[var(--accent)]">
+                  <span aria-hidden="true" className="font-bold text-[var(--accent-text)]">
                     →
                   </span>
                 </button>
@@ -413,12 +413,12 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
             if (e.target === e.currentTarget) closeReportModal();
           }}
         >
-          <div className="w-full max-w-md rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
                   id="report-dialog-title"
-                  className="text-[20px] font-bold text-[var(--text)]"
+                  className="text-[20px] font-extrabold text-[var(--text)]"
                 >
                   Report this {reportModal.targetType}
                 </h2>
@@ -431,7 +431,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label="Close report dialog"
                 onClick={closeReportModal}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
               >
                 <span aria-hidden="true">✕</span>
               </button>
@@ -441,7 +441,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
               <div>
                 <label
                   htmlFor="report-reason"
-                  className="block text-[14px] font-medium text-[var(--text)]"
+                  className="block text-[14px] font-bold text-[var(--text)]"
                 >
                   Reason
                 </label>
@@ -450,7 +450,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
                   autoFocus
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="mt-1.5 min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
                   {REPORT_REASONS.map((r) => (
                     <option key={r} value={r}>
@@ -463,7 +463,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
               <div>
                 <label
                   htmlFor="report-details"
-                  className="block text-[14px] font-medium text-[var(--text)]"
+                  className="block text-[14px] font-bold text-[var(--text)]"
                 >
                   Details (optional)
                 </label>
@@ -474,7 +474,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
                   value={reportDetails}
                   onChange={(e) => setReportDetails(e.target.value)}
                   placeholder="Tell administrators what is wrong..."
-                  className="mt-1.5 w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="mt-1.5 w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 />
               </div>
 
@@ -502,15 +502,15 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
             if (e.target === e.currentTarget) closeSoonModal();
           }}
         >
-          <div className="w-full max-w-md rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[12px] text-[var(--accent)]">
+                <span className="inline-flex rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] px-3 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
                   Coming soon
                 </span>
                 <h2
                   id="soon-dialog-title"
-                  className="mt-2 text-[20px] font-bold text-[var(--text)]"
+                  className="mt-2 text-[20px] font-extrabold text-[var(--text)]"
                 >
                   {SOON_FEATURES[soonKey].title}
                 </h2>
@@ -519,7 +519,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label="Close coming soon dialog"
                 onClick={closeSoonModal}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
               >
                 <span aria-hidden="true">✕</span>
               </button>
@@ -557,11 +557,11 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
           aria-labelledby="copy-fallback-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
-          <div className="w-full max-w-md rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <h2
                 id="copy-fallback-title"
-                className="text-[18px] font-bold text-[var(--text)]"
+                className="text-[18px] font-extrabold text-[var(--text)]"
               >
                 Copy This Text
               </h2>
@@ -569,7 +569,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label="Close copy dialog"
                 onClick={() => setCopyFallbackText(null)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--mint-bg)]"
               >
                 ✕
               </button>
@@ -580,7 +580,7 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
               value={copyFallbackText}
               onFocus={(e) => e.currentTarget.select()}
               autoFocus
-              className="mt-3 w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 font-mono text-[14px] text-[var(--text)]"
+              className="mt-3 w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3 font-mono text-[14px] text-[var(--text)]"
             />
             <p className="mt-2 text-[13px] text-[var(--text-muted)]">
               Clipboard access was blocked. Select the text above and copy it.
@@ -598,10 +598,10 @@ export function WorkspaceUxProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.kind === "error" ? "alert" : "status"}
-            className={`pointer-events-auto rounded-[12px] border px-4 py-2.5 text-[14px] font-medium shadow-xl ${
+            className={`pointer-events-auto rounded-full border-[1.5px] px-5 py-2.5 text-[14px] font-bold shadow-xl ${
               t.kind === "error"
-                ? "border-[var(--danger)] bg-[#281416] text-[var(--danger-text)]"
-                : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
+                ? "border-[var(--danger)] bg-[var(--danger-bg)] text-[var(--danger-text)]"
+                : "border-[var(--edge)] bg-[var(--surface)] text-[var(--text)]"
             }`}
           >
             {t.message}

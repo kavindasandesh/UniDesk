@@ -51,7 +51,7 @@ export default function VacancyDetailPage({
       <div>
         <Link
           href="/career-hub"
-          className="inline-flex min-h-[44px] items-center rounded-[8px] px-2 text-[14px] font-medium text-[var(--text)] underline underline-offset-4 hover:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          className="inline-flex min-h-[44px] items-center rounded-full px-2 text-[14px] font-bold text-[var(--accent-text)] underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         >
           ← Back to Career Hub
         </Link>
@@ -62,7 +62,7 @@ export default function VacancyDetailPage({
           <div className="flex items-start gap-4">
             <span
               aria-hidden="true"
-              className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] font-mono text-[16px] font-semibold text-[var(--text)]"
+              className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] font-mono text-[16px] font-bold text-[var(--accent-text)]"
             >
               {getCompanyInitials(vacancy.company)}
             </span>
@@ -76,11 +76,11 @@ export default function VacancyDetailPage({
                 {vacancy.location ? ` · ${vacancy.location}` : ""}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-[12px] font-medium text-[var(--text)]">
+                <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1 text-[12px] font-bold text-[var(--text)]">
                   {vacancy.type}
                 </span>
                 {vacancy.field && (
-                  <span className="rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-muted)]">
+                  <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-muted)]">
                     {vacancy.field}
                   </span>
                 )}
@@ -103,14 +103,14 @@ export default function VacancyDetailPage({
               href={vacancy.applyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[8px] bg-[var(--accent)] px-5 py-2.5 text-[16px] font-semibold text-[var(--on-accent)] no-underline transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] px-5 py-2.5 text-[15px] font-bold text-[var(--on-accent-fill)] no-underline transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
             >
               Apply on official site
             </a>
           </div>
         </div>
 
-        <dl className="grid grid-cols-1 gap-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-4 sm:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-4 rounded-[16px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-4 sm:grid-cols-3">
           <div>
             <dt className="text-[12px] font-medium text-[var(--text-muted)]">
               Closing date
@@ -194,7 +194,7 @@ export default function VacancyDetailPage({
                       event.target.value as ApplicationStatusValue,
                     )
                   }
-                  className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
                   {APPLICATION_STATUS_VALUES.map((status) => (
                     <option key={status} value={status}>

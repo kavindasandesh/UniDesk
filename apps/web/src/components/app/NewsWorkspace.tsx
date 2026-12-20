@@ -171,7 +171,7 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
           onClick={() => setActiveSection("all")}
           className={`min-h-[44px] rounded-[8px] border px-3 text-[13px] font-medium ${
             activeSection === "all"
-              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
               : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
           }`}
         >
@@ -186,7 +186,7 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
             onClick={() => setActiveSection(tab.id)}
             className={`min-h-[44px] rounded-[8px] border px-3 text-[13px] font-medium ${
               activeSection === tab.id
-                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
             }`}
           >
@@ -204,7 +204,7 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Headline"
                 required
-                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               />
               <select
                 value={section}
@@ -212,7 +212,7 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
                   setSection(e.target.value as "news" | "community" | "edu")
                 }
                 aria-label="News section"
-                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               >
                 <option value="news">University News</option>
                 <option value="community">Community</option>
@@ -221,7 +221,7 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               >
                 {NEWS_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -234,13 +234,13 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Short summary (optional)"
-              className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             />
             <input
               value={university}
               onChange={(e) => setUniversity(e.target.value)}
               placeholder="University (optional)"
-              className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             />
             <textarea
               value={body}
@@ -248,7 +248,7 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
               placeholder="Write your update..."
               rows={4}
               required
-              className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
+              className="w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
             />
             <Button type="submit" loading={busy}>
               Publish Post
@@ -364,7 +364,7 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
                       }))
                     }
                     placeholder="Write a comment..."
-                    className="min-h-[44px] flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                    className="min-h-[44px] flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                   />
                   <Button
                     type="button"
