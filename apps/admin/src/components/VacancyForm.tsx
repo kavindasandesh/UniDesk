@@ -109,7 +109,11 @@ export function VacancyForm({
 
       <fieldset className="vacancy-logo-field">
         <legend>Company logo</legend>
+        <label htmlFor="vacancy-logo-input">
+          Vacancy logo (PNG, JPG, or WebP, max 1 MB)
+        </label>
         <input
+          id="vacancy-logo-input"
           type="file"
           accept="image/png,image/jpeg,image/webp"
           onChange={(event) => {
