@@ -479,7 +479,7 @@ export function LandingExperience({
               type="button"
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:bg-[var(--mint-bg)] cursor-pointer"
+              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:bg-[var(--soft)] cursor-pointer"
             >
               {theme === "dark" ? (
                 <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
@@ -495,7 +495,7 @@ export function LandingExperience({
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="inline-flex min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--accent-fill,var(--accent))] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
               >
                 Dashboard
               </Link>
@@ -503,13 +503,13 @@ export function LandingExperience({
               <>
                 <Link
                   href="/login"
-                  className="hidden min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 text-[14.5px] font-bold text-[var(--text)] no-underline hover:bg-[var(--mint-bg)] sm:inline-flex"
+                  className="hidden min-h-[42px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--surface)] px-4 text-[14.5px] font-bold text-[var(--text)] no-underline hover:bg-[var(--soft)] sm:inline-flex"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--accent-fill,var(--accent))] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
                 >
                   Get started
                 </Link>
@@ -684,25 +684,25 @@ export function LandingExperience({
 
       {/* Count-up Stats Strip */}
       <section className="mx-auto mt-6 grid max-w-[1200px] grid-cols-2 gap-3 px-4 sm:grid-cols-5 sm:px-6">
-        <div className="rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
+        <div className="rounded-[20px] border border-[var(--line2)] bg-[var(--surface)] p-4">
           <b className="block text-[28px] font-extrabold leading-tight">
             <CountUpNumber target={stateUniCount} />
           </b>
           <span className="text-[13px] font-semibold text-[var(--text-muted)]">state universities</span>
         </div>
-        <div className="rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
+        <div className="rounded-[20px] border border-[var(--line2)] bg-[var(--surface)] p-4">
           <b className="block text-[28px] font-extrabold leading-tight">
             <CountUpNumber target={SL_INSTITUTIONS.length} suffix="+" />
           </b>
           <span className="text-[13px] font-semibold text-[var(--text-muted)]">campuses &amp; institutes</span>
         </div>
-        <div className="rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
+        <div className="rounded-[20px] border border-[var(--line2)] bg-[var(--surface)] p-4">
           <b className="block text-[28px] font-extrabold leading-tight">
             <CountUpNumber target={SL_DISTRICTS.length} />
           </b>
           <span className="text-[13px] font-semibold text-[var(--text-muted)]">districts covered</span>
         </div>
-        <div className="rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
+        <div className="rounded-[20px] border border-[var(--line2)] bg-[var(--surface)] p-4">
           <b className="block text-[28px] font-extrabold leading-tight">
             <CountUpNumber target={12} />
           </b>
@@ -712,7 +712,7 @@ export function LandingExperience({
               : "tools in one app"}
           </span>
         </div>
-        <div className="col-span-2 rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] p-4 text-[var(--on-accent-fill,var(--on-accent))] sm:col-span-1">
+        <div className="col-span-2 rounded-[20px] border border-[var(--line2)] bg-[var(--accent-fill,var(--accent))] p-4 text-[var(--on-accent-fill,var(--on-accent))] sm:col-span-1">
           <b className="block text-[28px] font-extrabold leading-tight">Free</b>
           <span className="text-[13px] font-bold">to join</span>
         </div>
@@ -746,7 +746,7 @@ export function LandingExperience({
                       : "border-transparent bg-[var(--surface-2)] hover:border-[var(--border)]"
                   }`}
                 >
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-[var(--edge)] text-[14px] font-extrabold ${f.badgeColor}`}>
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] border border-[var(--line2)] text-[14px] font-extrabold ${f.badgeColor}`}>
                     {idx + 1}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -761,7 +761,7 @@ export function LandingExperience({
             })}
           </div>
 
-          <div className="overflow-hidden rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)]">
+          <div className="overflow-hidden rounded-[24px] border border-[var(--line2)] bg-[var(--surface)]">
             {currentFeat.img && (
               <div className="relative h-56 border-b-[1.5px] border-[var(--edge)] sm:h-64">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -790,7 +790,7 @@ export function LandingExperience({
               </ul>
               <Link
                 href={currentFeat.ctaHref}
-                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-6 text-[15px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--accent-fill,var(--accent))] px-6 text-[15px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
               >
                 {currentFeat.ctaLabel} →
               </Link>
@@ -801,7 +801,7 @@ export function LandingExperience({
 
       {/* Scan it now, sign up later (Split photo section with lab-coats.jpg) */}
       <section className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6">
-        <div className="grid items-center gap-8 rounded-[28px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-6 sm:p-10 lg:grid-cols-2">
+        <div className="grid items-center gap-8 rounded-[28px] border border-[var(--line2)] bg-[var(--surface-2)] p-6 sm:p-10 lg:grid-cols-2">
           <div>
             <span className="inline-flex rounded-full border-[1.5px] border-[#101010] bg-[var(--sun)] px-3.5 py-1 text-[12.5px] font-extrabold text-[#101010]">
               No sign-up needed
@@ -815,20 +815,20 @@ export function LandingExperience({
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/pdf-tools"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
               >
                 Open the scanner
               </Link>
               <Link
                 href="/resources"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-5 text-[15px] font-bold text-[var(--text)] no-underline hover:bg-[var(--mint-bg)]"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--surface)] px-5 text-[15px] font-bold text-[var(--text)] no-underline hover:bg-[var(--soft)]"
               >
                 Browse lab gear
               </Link>
             </div>
           </div>
 
-          <figure className="relative overflow-hidden rounded-[22px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)]">
+          <figure className="relative overflow-hidden rounded-[22px] border border-[var(--line2)] bg-[var(--surface)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/lab-coats.jpg"
@@ -878,8 +878,8 @@ export function LandingExperience({
             },
           ].map((step, i) => (
             <div key={step.title} className={`ud-deck ${step.variant}`}>
-              <div className="h-full rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6">
-                <b className="mb-3 inline-grid h-10 w-10 place-items-center rounded-[12px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] text-[17px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))]">
+              <div className="h-full rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6">
+                <b className="mb-3 inline-grid h-10 w-10 place-items-center rounded-[12px] border border-[var(--line2)] bg-[var(--accent-fill,var(--accent))] text-[17px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))]">
                   {i + 1}
                 </b>
                 <h3 className="text-[18px] font-extrabold">{step.title}</h3>
@@ -895,7 +895,7 @@ export function LandingExperience({
         <section className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-2">
             {topVacancies.length > 0 && (
-              <div className="rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6">
+              <div className="rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6">
                 <div className="mb-4 flex items-center justify-between gap-2">
                   <h2 className="text-[20px] font-extrabold">Latest Career Hub roles</h2>
                   <Link href="/career-hub" className="text-[14px] font-extrabold text-[var(--accent-text)] no-underline hover:underline">
@@ -925,7 +925,7 @@ export function LandingExperience({
             )}
 
             {topEvents.length > 0 && (
-              <div className="rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6">
+              <div className="rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6">
                 <div className="mb-4 flex items-center justify-between gap-2">
                   <h2 className="text-[20px] font-extrabold">Upcoming campus events</h2>
                   <Link href="/events" className="text-[14px] font-extrabold text-[var(--accent-text)] no-underline hover:underline">
@@ -1019,7 +1019,7 @@ export function LandingExperience({
               {[...row, ...row].map((u, idx) => (
                 <span
                   key={`${u.name}-${idx}`}
-                  className="inline-flex items-center gap-2.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3.5 py-1.5 text-[13.5px] font-bold whitespace-nowrap"
+                  className="inline-flex items-center gap-2.5 rounded-full border border-[var(--line2)] bg-[var(--surface)] px-3.5 py-1.5 text-[13.5px] font-bold whitespace-nowrap"
                 >
                   <span
                     className={`grid h-7 w-7 place-items-center rounded-full text-[10px] font-extrabold ${
@@ -1043,7 +1043,7 @@ export function LandingExperience({
             onChange={(e) => setUniQuery(e.target.value)}
             placeholder="Find your university or institute"
             aria-label="Find your university or institute"
-            className="min-h-[44px] w-full rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 text-[15px] font-semibold sm:max-w-[340px]"
+            className="min-h-[44px] w-full rounded-full border border-[var(--line2)] bg-[var(--surface)] px-4 text-[15px] font-semibold sm:max-w-[340px]"
           />
           <div className="flex flex-wrap gap-2">
             {(
@@ -1078,7 +1078,7 @@ export function LandingExperience({
           {filteredUnis.slice(0, 16).map((u, idx) => (
             <div
               key={u.name}
-              className="flex items-center gap-3 rounded-[18px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-3.5"
+              className="flex items-center gap-3 rounded-[18px] border border-[var(--line2)] bg-[var(--surface)] p-3.5"
             >
               <span
                 className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-[11px] font-extrabold ${
@@ -1100,7 +1100,7 @@ export function LandingExperience({
           <div className="mt-4">
             <Link
               href="/universities"
-              className="inline-flex min-h-[40px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 text-[14px] font-bold text-[var(--text)] no-underline hover:bg-[var(--mint-bg)]"
+              className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--line2)] bg-[var(--surface)] px-4 text-[14px] font-bold text-[var(--text)] no-underline hover:bg-[var(--soft)]"
             >
               Browse all {filteredUnis.length} institutions →
             </Link>
@@ -1117,7 +1117,7 @@ export function LandingExperience({
           {FAQ_ITEMS.map((item) => (
             <details
               key={item.q}
-              className="rounded-[18px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4"
+              className="rounded-[18px] border border-[var(--line2)] bg-[var(--surface)] p-4"
             >
               <summary className="cursor-pointer list-none text-[16px] font-extrabold">
                 {item.q}
@@ -1130,7 +1130,7 @@ export function LandingExperience({
 
       {/* Final Photo CTA Band */}
       <section className="mx-auto mt-8 max-w-[1200px] px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-[28px] border-[1.5px] border-[var(--edge)] bg-[#101014] px-6 py-14 text-center text-white sm:px-12">
+        <div className="relative overflow-hidden rounded-[28px] border border-[var(--line2)] bg-[#101014] px-6 py-14 text-center text-white sm:px-12">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/graduation.jpg"

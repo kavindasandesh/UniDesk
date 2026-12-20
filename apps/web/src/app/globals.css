@@ -150,7 +150,7 @@ html[data-theme="dark"] {
   --danger-text: #FF8A80;
   --danger-bg: #3A1A17;
   --warning: #F5B970;
-  --focus: #B8F01E;
+  --focus: #A9B0FF;
   --surface-hover: #2B2C31;
 }
 
@@ -166,26 +166,6 @@ body {
   letter-spacing: -0.005em;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-}
-
-/* CalmCove pastel hill backdrop */
-body::before {
-  content: "";
-  position: fixed;
-  inset: auto 0 0 0;
-  height: 46vh;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.9;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cpath d='M0 170C120 120 260 150 330 250S380 400 380 400H0z' fill='%23C4DFBD' opacity='.55'/%3E%3Cpath d='M900 400c20-120 120-210 300-230v230z' fill='%23F4B98E' opacity='.45'/%3E%3Cpath d='M300 400c60-90 220-120 360-70s200 70 280 70z' fill='%235BD1C1' opacity='.22'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;
-}
-
-html[data-theme="dark"] body::before {
-  opacity: 0.14;
-}
-
-body:has([data-auth-surface="dark"])::before {
-  display: none;
 }
 
 /* Match /login and /signup theme to UniDesk-standalone v17 Studio dark theme (keep image & UX unchanged) */

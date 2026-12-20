@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
-import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import { FormError } from "@unidesk/ui/FormError";
 import {
   addMilestoneAction,
@@ -443,31 +442,24 @@ export function ProjectsWorkspace({
 
   return (
     <div className="space-y-6">
-      <PageHeroBanner
-        image="/images/library.jpg"
-        kicker="Team workspace · Kanban · budgets · mentors"
-        titlePrefix="Project"
-        titleBold="Manager"
-        subtitle="Plan group and final-year projects together: tasks, budget, timeline and a mentor, in one place."
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={() => setJoinModalOpen(true)}
-              className="inline-flex h-[46px] items-center rounded-full border border-white/30 bg-white/15 px-5 text-[13.5px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25"
-            >
-              Join with code
-            </button>
-            <button
-              type="button"
-              onClick={openCreateProjectModal}
-              className="inline-flex h-[46px] items-center rounded-full bg-[var(--accent-fill)] px-5 text-[13.5px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95"
-            >
-              + New project
-            </button>
-          </>
-        }
-      />
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
+        <div>
+          <h1 className="text-[32px] font-normal leading-[1.08] tracking-[-0.04em] text-[var(--text)] sm:text-[40px]">
+            Projects
+          </h1>
+          <p className="mt-1.5 text-[14.5px] text-[var(--text-muted)]">
+            Plan group and final-year projects together: tasks, budget, timeline and a mentor, in one place.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" onClick={() => setJoinModalOpen(true)}>
+            Join with code
+          </Button>
+          <Button type="button" onClick={openCreateProjectModal}>
+            + New project
+          </Button>
+        </div>
+      </div>
 
       <FormError message={error} />
 
@@ -502,7 +494,7 @@ export function ProjectsWorkspace({
                 className={`min-h-[44px] rounded-full border-[1.5px] px-4 text-[14px] font-bold transition-colors ${
                   active?.id === p.id
                     ? "border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                    : "border-[var(--edge)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--mint-bg)]"
+                    : "border-[var(--edge)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--soft)]"
                 }`}
               >
                 {p.title}
@@ -513,7 +505,7 @@ export function ProjectsWorkspace({
           {active && (
             <div className="space-y-6">
               {/* 6-Tab Project Navigation + Status & Invite Utilities */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-3">
                 <div role="tablist" aria-label="Project sections" className="flex flex-wrap gap-1.5">
                   {(
                     [
@@ -535,7 +527,7 @@ export function ProjectsWorkspace({
                       className={`min-h-[44px] rounded-full px-4 text-[14px] font-bold transition-colors ${
                         activeTab === key
                           ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                          : "bg-[var(--surface-2)] text-[var(--text-muted)] hover:bg-[var(--mint-bg)] hover:text-[var(--text)]"
+                          : "bg-[var(--surface-2)] text-[var(--text-muted)] hover:bg-[var(--soft)] hover:text-[var(--text)]"
                       }`}
                     >
                       {label}
@@ -563,7 +555,7 @@ export function ProjectsWorkspace({
                           router.refresh();
                         }
                       }}
-                      className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--text)]"
+                      className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--text)]"
                     >
                       <option value="planning">Planning</option>
                       <option value="in_progress">In progress</option>
@@ -665,7 +657,7 @@ export function ProjectsWorkspace({
                         onChange={(e) => setTaskTitle(e.target.value)}
                         placeholder="New task title"
                         required
-                        className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                        className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                       />
                       <select
                         aria-label="Task priority"
@@ -673,7 +665,7 @@ export function ProjectsWorkspace({
                         onChange={(e) =>
                           setTaskPriority(e.target.value as "high" | "med" | "low")
                         }
-                        className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2 text-[14px] text-[var(--text)]"
+                        className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-2 text-[14px] text-[var(--text)]"
                       >
                         <option value="high">High</option>
                         <option value="med">Medium</option>
@@ -683,7 +675,7 @@ export function ProjectsWorkspace({
                         value={assigneeName}
                         onChange={(e) => setAssigneeName(e.target.value)}
                         placeholder="Assignee"
-                        className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                        className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                       />
                       <Button type="submit" loading={busy}>
                         Add
@@ -698,7 +690,7 @@ export function ProjectsWorkspace({
                       active.tasks.map((task) => (
                         <div
                           key={task.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2"
                         >
                           <div>
                             <div className="text-[14px] font-medium text-[var(--text)]">
@@ -719,7 +711,7 @@ export function ProjectsWorkspace({
                               )
                             }
                             aria-label={`Status for ${task.title}`}
-                            className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--text)] disabled:opacity-60"
+                            className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface)] px-2.5 text-[13px] text-[var(--text)] disabled:opacity-60"
                           >
                             {Object.entries(TASK_STATUS_LABELS).map(([k, label]) => (
                               <option key={k} value={k}>
@@ -751,7 +743,7 @@ export function ProjectsWorkspace({
                         onChange={(e) => setExpenseTitle(e.target.value)}
                         placeholder="Expense item"
                         required
-                        className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                        className="min-h-[44px] w-full rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <select
@@ -762,7 +754,7 @@ export function ProjectsWorkspace({
                               e.target.value as (typeof EXPENSE_CATEGORIES)[number],
                             )
                           }
-                          className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2 text-[14px] text-[var(--text)]"
+                          className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-2 text-[14px] text-[var(--text)]"
                         >
                           {EXPENSE_CATEGORIES.map((c) => (
                             <option key={c} value={c}>
@@ -777,7 +769,7 @@ export function ProjectsWorkspace({
                           onChange={(e) => setExpenseAmount(e.target.value)}
                           placeholder="LKR"
                           required
-                          className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                          className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
                         />
                       </div>
                       <Button type="submit" variant="secondary" loading={busy}>
@@ -790,7 +782,7 @@ export function ProjectsWorkspace({
                     {active.expenses.map((ex) => (
                       <div
                         key={ex.id}
-                        className="flex items-center justify-between rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2 text-[14px]"
+                        className="flex items-center justify-between rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2 text-[14px]"
                       >
                         <div>
                           <div className="text-[var(--text)]">{ex.title}</div>
@@ -825,14 +817,14 @@ export function ProjectsWorkspace({
                         onChange={(e) => setMsTitle(e.target.value)}
                         placeholder="Milestone title"
                         required
-                        className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                        className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                       />
                       <input
                         type="date"
                         value={msDue}
                         onChange={(e) => setMsDue(e.target.value)}
                         aria-label="Milestone due date"
-                        className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[13px] text-[var(--text)]"
+                        className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 font-mono text-[13px] text-[var(--text)]"
                       />
                       <Button type="submit" loading={busy}>
                         Add
@@ -854,7 +846,7 @@ export function ProjectsWorkspace({
                         return (
                           <div
                             key={ms.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2"
                           >
                             <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-[14px] text-[var(--text)]">
                               <input
@@ -883,7 +875,7 @@ export function ProjectsWorkspace({
                                 handleEditMilestoneDue(ms.id, e.target.value)
                               }
                               aria-label={`Due date for ${ms.title}`}
-                              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-2 font-mono text-[13px] text-[var(--text)] disabled:opacity-60"
+                              className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface)] px-2 font-mono text-[13px] text-[var(--text)] disabled:opacity-60"
                             />
                           </div>
                         );
@@ -905,7 +897,7 @@ export function ProjectsWorkspace({
                           onChange={(e) => setInviteIdentifier(e.target.value)}
                           placeholder="University ID or email"
                           required
-                          className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                          className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
                         />
                         <select
                           aria-label="Invite role"
@@ -913,7 +905,7 @@ export function ProjectsWorkspace({
                           onChange={(e) =>
                             setInviteRole(e.target.value as "mentor" | "lecturer")
                           }
-                          className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2 text-[14px] text-[var(--text)]"
+                          className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-2 text-[14px] text-[var(--text)]"
                         >
                           <option value="mentor">Mentor</option>
                           <option value="lecturer">Lecturer</option>
@@ -923,7 +915,7 @@ export function ProjectsWorkspace({
                         </Button>
                       </div>
                       {inviteLink && (
-                        <div className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-2.5 font-mono text-[12px] text-[var(--accent)] break-all">
+                        <div className="rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] p-2.5 font-mono text-[12px] text-[var(--accent)] break-all">
                           Single-use 7-day link: {inviteLink}
                         </div>
                       )}
@@ -934,7 +926,7 @@ export function ProjectsWorkspace({
                     {active.members.map((m) => (
                       <div
                         key={m.userId}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2 text-[14px]"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2 text-[14px]"
                       >
                         <div>
                           <span className="font-medium text-[var(--text)]">
@@ -991,7 +983,7 @@ export function ProjectsWorkspace({
                     </span>
                   </div>
 
-                  <div className="max-h-72 space-y-2 overflow-y-auto rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--bg)] p-3">
+                  <div className="max-h-72 space-y-2 overflow-y-auto rounded-[14px] border border-[var(--line2)] bg-[var(--bg)] p-3">
                     {(active.messages ?? []).length === 0 ? (
                       <p className="py-4 text-center text-[14px] text-[var(--text-muted)]">
                         Start the conversation. Team members and mentors can discuss progress here.
@@ -1000,7 +992,7 @@ export function ProjectsWorkspace({
                       (active.messages ?? []).map((msg) => (
                         <div
                           key={msg.id}
-                          className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2"
+                          className="rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2"
                         >
                           <div className="flex items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
                             <span className="font-semibold text-[var(--text)]">
@@ -1044,7 +1036,7 @@ export function ProjectsWorkspace({
                       onChange={(e) => setChatDraft(e.target.value)}
                       placeholder="Message the team or leave mentor feedback…"
                       aria-label="Project discussion message"
-                      className="min-h-[44px] flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                      className="min-h-[44px] flex-1 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
                     />
                     <Button type="submit" loading={busy}>
                       Send
@@ -1067,7 +1059,7 @@ export function ProjectsWorkspace({
             if (e.target === e.currentTarget) setProjectModalMode(null);
           }}
         >
-          <div className="w-full max-w-xl rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-xl rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
               <h2
                 id="project-modal-title"
@@ -1079,7 +1071,7 @@ export function ProjectsWorkspace({
                 type="button"
                 onClick={() => setProjectModalMode(null)}
                 aria-label="Close project modal"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--mint-bg)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--soft)]"
               >
                 ✕
               </button>
@@ -1097,7 +1089,7 @@ export function ProjectsWorkspace({
                   maxLength={120}
                   placeholder="e.g. Autonomous line-follower robot"
                   required
-                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                  className="min-h-[44px] w-full rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
                 />
               </div>
 
@@ -1112,7 +1104,7 @@ export function ProjectsWorkspace({
                     onChange={(e) => setCourse(e.target.value)}
                     maxLength={80}
                     placeholder="e.g. ME4090 Design project"
-                    className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                    className="min-h-[44px] w-full rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1127,7 +1119,7 @@ export function ProjectsWorkspace({
                         e.target.value as "planning" | "in_progress" | "at_risk" | "completed",
                       )
                     }
-                    className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                    className="min-h-[44px] w-full rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
                   >
                     <option value="planning">Planning</option>
                     <option value="in_progress">In progress</option>
@@ -1147,7 +1139,7 @@ export function ProjectsWorkspace({
                   onChange={(e) => setDescription(e.target.value)}
                   maxLength={1000}
                   rows={3}
-                  className="w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
+                  className="w-full rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
                 />
               </div>
 
@@ -1161,7 +1153,7 @@ export function ProjectsWorkspace({
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                    className="min-h-[44px] w-full rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1173,7 +1165,7 @@ export function ProjectsWorkspace({
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                    className="min-h-[44px] w-full rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1185,7 +1177,7 @@ export function ProjectsWorkspace({
                       aria-label="Currency"
                       value={currency}
                       onChange={(e) => setCurrency(e.target.value)}
-                      className="min-h-[44px] w-24 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2 font-mono text-[13px] text-[var(--text)]"
+                      className="min-h-[44px] w-24 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-2 font-mono text-[13px] text-[var(--text)]"
                     >
                       {CURRENCIES.map(([code]) => (
                         <option key={code} value={code}>
@@ -1201,7 +1193,7 @@ export function ProjectsWorkspace({
                       value={budgetLkr}
                       onChange={(e) => setBudgetLkr(e.target.value)}
                       aria-label="Budget amount"
-                      className="min-h-[44px] min-w-0 flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                      className="min-h-[44px] min-w-0 flex-1 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
                     />
                   </div>
                 </div>
@@ -1288,7 +1280,7 @@ export function ProjectsWorkspace({
             if (e.target === e.currentTarget) setJoinModalOpen(false);
           }}
         >
-          <div className="w-full max-w-md rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-3">
               <h2
                 id="join-modal-title"
@@ -1300,7 +1292,7 @@ export function ProjectsWorkspace({
                 type="button"
                 onClick={() => setJoinModalOpen(false)}
                 aria-label="Close join modal"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--mint-bg)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--soft)]"
               >
                 ✕
               </button>
@@ -1315,7 +1307,7 @@ export function ProjectsWorkspace({
                 placeholder="e.g. A1B2C3D4"
                 required
                 aria-label="Project code"
-                className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-center font-mono text-[16px] uppercase tracking-widest text-[var(--text)]"
+                className="min-h-[44px] w-full rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-center font-mono text-[16px] uppercase tracking-widest text-[var(--text)]"
               />
               <div className="flex justify-end gap-2">
                 <Button

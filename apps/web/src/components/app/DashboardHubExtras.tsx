@@ -131,11 +131,11 @@ export function DashboardHubExtras() {
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
-        className="rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-[0_12px_32px_rgba(16,16,16,0.06)]"
+        className="rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6 shadow-[0_12px_32px_rgba(16,16,16,0.06)]"
       >
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="max-w-2xl space-y-2">
-            <span className="inline-flex rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] px-3 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
+            <span className="inline-flex rounded-full border border-[var(--line2)] bg-[var(--accent-bg)] px-3 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
               {activeSlide.tag}
             </span>
             <h2 className="text-[22px] font-extrabold text-[var(--text)] sm:text-[24px]">
@@ -149,14 +149,14 @@ export function DashboardHubExtras() {
             <button
               type="button"
               onClick={activeSlide.action}
-              className="inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] px-5 py-2.5 text-[15px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line2)] bg-[var(--accent-fill)] px-5 py-2.5 text-[15px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
             >
               {activeSlide.cta} →
             </button>
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2.5 text-[14px] font-bold text-[var(--text)] hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-4 py-2.5 text-[14px] font-bold text-[var(--text)] hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
             >
               + Quick Create
             </button>
@@ -194,7 +194,7 @@ export function DashboardHubExtras() {
               onClick={() =>
                 setSlideIdx((prev) => (prev - 1 + slides.length) % slides.length)
               }
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--mint-bg)]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--soft)]"
             >
               ←
             </button>
@@ -202,7 +202,7 @@ export function DashboardHubExtras() {
               type="button"
               aria-label="Next highlight"
               onClick={() => setSlideIdx((prev) => (prev + 1) % slides.length)}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--mint-bg)]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--soft)]"
             >
               →
             </button>
@@ -270,7 +270,7 @@ export function DashboardHubExtras() {
               onClick={() =>
                 setWeeksSpan((prev) => (prev === 8 ? 12 : prev === 12 ? 4 : 8))
               }
-              className="min-h-[44px] rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 font-mono text-[13px] font-bold text-[var(--text)] hover:bg-[var(--mint-bg)]"
+              className="min-h-[44px] rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 font-mono text-[13px] font-bold text-[var(--text)] hover:bg-[var(--soft)]"
             >
               {weeksSpan} weeks ▾
             </button>
@@ -290,7 +290,7 @@ export function DashboardHubExtras() {
                   key={b.label}
                   className="flex h-full flex-col items-center justify-end gap-1.5"
                 >
-                  <div className="relative flex w-full flex-1 items-end rounded-[10px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-0.5">
+                  <div className="relative flex w-full flex-1 items-end rounded-[10px] border border-[var(--line2)] bg-[var(--surface-2)] p-0.5">
                     {b.count > 0 && (
                       <div
                         style={{ height: `${Math.max(14, heightPct)}%` }}
@@ -316,7 +316,7 @@ export function DashboardHubExtras() {
           <div className="grid grid-cols-2 gap-2.5">
             <Link
               href="/studio?tool=scan"
-              className="flex min-h-[76px] flex-col justify-between rounded-[16px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3.5 no-underline transition-colors hover:bg-[var(--mint-bg)]"
+              className="flex min-h-[76px] flex-col justify-between rounded-[16px] border border-[var(--line2)] bg-[var(--surface-2)] p-3.5 no-underline transition-colors hover:bg-[var(--soft)]"
             >
               <span className="text-[15px] font-bold text-[var(--text)]">
                 Scan to PDF
@@ -328,7 +328,7 @@ export function DashboardHubExtras() {
 
             <Link
               href="/gpa"
-              className="flex min-h-[76px] flex-col justify-between rounded-[16px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3.5 no-underline transition-colors hover:bg-[var(--mint-bg)]"
+              className="flex min-h-[76px] flex-col justify-between rounded-[16px] border border-[var(--line2)] bg-[var(--surface-2)] p-3.5 no-underline transition-colors hover:bg-[var(--soft)]"
             >
               <span className="text-[15px] font-bold text-[var(--text)]">
                 GPA Calculator
@@ -340,7 +340,7 @@ export function DashboardHubExtras() {
 
             <Link
               href="/links"
-              className="flex min-h-[76px] flex-col justify-between rounded-[16px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3.5 no-underline transition-colors hover:bg-[var(--mint-bg)]"
+              className="flex min-h-[76px] flex-col justify-between rounded-[16px] border border-[var(--line2)] bg-[var(--surface-2)] p-3.5 no-underline transition-colors hover:bg-[var(--soft)]"
             >
               <span className="text-[15px] font-bold text-[var(--text)]">
                 Saved Links
@@ -353,7 +353,7 @@ export function DashboardHubExtras() {
             <button
               type="button"
               onClick={() => openSoonModal("tools")}
-              className="flex min-h-[76px] flex-col justify-between rounded-[16px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3.5 text-left transition-colors hover:bg-[var(--mint-bg)]"
+              className="flex min-h-[76px] flex-col justify-between rounded-[16px] border border-[var(--line2)] bg-[var(--surface-2)] p-3.5 text-left transition-colors hover:bg-[var(--soft)]"
             >
               <span className="flex items-center justify-between gap-1 text-[15px] font-bold text-[var(--text)]">
                 <span>Tools Pack</span>
@@ -379,7 +379,7 @@ export function DashboardHubExtras() {
         </div>
         <Link
           href="/play"
-          className="inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] px-5 py-2 text-[14px] font-bold text-[var(--on-accent-fill)] no-underline transition-[filter] hover:brightness-95"
+          className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line2)] bg-[var(--accent-fill)] px-5 py-2 text-[14px] font-bold text-[var(--on-accent-fill)] no-underline transition-[filter] hover:brightness-95"
         >
           Play Chess →
         </Link>

@@ -7,7 +7,6 @@ import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
 import { FormError } from "@unidesk/ui/FormError";
 import { CameraScanner } from "@/components/app/CameraScanner";
-import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 
 type StudioTool =
   | "scan"
@@ -324,13 +323,14 @@ export default function StudioPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeroBanner
-        image="/images/campus-collage.jpg"
-        kicker="Scan · merge · split · compress · private in your browser"
-        titlePrefix="Document"
-        titleBold="Studio"
-        subtitle="Merge, split, rotate, watermark, and convert images to PDF directly in your browser. Files never leave your device."
-      />
+      <div className="pt-1">
+        <h1 className="text-[32px] font-normal leading-[1.08] tracking-[-0.04em] text-[var(--text)] sm:text-[40px]">
+          Document <strong className="font-bold">Studio</strong>
+        </h1>
+        <p className="mt-1.5 text-[14.5px] text-[var(--text-muted)]">
+          Merge, split, rotate, watermark, and convert images to PDF directly in your browser. Files never leave your device.
+        </p>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {TOOLS.map((t) => (
@@ -382,7 +382,7 @@ export default function StudioPage() {
             {files.map((f, idx) => (
               <div
                 key={`${f.name}-${idx}`}
-                className="flex items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2"
               >
                 <div className="min-w-0">
                   <div className="truncate text-[14px] font-medium text-[var(--text)]">
@@ -432,7 +432,7 @@ export default function StudioPage() {
             <input
               value={outputName}
               onChange={(e) => setOutputName(e.target.value)}
-              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             />
           </label>
 
@@ -444,7 +444,7 @@ export default function StudioPage() {
               <input
                 value={pageRange}
                 onChange={(e) => setPageRange(e.target.value)}
-                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 font-mono text-[15px] text-[var(--text)]"
               />
             </label>
           )}
@@ -455,7 +455,7 @@ export default function StudioPage() {
               <select
                 value={imgFormat}
                 onChange={(e) => setImgFormat(e.target.value as "jpeg" | "png")}
-                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               >
                 <option value="jpeg">JPG (smaller)</option>
                 <option value="png">PNG (sharper text)</option>
@@ -469,7 +469,7 @@ export default function StudioPage() {
               <select
                 value={compressQuality}
                 onChange={(e) => setCompressQuality(Number(e.target.value))}
-                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               >
                 <option value={0.55}>Strong (smallest file)</option>
                 <option value={0.72}>Balanced (recommended)</option>
@@ -484,7 +484,7 @@ export default function StudioPage() {
               <select
                 value={rotateDeg}
                 onChange={(e) => setRotateDeg(Number(e.target.value) as 90 | 180 | 270)}
-                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               >
                 <option value={90}>90° clockwise</option>
                 <option value={180}>180°</option>
@@ -500,7 +500,7 @@ export default function StudioPage() {
                 value={watermarkText}
                 onChange={(e) => setWatermarkText(e.target.value)}
                 maxLength={60}
-                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
               />
             </label>
           )}
@@ -525,7 +525,7 @@ export default function StudioPage() {
             {results.map((r) => (
               <div
                 key={r.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2.5"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2.5"
               >
                 <div>
                   <div className="text-[14px] font-semibold text-[var(--text)]">{r.name}</div>
