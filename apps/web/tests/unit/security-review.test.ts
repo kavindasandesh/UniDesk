@@ -23,6 +23,7 @@ vi.mock("@unidesk/db", () => ({
 }));
 
 import { submitStudentReportAction } from "@/lib/reports/actions";
+import { buildSecurityHeaders } from "../../next.config";
 
 describe("SEC-01: student report rate limiting", () => {
   it("rejects report submission when rate limit is exceeded without inserting", async () => {
@@ -41,5 +42,15 @@ describe("SEC-01: student report rate limiting", () => {
       expect(res.error).toMatch(/too many|already reported/i);
     }
     expect(mockInsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("SEC-04: Permissions-Policy allows same-origin camera for /studio scanner", () => {
+  it("sets camera=(self) instead of camera=()", () => {
+    const headers = buildSecurityHeaders({ isProd: true, isDev: false });
+    const policy = headers.find((h) => h.key === "Permissions-Policy")?.value ?? "";
+    expect(policy).toContain("camera=(self)");
+    expect(policy).toContain("microphone=()");
+    expect(policy).toContain("geolocation=()");
   });
 });
