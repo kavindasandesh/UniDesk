@@ -379,7 +379,7 @@ function TopUtilityBar({
           }}
           placeholder="Search or jump to… (Ctrl K)"
           aria-label="Search everything"
-          className="h-[46px] w-full rounded-full border border-[var(--line2)] bg-[var(--card2)] pr-4 pl-11 text-[13.5px] text-[var(--text)] placeholder:text-[var(--text-muted)] shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          className="h-[46px] w-full rounded-full border border-[var(--line2)] bg-[var(--card2)] pr-4 pl-11 text-[14.5px] text-[var(--text)] placeholder:text-[var(--text-muted)] shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         />
 
         {paletteOpen && (

@@ -41,7 +41,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={isDisabled}
         aria-busy={loading || undefined}
-        className={`ud-btn inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[var(--radius-pill)] px-4.5 py-2.5 text-[15px] leading-tight transition-[background-color,border-color,transform,opacity] duration-150 active:translate-y-[1px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+        className={`ud-btn inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[var(--radius-pill)] px-5 py-2.5 text-[15.5px] leading-tight transition-[background-color,border-color,transform,opacity] duration-150 active:translate-y-[1px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
           VARIANT_CLASSES[variant]
         } ${fullWidth ? "w-full" : ""} ${className}`}
         {...rest}

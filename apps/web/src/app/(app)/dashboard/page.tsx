@@ -262,7 +262,7 @@ export default function DashboardPage() {
       {/* Greeting Row (v17 Studio) */}
       <section className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <div>
-          <h1 className="text-[32px] font-normal leading-[1.06] tracking-[-0.04em] text-[var(--text)] sm:text-[44px]">
+          <h1 className="text-[34px] font-normal leading-[1.06] tracking-[-0.04em] text-[var(--text)] sm:text-[46px]">
             Good{" "}
             <strong className="font-bold">
               {greetingPart}, {firstName}
@@ -310,7 +310,7 @@ export default function DashboardPage() {
               key={t.id}
               href={t.href}
               aria-current={isOverview ? "page" : undefined}
-              className={`inline-flex h-[44px] shrink-0 items-center rounded-full px-5 text-[13.5px] font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+              className={`inline-flex h-[44px] shrink-0 items-center rounded-full px-5 text-[14.5px] font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
                 isOverview
                   ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                   : "bg-[var(--soft)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
@@ -355,7 +355,7 @@ export default function DashboardPage() {
           <h2 className="text-[28px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[40px]">
             {activeSlide.title}
           </h2>
-          <p className="max-w-[480px] text-[14.5px] leading-relaxed text-[#D0D1D8]">
+          <p className="max-w-[480px] text-[15.5px] leading-relaxed text-[#D0D1D8]">
             {activeSlide.text}
           </p>
           <button
@@ -571,7 +571,7 @@ export default function DashboardPage() {
       <section aria-labelledby="main-features-heading" className="space-y-3">
         <h2
           id="main-features-heading"
-          className="px-0.5 text-[20px] font-semibold tracking-[-0.02em] text-[var(--text)]"
+          className="px-0.5 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text)]"
         >
           Main features
         </h2>
