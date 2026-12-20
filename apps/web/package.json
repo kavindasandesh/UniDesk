@@ -24,6 +24,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1188.0",
     "@aws-sdk/s3-request-presigner": "^3.1188.0",
+    "@fontsource/mulish": "^5.3.1",
     "@hookform/resolvers": "^7.0.12",
     "@noble/hashes": "^2.5.0",
     "@node-rs/argon2": "^2.2.2",

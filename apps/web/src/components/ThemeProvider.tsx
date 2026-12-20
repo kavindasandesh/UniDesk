@@ -15,11 +15,11 @@ const THEME_STORAGE_KEY = "unidesk-theme";
 const THEME_EVENT = "unidesk-theme-change";
 
 function readStoredTheme(): ThemeMode {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 
@@ -43,7 +43,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   setTheme: () => {},
   toggleTheme: () => {},
 });
@@ -52,7 +52,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore<ThemeMode>(
     subscribeTheme,
     readStoredTheme,
-    () => "dark",
+    () => "light",
   );
 
   useEffect(() => {

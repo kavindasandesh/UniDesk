@@ -150,8 +150,8 @@ export function Sidebar({
     <aside
       aria-label={ariaLabel}
       data-collapsed={isCollapsed ? "true" : "false"}
-      className={`flex flex-col justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 transition-[width] duration-200 ${
-        isCollapsed ? "w-[76px]" : "w-[248px]"
+      className={`flex flex-col justify-between rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-3.5 transition-[width] duration-200 ${
+        isCollapsed ? "w-[76px]" : "w-[252px]"
       } ${className}`}
     >
       <div className="flex flex-col gap-4">
@@ -202,28 +202,21 @@ export function Sidebar({
                   : undefined
               }
               title={isCollapsed ? item.label : undefined}
-              className={`relative flex min-h-[44px] min-w-[44px] items-center rounded-[8px] px-3 py-2.5 text-[14px] font-medium no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+              className={`relative flex min-h-[44px] min-w-[44px] items-center rounded-full border-[1.5px] px-3.5 py-2 text-[14.5px] font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
                 isCollapsed ? "justify-center" : "gap-3"
               } ${
                 item.active
-                  ? "bg-[var(--surface-2)] text-[var(--text)]"
-                  : "text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                  ? "border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] text-[var(--on-accent-fill,var(--on-accent))]"
+                  : "border-transparent text-[var(--text-muted)] hover:border-[var(--border)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
               }`}
             >
-              {item.active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-[var(--accent)] shadow-[0_0_10px_rgba(184,240,30,0.65)]"
-                />
-              )}
-
               <span className="shrink-0">{item.icon}</span>
 
               {!isCollapsed && (
                 <>
                   <span className="truncate">{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className="ml-auto inline-flex items-center rounded-[999px] border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--text)]">
+                    <span className="ml-auto inline-flex items-center rounded-full border border-[var(--edge)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[12px] font-bold text-[var(--text)]">
                       {item.badge}
                     </span>
                   )}
@@ -239,7 +232,9 @@ export function Sidebar({
           <div
             role="region"
             aria-label="Account actions"
-            className="mb-2 flex flex-col gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-1.5 shadow-lg"
+            className={`mb-2 flex flex-col gap-1 rounded-[18px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-1.5 shadow-xl ${
+              isCollapsed ? "absolute bottom-14 left-0 z-40 min-w-[190px]" : ""
+            }`}
           >
             {onToggleTheme && (
               <button
@@ -247,9 +242,7 @@ export function Sidebar({
                 onClick={() => {
                   onToggleTheme();
                 }}
-                className={`flex min-h-[44px] min-w-[44px] w-full items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] cursor-pointer transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-                  isCollapsed ? "justify-center" : "gap-2.5"
-                }`}
+                className="flex min-h-[44px] min-w-[44px] w-full items-center gap-2.5 rounded-full px-3 py-2 text-[14px] font-bold text-[var(--text)] cursor-pointer transition-colors duration-150 hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
                 title={theme === "dark" ? "Light theme" : "Dark theme"}
               >
@@ -283,20 +276,16 @@ export function Sidebar({
                     />
                   </svg>
                 )}
-                {!isCollapsed && (
-                  <span>{theme === "dark" ? "Light theme" : "Dark theme"}</span>
-                )}
+                <span>{theme === "dark" ? "Light theme" : "Dark theme"}</span>
               </button>
             )}
             {accountHref && (
               <Link
                 href={accountHref}
                 onClick={() => setProfileMenuOpen(false)}
-                className={`flex min-h-[44px] min-w-[44px] w-full items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-                  isCollapsed ? "justify-center" : "gap-2.5"
-                }`}
-                aria-label="Account settings"
-                title="Account settings"
+                className="flex min-h-[44px] min-w-[44px] w-full items-center gap-2.5 rounded-full px-3 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                aria-label="My Profile"
+                title="My Profile"
               >
                 <svg
                   aria-hidden="true"
@@ -307,7 +296,7 @@ export function Sidebar({
                   <circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.6" />
                   <path d="M4 16.5c0-2.5 2.7-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                 </svg>
-                {!isCollapsed && <span>Account</span>}
+                <span>My Profile</span>
               </Link>
             )}
             {onEditProfile && (
@@ -317,9 +306,7 @@ export function Sidebar({
                   setProfileMenuOpen(false);
                   onEditProfile();
                 }}
-                className={`flex min-h-[44px] min-w-[44px] w-full items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] cursor-pointer transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-                  isCollapsed ? "justify-center" : "gap-2.5"
-                }`}
+                className="flex min-h-[44px] min-w-[44px] w-full items-center gap-2.5 rounded-full px-3 py-2 text-[14px] font-bold text-[var(--text)] cursor-pointer transition-colors duration-150 hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 aria-label="Edit profile"
                 title="Edit profile"
               >
@@ -336,7 +323,7 @@ export function Sidebar({
                     strokeLinejoin="round"
                   />
                 </svg>
-                {!isCollapsed && <span>Edit profile</span>}
+                <span>Edit profile</span>
               </button>
             )}
 
@@ -347,9 +334,7 @@ export function Sidebar({
                   setProfileMenuOpen(false);
                   onLogout();
                 }}
-                className={`flex min-h-[44px] min-w-[44px] w-full items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] cursor-pointer transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-                  isCollapsed ? "justify-center" : "gap-2.5"
-                }`}
+                className="flex min-h-[44px] min-w-[44px] w-full items-center gap-2.5 rounded-full px-3 py-2 text-[14px] font-bold text-[var(--danger-text)] cursor-pointer transition-colors duration-150 hover:bg-[var(--danger-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 aria-label="Log out"
                 title="Log out"
               >
@@ -367,15 +352,13 @@ export function Sidebar({
                     strokeLinejoin="round"
                   />
                 </svg>
-                {!isCollapsed && <span>Log out</span>}
+                <span>Log out</span>
               </button>
             ) : (
               logoutHref && (
                 <Link
                   href={logoutHref}
-                  className={`flex min-h-[44px] min-w-[44px] items-center rounded-[8px] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-                    isCollapsed ? "justify-center" : "gap-2.5"
-                  }`}
+                  className="flex min-h-[44px] min-w-[44px] items-center gap-2.5 rounded-full px-3 py-2 text-[14px] font-bold text-[var(--danger-text)] no-underline transition-colors duration-150 hover:bg-[var(--danger-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                   aria-label="Log out"
                   title="Log out"
                 >
@@ -393,7 +376,7 @@ export function Sidebar({
                       strokeLinejoin="round"
                     />
                   </svg>
-                  {!isCollapsed && <span>Log out</span>}
+                  <span>Log out</span>
                 </Link>
               )
             )}

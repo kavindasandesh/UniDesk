@@ -11,11 +11,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--accent)] text-[var(--on-accent)] font-semibold border border-transparent hover:brightness-95",
+    "bg-[var(--accent-fill,var(--accent))] text-[var(--on-accent-fill,var(--on-accent))] font-bold border-[1.5px] border-[var(--edge)] hover:bg-[var(--accent-hover,var(--accent))]",
   secondary:
-    "bg-[var(--surface-2)] text-[var(--text)] font-medium border border-[var(--border)] hover:bg-[var(--surface-hover)]",
+    "bg-[var(--surface)] text-[var(--text)] font-bold border-[1.5px] border-[var(--edge)] hover:bg-[var(--mint-bg)]",
   ghost:
-    "bg-transparent text-[var(--text)] font-medium border border-transparent hover:bg-[var(--surface-2)]",
+    "bg-transparent text-[var(--text)] font-semibold border border-transparent hover:bg-[var(--surface-2)]",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -41,7 +41,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={isDisabled}
         aria-busy={loading || undefined}
-        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[8px] px-4 py-2.5 text-[16px] leading-tight transition-[background-color,border-color,opacity,filter] duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+        className={`ud-btn inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[var(--radius-pill)] px-4.5 py-2.5 text-[15px] leading-tight transition-[background-color,border-color,transform,opacity] duration-150 active:translate-y-[1px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
           VARIANT_CLASSES[variant]
         } ${fullWidth ? "w-full" : ""} ${className}`}
         {...rest}

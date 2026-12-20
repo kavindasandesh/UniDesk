@@ -24,23 +24,28 @@ const brandFont = localFont({
 const uiFont = localFont({
   src: [
     {
-      path: "../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2",
+      path: "../../node_modules/@fontsource/mulish/files/mulish-latin-400-normal.woff2",
       weight: "400",
       style: "normal",
     },
     {
-      path: "../../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2",
+      path: "../../node_modules/@fontsource/mulish/files/mulish-latin-500-normal.woff2",
       weight: "500",
       style: "normal",
     },
     {
-      path: "../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2",
+      path: "../../node_modules/@fontsource/mulish/files/mulish-latin-600-normal.woff2",
       weight: "600",
       style: "normal",
     },
     {
-      path: "../../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2",
+      path: "../../node_modules/@fontsource/mulish/files/mulish-latin-700-normal.woff2",
       weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/mulish/files/mulish-latin-800-normal.woff2",
+      weight: "800",
       style: "normal",
     },
   ],
@@ -78,8 +83,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F1014",
-  colorScheme: "dark",
+  themeColor: "#F6F2F3",
+  colorScheme: "light dark",
 };
 
 export default async function RootLayout({

@@ -95,264 +95,288 @@ function CountUpNumber({
 }
 
 interface HeroSlide {
+  img: string;
+  pos: string;
   short: string;
   tag: string;
-  headlinePre: string;
-  headlineAccent: string;
-  headlinePost: string;
-  desc: string;
+  hPre: string;
+  hHighlight: string;
+  hPost: string;
+  p: string;
   ctaLabel: string;
   ctaHref: string;
-  secLabel?: string;
-  secHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
 }
 
-const HERO_SLIDES: readonly HeroSlide[] = [
+const HERO_SLIDES: HeroSlide[] = [
   {
+    img: "/images/campus-collage.jpg",
+    pos: "center",
     short: "Every campus",
     tag: "Free for every university student in Sri Lanka",
-    headlinePre: "Your whole uni life, on ",
-    headlineAccent: "one desk.",
-    headlinePost: "",
-    desc: "From Colombo to Jaffna: internships, group projects, a document scanner, lab-gear borrowing, uni events and your GPA, in one free app.",
+    hPre: "Your whole uni life, on ",
+    hHighlight: "one desk",
+    hPost: ".",
+    p: "From Colombo to Jaffna: internships, group projects, a document scanner, lab-gear borrowing, uni events and your GPA, in one free app.",
     ctaLabel: "Create free account",
     ctaHref: "/signup",
-    secLabel: "Scan without signing up",
-    secHref: "/pdf-tools",
+    secondaryLabel: "Scan without signing up",
+    secondaryHref: "/pdf-tools",
   },
   {
+    img: "/images/career-booth.jpg",
+    pos: "center 30%",
     short: "Internships",
     tag: "Career hub",
-    headlinePre: "Land your ",
-    headlineAccent: "internship",
-    headlinePost: " or industrial training",
-    desc: "Roles from Sri Lankan companies with deadline countdowns, an application tracker from saved to offer, and interview prep guides.",
+    hPre: "Land your ",
+    hHighlight: "internship",
+    hPost: " or industrial training",
+    p: "Roles from Sri Lankan companies with deadline countdowns, a tracker from saved to offer, and interview prep.",
     ctaLabel: "Find internships",
     ctaHref: "/signup",
-    secLabel: "Browse events",
-    secHref: "/events",
+    secondaryLabel: "Upcoming job fairs",
+    secondaryHref: "/events",
   },
   {
+    img: "/images/library.jpg",
+    pos: "center 40%",
     short: "Study together",
     tag: "Projects & resources",
-    headlinePre: "Study together, ",
-    headlineAccent: "ship projects",
-    headlinePost: " together",
-    desc: "Invite your group with a 6-character code, split Kanban tasks, track expenses, and bring in a lecturer or mentor.",
+    hPre: "Study together, ",
+    hHighlight: "ship projects",
+    hPost: " together",
+    p: "Invite your group with a code, split tasks, track the budget and bring in a mentor. Share notes and past papers with your faculty.",
     ctaLabel: "Start a project",
     ctaHref: "/signup",
-    secLabel: "Explore GPA tools",
-    secHref: "/gpa-calculator",
+    secondaryLabel: "Browse study resources",
+    secondaryHref: "/resources",
   },
   {
+    img: "/images/alumni-talk.jpg",
+    pos: "center 45%",
     short: "Uni events",
     tag: "Events & tickets",
-    headlinePre: "Every campus event, ",
-    headlineAccent: "one tap",
-    headlinePost: " to book",
-    desc: "Workshops, hackathons, career talks and concerts at universities across Sri Lanka with instant seat reservation.",
+    hPre: "Every campus event, ",
+    hHighlight: "one tap",
+    hPost: " to book",
+    p: "Workshops, hackathons, career talks and concerts at universities across Sri Lanka. No account needed to book.",
     ctaLabel: "Browse events",
     ctaHref: "/events",
-    secLabel: "Create free account",
-    secHref: "/signup",
   },
   {
+    img: "/images/graduation.jpg",
+    pos: "center 60%",
     short: "Graduation",
     tag: "Track your progress",
-    headlinePre: "From first lecture to ",
-    headlineAccent: "convocation",
-    headlinePost: "",
-    desc: "Track your GPA on the Sri Lankan 4.0 or 4.2 scale, see your Honours class at a glance, and calculate your target.",
+    hPre: "From first lecture to ",
+    hHighlight: "convocation",
+    hPost: "",
+    p: "Track your GPA on the Sri Lankan 4.0 or 4.2 scale, see your class at a glance, and know what you need for First Class.",
     ctaLabel: "Calculate my GPA",
     ctaHref: "/gpa-calculator",
-    secLabel: "Create free account",
-    secHref: "/signup",
+    secondaryLabel: "Create free account",
+    secondaryHref: "/signup",
   },
 ];
 
 interface FeatureItem {
-  id: string;
-  title: string;
-  short: string;
-  badge: string;
-  points: readonly string[];
+  t: string;
+  s: string;
+  img?: string;
+  pos?: string;
+  badgeColor: string;
+  pts: string[];
   ctaLabel: string;
   ctaHref: string;
-  previewMetrics: ReadonlyArray<{ label: string; value: string }>;
+  soon?: boolean;
 }
 
-const FEATURES: readonly FeatureItem[] = [
+const FEATURES: FeatureItem[] = [
   {
-    id: "careers",
-    title: "Internships & careers",
-    short: "Roles, tracker and interview prep",
-    badge: "Career Hub",
-    points: [
+    t: "Internships & careers",
+    s: "Roles, tracker and interview prep",
+    img: "/images/career-booth.jpg",
+    pos: "center 30%",
+    badgeColor: "bg-[var(--accent-bg)] text-[var(--accent-text)]",
+    pts: [
       "Internships, industrial training and graduate roles from Sri Lankan companies",
-      "Deadline countdowns and filters by field, district and work mode",
-      "Track every application from saved to interview and offer",
+      "Deadline countdowns and filters by field and type",
+      "Track every application from saved to offer",
     ],
     ctaLabel: "Browse internships",
     ctaHref: "/signup",
-    previewMetrics: [
-      { label: "Tracker stages", value: "Saved → Offer" },
-      { label: "Prep guides", value: "STAR + CV" },
-      { label: "Alerts", value: "Deadline countdown" },
-    ],
   },
   {
-    id: "projects",
-    title: "Project manager",
-    short: "Tasks, budget, timeline, mentor",
-    badge: "Group Projects",
-    points: [
-      "Invite your team with a link or a project code",
-      "4-column Kanban tasks, expense ledger, milestones and timeline",
-      "Bring in a lecturer or mentor with single-use invites and discussion",
+    t: "Project manager",
+    s: "Tasks, budget, timeline, mentor",
+    img: "/images/library.jpg",
+    pos: "center 40%",
+    badgeColor: "bg-[var(--mint-bg)] text-[var(--mint-ink)]",
+    pts: [
+      "Invite your team with a link or a 6-character code",
+      "Kanban tasks, budget, milestones and a timeline",
+      "Bring in a lecturer or mentor with their own invite link",
     ],
     ctaLabel: "Start a project",
     ctaHref: "/signup",
-    previewMetrics: [
-      { label: "Task board", value: "4 columns" },
-      { label: "Budgeting", value: "LKR / Multi-currency" },
-      { label: "Invites", value: "Team + Mentor" },
-    ],
   },
   {
-    id: "resources",
-    title: "Resource marketplace",
-    short: "Borrow, lend and share study notes",
-    badge: "Marketplace",
-    points: [
-      "Borrow lab gear, Arduinos, multimeters or textbooks from nearby students",
-      "Share past papers, lecture slides and study links with your faculty",
-      "Built-in borrow request workflow with accept, decline and withdraw",
+    t: "Resource marketplace",
+    s: "Borrow, lend and trade",
+    img: "/images/lecture-qa.jpg",
+    pos: "center 35%",
+    badgeColor: "bg-[#FDEEDC] text-[#9A5A12]",
+    pts: [
+      "Borrow an Arduino or a multimeter for a week",
+      "Sell or swap components with students nearby",
+      "Share past papers, notes and slides with your faculty",
     ],
-    ctaLabel: "Create account to browse",
-    ctaHref: "/signup",
-    previewMetrics: [
-      { label: "Lab gear", value: "New / Good / Fair" },
-      { label: "Study notes", value: "Past papers & PDFs" },
-      { label: "Requests", value: "Direct owner approval" },
-    ],
+    ctaLabel: "Browse lab gear",
+    ctaHref: "/resources",
   },
   {
-    id: "studio",
-    title: "Scanner & PDF tools",
-    short: "Phone camera to clean PDF",
-    badge: "100% In-Browser",
-    points: [
-      "Automatic edge detection with keyboard & drag corner adjustment",
-      "Merge, split, rotate, compress, watermark and PDF-to-images",
-      "Everything runs locally in your browser — files never leave your device",
+    t: "Scanner & PDF tools",
+    s: "Phone camera to clean PDF",
+    img: "/images/lab-coats.jpg",
+    pos: "center 30%",
+    badgeColor: "bg-[#E0F7F4] text-[#0F5D54]",
+    pts: [
+      "Edges found automatically with manual corner adjustment",
+      "Merge, split, rotate, compress, watermark and convert PDFs",
+      "Everything runs on your device, nothing is uploaded",
     ],
-    ctaLabel: "Open PDF tools",
+    ctaLabel: "Open the scanner",
     ctaHref: "/pdf-tools",
-    previewMetrics: [
-      { label: "Upload to server", value: "0 bytes" },
-      { label: "Tools", value: "8 browser tools" },
-      { label: "Privacy", value: "Cleared in 30 min" },
-    ],
   },
   {
-    id: "gpa",
-    title: "GPA tracker",
-    short: "Sri Lankan 4.0 and 4.2 scales",
-    badge: "Academic",
-    points: [
-      "UGC 4.0 (A+ and A = 4.0) and 4.2 scales plus international scales",
-      "Honours classification at a glance: First, Second Upper, Second Lower",
-      "Target GPA calculator showing the average needed in remaining credits",
+    t: "GPA tracker",
+    s: "Sri Lankan 4.0 and 4.2 scales",
+    img: "/images/graduation.jpg",
+    pos: "center 60%",
+    badgeColor: "bg-[var(--mint-bg)] text-[var(--mint-ink)]",
+    pts: [
+      "UGC 4.0 and Moratuwa-style 4.2 scales plus international scales",
+      "Your class at a glance: First, Second Upper, Second Lower",
+      "See the grades you need to hit your target GPA",
     ],
     ctaLabel: "Calculate my GPA",
     ctaHref: "/gpa-calculator",
-    previewMetrics: [
-      { label: "First Class", value: "3.70+" },
-      { label: "Second Upper", value: "3.30+" },
-      { label: "Scales", value: "4.0 / 4.2 / Global" },
-    ],
   },
   {
-    id: "events",
-    title: "Uni events & tickets",
-    short: "Book and check in with a code",
-    badge: "Campus Events",
-    points: [
-      "Browse workshops, hackathons, career fairs and shows across 25 districts",
-      "Atomic seat reservation preventing overbooking on the last ticket",
-      "Shareable event links and instant ticket codes",
+    t: "Uni events & tickets",
+    s: "Book and check in with a code",
+    img: "/images/alumni-talk.jpg",
+    pos: "center 45%",
+    badgeColor: "bg-[#FEF3C7] text-[#9A5A12]",
+    pts: [
+      "Browse events at universities across all 25 districts",
+      "Atomic seat-enforced free or paid tickets",
+      "Clubs and faculties publish their own events",
     ],
     ctaLabel: "Browse events",
     ctaHref: "/events",
-    previewMetrics: [
-      { label: "Districts", value: `${SL_DISTRICTS.length} covered` },
-      { label: "Booking", value: "Instant ticket code" },
-      { label: "Filters", value: "Category & time" },
+  },
+  {
+    t: "Saved Links & Chess",
+    s: "Study links & live campus chess",
+    img: "/images/campus-collage.jpg",
+    pos: "center",
+    badgeColor: "bg-[var(--accent-bg)] text-[var(--accent-text)]",
+    pts: [
+      "Save tutorials, papers, and videos in Saved Links",
+      "Play local Pass & Play, practice bot, or live online chess",
+      "Built-in clocks, legal move validation, and PGN export",
     ],
+    ctaLabel: "Explore workspace",
+    ctaHref: "/signup",
   },
 ];
 
-const FAQS: ReadonlyArray<readonly [string, string]> = [
-  [
-    "Is UniDesk free?",
-    "Yes. UniDesk is free for university students in Sri Lanka with no hidden paywalls on projects, PDF tools, GPA tracking, or campus events.",
-  ],
-  [
-    "Do I need an account?",
-    "You can use the public GPA calculator, browse events, read university info, and try PDF tools without an account. Projects, Saved Links, Career Hub, and Chess require a free account.",
-  ],
-  [
-    "Are my documents uploaded?",
-    "No. Document scanning and all PDF Studio tools run inside your browser using local WebAssembly/JavaScript workers. Your files never leave your device.",
-  ],
-  [
-    "Which universities and institutes can join?",
-    "All state universities, KDU, OUSL, institutes such as UCSC, SLIATE and NIBM, private universities like SLIIT, NSBM, IIT and CINEC, and professional bodies like CA Sri Lanka and IESL.",
-  ],
-  [
-    "Does the GPA calculator use the Sri Lankan system?",
-    "Yes. It supports the UGC 4.0 grade-point scale (A+ and A = 4.0) with First Class, Second Class Upper and Lower, and Pass, as well as the 4.2 scale.",
-  ],
-  [
-    "Can lecturers and mentors use it?",
-    "Yes. Lecturers and mentors can join projects via single-use invite links with read-only access by default, or expanded permissions granted by the project owner.",
-  ],
+const FAQ_ITEMS = [
+  {
+    q: "Is UniDesk free?",
+    a: "Yes. UniDesk is completely free for university students in Sri Lanka.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "The GPA calculator, PDF tools, and university directory work without an account. Projects, news, careers, events booking, and online chess require a free student account.",
+  },
+  {
+    q: "Are my documents uploaded?",
+    a: "No. Scanning and PDF tools run locally inside your browser so your documents stay on your device.",
+  },
+  {
+    q: "Which universities and institutes can join?",
+    a: "All 17 state universities, KDU, the Open University, campuses and institutes such as UCSC, SLIATE and NIBM, private universities like SLIIT, NSBM, IIT and CINEC, and professional bodies like CA Sri Lanka and IESL.",
+  },
+  {
+    q: "Does the GPA calculator use the Sri Lankan system?",
+    a: "Yes. It uses the UGC 4.0 grade-point scale (A+ and A = 4.0) with First Class, Second Class Upper and Lower, and Pass, plus the 4.2 scale and international scales.",
+  },
+  {
+    q: "Can lecturers use it?",
+    a: "Yes. Lecturers and mentors can join projects via single-use 7-day invite links to follow progress and give feedback.",
+  },
 ];
 
-const CHESS_INIT = [
-  "rnbqkbnr",
-  "pppppppp",
-  "........",
-  "........",
-  "........",
-  "........",
-  "PPPPPPPP",
-  "RNBQKBNR",
-];
-
-const PIECE_GLYPH: Record<string, string> = {
-  k: "♚",
-  q: "♛",
-  r: "♜",
-  b: "♝",
-  n: "♞",
-  p: "♟",
-  K: "♔",
-  Q: "♕",
-  R: "♖",
-  B: "♗",
-  N: "♘",
-  P: "♙",
+const CHESS_INIT_PIECES: Record<number, { glyph: string; white: boolean }> = {
+  0: { glyph: "♜", white: false },
+  1: { glyph: "♞", white: false },
+  2: { glyph: "♝", white: false },
+  3: { glyph: "♛", white: false },
+  4: { glyph: "♚", white: false },
+  5: { glyph: "♝", white: false },
+  6: { glyph: "♞", white: false },
+  7: { glyph: "♜", white: false },
+  8: { glyph: "♟", white: false },
+  9: { glyph: "♟", white: false },
+  10: { glyph: "♟", white: false },
+  11: { glyph: "♟", white: false },
+  12: { glyph: "♟", white: false },
+  13: { glyph: "♟", white: false },
+  14: { glyph: "♟", white: false },
+  15: { glyph: "♟", white: false },
+  48: { glyph: "♙", white: true },
+  49: { glyph: "♙", white: true },
+  50: { glyph: "♙", white: true },
+  51: { glyph: "♙", white: true },
+  52: { glyph: "♙", white: true },
+  53: { glyph: "♙", white: true },
+  54: { glyph: "♙", white: true },
+  55: { glyph: "♙", white: true },
+  56: { glyph: "♖", white: true },
+  57: { glyph: "♘", white: true },
+  58: { glyph: "♗", white: true },
+  59: { glyph: "♕", white: true },
+  60: { glyph: "♔", white: true },
+  61: { glyph: "♗", white: true },
+  62: { glyph: "♘", white: true },
+  63: { glyph: "♖", white: true },
 };
 
-const CAMPUS_BADGES = [
-  { code: "UoM", bg: "#818CF8" },
-  { code: "USJ", bg: "#34D399" },
-  { code: "UoC", bg: "#2DD4BF" },
-  { code: "UoP", bg: "#60A5FA" },
-  { code: "SLIIT", bg: "#FB7185" },
-  { code: "NSBM", bg: "#F59E0B" },
-] as const;
+const UNI_TILE_COLORS = [
+  "bg-[#333D5C] text-white",
+  "bg-[#2F6B4E] text-white",
+  "bg-[#2C5C64] text-white",
+  "bg-[#4B3A6B] text-white",
+  "bg-[#7A4928] text-white",
+  "bg-[#43542C] text-white",
+];
+
+function uAbbr(name: string, short?: string): string {
+  const clean = (short ?? "").replace(/[^A-Za-z]/g, "");
+  if (clean && clean.length <= 5) return clean;
+  return (
+    name
+      .split(/[\s\-–]+/)
+      .filter((w) => w && !/^(of|and|the|for|&|in)$/i.test(w))
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 4) || "U"
+  );
+}
 
 export function LandingExperience({
   isAuthenticated,
@@ -366,154 +390,128 @@ export function LandingExperience({
   topEvents: LandingEventPreview[];
 }) {
   const { theme, toggleTheme } = useTheme();
-  const [slideIdx, setSlideIdx] = useState(0);
+  const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
-  const touchStartX = useRef<number | null>(null);
-  const [activeFeatureIdx, setActiveFeatureIdx] = useState(0);
+  const [activeFeat, setActiveFeat] = useState(0);
+  const [uniGroup, setUniGroup] = useState<"" | InstitutionGroup | "state">("");
   const [uniQuery, setUniQuery] = useState("");
-  const [uniGroup, setUniGroup] = useState<"" | "state" | "priv" | "inst" | "prof">("");
 
   useEffect(() => {
     if (
-      typeof window !== "undefined" &&
+      paused ||
+      typeof window === "undefined" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
     }
-    const timer = window.setInterval(() => {
-      if (!paused && !document.hidden) {
-        setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-      }
-    }, 6500);
-    return () => window.clearInterval(timer);
+    const id = window.setInterval(() => {
+      setSlide((s) => (s + 1) % HERO_SLIDES.length);
+    }, 7000);
+    return () => window.clearInterval(id);
   }, [paused]);
-
-  const activeSlide = HERO_SLIDES[slideIdx] ?? HERO_SLIDES[0]!;
-  const activeFeature = FEATURES[activeFeatureIdx] ?? FEATURES[0]!;
 
   const stateUniCount = useMemo(
     () =>
-      SL_INSTITUTIONS.filter((x) => x.group === "state" || x.group === "public").length,
+      SL_INSTITUTIONS.filter((x) => x.group === "state" || x.group === "public")
+        .length,
     [],
   );
 
+  const marqueeRows = useMemo(() => {
+    const withShort = SL_INSTITUTIONS.filter((x) => x.shortName);
+    return [
+      withShort.filter((_, i) => i % 2 === 0),
+      withShort.filter((_, i) => i % 2 === 1),
+    ];
+  }, []);
+
   const filteredUnis = useMemo(() => {
     const q = uniQuery.trim().toLowerCase();
-    return SL_INSTITUTIONS.filter((inst) => {
-      if (uniGroup === "state" && inst.group !== "state" && inst.group !== "public") {
-        return false;
-      }
-      if (uniGroup === "priv" && inst.group !== "priv") return false;
-      if (uniGroup === "inst" && inst.group !== "inst" && inst.group !== "pg") return false;
-      if (uniGroup === "prof" && inst.group !== "prof") return false;
-      if (
-        q &&
-        !inst.name.toLowerCase().includes(q) &&
-        !inst.shortName.toLowerCase().includes(q) &&
-        !inst.district.toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-      return true;
+    return SL_INSTITUTIONS.filter((x) => {
+      const groupMatch =
+        !uniGroup ||
+        x.group === uniGroup ||
+        (uniGroup === "state" && x.group === "public");
+      const queryMatch =
+        !q || `${x.name} ${x.shortName} ${x.district}`.toLowerCase().includes(q);
+      return groupMatch && queryMatch;
     });
-  }, [uniQuery, uniGroup]);
+  }, [uniGroup, uniQuery]);
 
-  const acrylicCard =
-    "acrylic-card rounded-[12px] border border-[var(--border)]";
-
-  const acrylicButton =
-    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)]/80 px-4 py-2.5 text-[15px] font-medium text-[var(--text)] no-underline backdrop-blur-md transition-colors duration-150 hover:border-[var(--accent)]/60 hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
-
-  const primaryButton =
-    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] bg-[var(--accent)] px-5 py-2.5 text-[15px] font-semibold text-[var(--on-accent)] no-underline shadow-[0_8px_24px_-6px_rgba(184,240,30,0.35)] transition-[filter,transform] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
+  const currentSlide = HERO_SLIDES[slide] ?? HERO_SLIDES[0]!;
+  const currentFeat = FEATURES[activeFeat] ?? FEATURES[0]!;
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
-      {/* Login-matching grid backdrop + ambient depth glows */}
-      <div
-        aria-hidden="true"
-        className="acrylic-grid-backdrop pointer-events-none fixed inset-0 z-0"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_80%_55%_at_18%_8%,rgba(184,240,30,0.11),transparent_60%),radial-gradient(circle_at_85%_18%,rgba(47,143,91,0.11),transparent_48%),radial-gradient(circle_at_50%_95%,rgba(111,108,190,0.08),transparent_55%)]"
-      />
-
-      {/* Sticky Acrylic Header */}
-      <header className="acrylic-panel sticky top-0 z-40 border-b border-[var(--border)]">
-        <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-6">
-          <Logo variant="responsive" size="sm" href="/" />
-
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-            {[
-              ["#features", "Features"],
-              ["#universities", "Universities"],
-              ["#how-it-works", "How it works"],
-              ["/events", "Events"],
-              ["/gpa-calculator", "GPA calculator"],
-              ["/play", "Chess"],
-              ["#faq", "FAQ"],
-            ].map(([href, label]) => (
-              <Link
-                key={href}
-                href={href}
-                className="inline-flex min-h-[44px] items-center rounded-[8px] px-3 text-[14px] font-medium text-[var(--text-muted)] no-underline transition-colors hover:bg-white/5 hover:text-[var(--text)]"
-              >
-                {label}
-              </Link>
-            ))}
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-3 sm:px-6">
+          <Logo variant="responsive" size="md" href="/" />
+          <nav
+            aria-label="Primary landing navigation"
+            className="ml-4 hidden items-center gap-5 lg:flex"
+          >
+            <a href="#lf" className="text-[14.5px] font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+              Features
+            </a>
+            <a href="#lu" className="text-[14.5px] font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+              Universities
+            </a>
+            <a href="#lh" className="text-[14.5px] font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+              How it works
+            </a>
+            <Link href="/events" className="text-[14.5px] font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+              Events
+            </Link>
+            <Link href="/gpa-calculator" className="text-[14.5px] font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+              GPA calculator
+            </Link>
+            <Link href="/play" className="text-[14.5px] font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+              Chess
+            </Link>
+            <a href="#lq" className="text-[14.5px] font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+              FAQ
+            </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-2.5">
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              title={theme === "dark" ? "Light theme" : "Dark theme"}
-              className="inline-flex h-[44px] w-[44px] min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)]/80 text-[var(--text)] backdrop-blur-md transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:bg-[var(--mint-bg)] cursor-pointer"
             >
               {theme === "dark" ? (
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="h-5 w-5"
-                >
-                  <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6" />
-                  <path
-                    d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                  <circle cx="10" cy="10" r="3.6" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7 14 6M6 14l-1.3 1.3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
               ) : (
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="h-5 w-5"
-                >
-                  <path
-                    d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinejoin="round"
-                  />
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                  <path d="M15.8 12.9A6.5 6.5 0 0 1 7.1 4.2a6.6 6.6 0 1 0 8.7 8.7Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
                 </svg>
               )}
             </button>
             {isAuthenticated ? (
-              <Link href="/dashboard" className={primaryButton}>
-                Open Dashboard →
+              <Link
+                href="/dashboard"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+              >
+                Dashboard
               </Link>
             ) : (
               <>
-                <Link href="/login" className={acrylicButton}>
-                  Log In
+                <Link
+                  href="/login"
+                  className="hidden min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 text-[14.5px] font-bold text-[var(--text)] no-underline hover:bg-[var(--mint-bg)] sm:inline-flex"
+                >
+                  Log in
                 </Link>
-                <Link href="/signup" className={primaryButton}>
-                  Get Started
+                <Link
+                  href="/signup"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+                >
+                  Get started
                 </Link>
               </>
             )}
@@ -521,760 +519,671 @@ export function LandingExperience({
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-[1180px] space-y-16 px-4 py-8 sm:space-y-20 sm:px-6 sm:py-12">
-        {/* Hero Acrylic Window & Interactive Carousel */}
-        <section
-          aria-roledescription="carousel"
-          aria-label="UniDesk highlights"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onTouchStart={(e) => {
-            touchStartX.current = e.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(e) => {
-            const startX = touchStartX.current;
-            touchStartX.current = null;
-            if (startX === null) return;
-            const dx = (e.changedTouches[0]?.clientX ?? startX) - startX;
-            if (Math.abs(dx) > 48) {
-              setSlideIdx((prev) =>
-                dx < 0
-                  ? (prev + 1) % HERO_SLIDES.length
-                  : (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length,
-              );
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") {
-              setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-            } else if (e.key === "ArrowLeft") {
-              setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-            }
-          }}
-          tabIndex={0}
-          className={`acrylic-card relative overflow-hidden rounded-[20px] border border-[var(--border)] p-6 sm:p-10 lg:p-12 ${
-            paused ? "hero-paused" : ""
-          }`}
-        >
-          <div
-            aria-hidden="true"
-            className="acrylic-noise pointer-events-none absolute inset-0"
+      {/* Hero Photo Carousel */}
+      <section
+        aria-roledescription="carousel"
+        aria-label="UniDesk highlights"
+        tabIndex={0}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") setSlide((s) => (s + 1) % HERO_SLIDES.length);
+          if (e.key === "ArrowLeft")
+            setSlide((s) => (s - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+        }}
+        className={`relative mx-auto mt-3 max-w-[1200px] overflow-hidden rounded-[28px] border-[1.5px] border-[var(--edge)] bg-[#101014] text-white sm:mt-5 ${
+          paused ? "hero-paused" : ""
+        }`}
+      >
+        <div className="relative min-h-[480px] sm:min-h-[540px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={currentSlide.img}
+            src={currentSlide.img}
+            alt=""
+            style={{ objectPosition: currentSlide.pos }}
+            className="absolute inset-0 h-full w-full object-cover opacity-55 transition-opacity duration-300"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(184,240,30,0.16),transparent_70%)]"
+            className="absolute inset-0 bg-gradient-to-r from-[#0F1014]/92 via-[#0F1014]/68 to-[#0F1014]/25"
           />
 
-          <div className="relative grid items-center gap-8 lg:grid-cols-[1.35fr_0.9fr]">
-            <div key={slideIdx} className="hero-slide-enter space-y-5">
-              <span className="inline-flex min-h-[32px] items-center gap-2 rounded-full border border-white/15 bg-[rgba(15,16,20,0.55)] px-3.5 py-1 text-[13px] font-medium text-[var(--text)] backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                {activeSlide.tag}
-              </span>
-
-              {slideIdx === 0 ? (
-                <h1 className="font-[family-name:var(--font-brand)] text-[36px] font-extrabold leading-[1.08] tracking-tight text-[var(--text)] sm:text-[48px] lg:text-[54px]">
-                  {activeSlide.headlinePre}
-                  <span className="text-[var(--accent)]">{activeSlide.headlineAccent}</span>
-                  {activeSlide.headlinePost}
-                </h1>
-              ) : (
-                <h2 className="font-[family-name:var(--font-brand)] text-[36px] font-extrabold leading-[1.08] tracking-tight text-[var(--text)] sm:text-[48px] lg:text-[54px]">
-                  {activeSlide.headlinePre}
-                  <span className="text-[var(--accent)]">{activeSlide.headlineAccent}</span>
-                  {activeSlide.headlinePost}
-                </h2>
-              )}
-
-              <p className="prose-measure text-[17px] leading-relaxed text-[var(--text-muted)]">
-                {activeSlide.desc}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link href={activeSlide.ctaHref} className={primaryButton}>
-                  {activeSlide.ctaLabel} →
-                </Link>
-                {activeSlide.secLabel && activeSlide.secHref && (
-                  <Link href={activeSlide.secHref} className={acrylicButton}>
-                    {activeSlide.secLabel}
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            {/* Floating Acrylic Slide-Aware Preview Widget */}
-            <div
-              key={`widget-${slideIdx}`}
-              className="hero-slide-enter acrylic-panel rounded-[16px] border border-[var(--border)] p-6"
-            >
-              {slideIdx === 0 && (
-                <>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-[family-name:var(--font-brand)] text-[44px] font-extrabold leading-none text-[var(--text)]">
-                      {SL_INSTITUTIONS.length}+
-                    </span>
-                    <span className="rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/12 px-2.5 py-0.5 font-mono text-[12px] text-[var(--accent)]">
-                      {SL_DISTRICTS.length} districts
-                    </span>
-                  </div>
-                  <p className="mt-2 text-[15px] text-[var(--text-muted)]">
-                    universities, campuses &amp; institutes across Sri Lanka
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {CAMPUS_BADGES.map((b) => (
-                      <span
-                        key={b.code}
-                        className="inline-flex h-10 min-w-[48px] items-center justify-center rounded-full border border-white/15 px-2.5 font-mono text-[12px] font-bold text-[var(--on-accent)] shadow-sm"
-                        style={{ backgroundColor: b.bg }}
-                      >
-                        {b.code}
-                      </span>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {slideIdx === 1 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[12px] uppercase tracking-wider text-[var(--accent)]">
-                      Live Opportunities
-                    </span>
-                    <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                      {liveStats.publishedVacancies} open
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    {topVacancies.length > 0 ? (
-                      topVacancies.map((v) => (
-                        <Link
-                          key={v.id}
-                          href={isAuthenticated ? `/career-hub/${v.id}` : "/signup"}
-                          className="flex items-center justify-between gap-2 rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px] no-underline transition-colors hover:border-[var(--accent)]/40"
-                        >
-                          <span className="truncate font-medium text-[var(--text)]">
-                            {v.title} · {v.company}
-                          </span>
-                          <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
-                            {v.deadline ?? v.type}
-                          </span>
-                        </Link>
-                      ))
-                    ) : (
-                      <p className="rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-3 text-[13px] text-[var(--text-muted)]">
-                        Create a free account to browse verified internships &amp; track applications.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {slideIdx === 2 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[12px] uppercase tracking-wider text-[var(--accent)]">
-                      Project Workspace
-                    </span>
-                    <span className="rounded-[6px] border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-2 py-0.5 font-mono text-[12px] text-[var(--accent)]">
-                      Code: K7Q2MX
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-[12px]">
-                    {[
-                      ["To do", "PCB layout"],
-                      ["Doing", "PID tuning"],
-                      ["Done", "CAD chassis"],
-                    ].map(([col, task]) => (
-                      <div
-                        key={col}
-                        className="rounded-[8px] border border-white/10 bg-white/[0.03] p-2.5"
-                      >
-                        <div className="font-mono text-[11px] text-[var(--text-muted)]">{col}</div>
-                        <div className="mt-1 font-medium text-[var(--text)]">{task}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-[13px] text-[var(--text-muted)]">
-                    4-column Kanban, LKR budget ledger, milestones &amp; mentor invites.
-                  </p>
-                </div>
-              )}
-
-              {slideIdx === 3 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[12px] uppercase tracking-wider text-[var(--accent)]">
-                      Upcoming Events
-                    </span>
-                    <span className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                      {liveStats.publishedEvents} published
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    {topEvents.length > 0 ? (
-                      topEvents.map((ev) => (
-                        <Link
-                          key={ev.id}
-                          href={`/events/${ev.id}`}
-                          className="flex items-center justify-between gap-2 rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[13px] no-underline transition-colors hover:border-[var(--accent)]/40"
-                        >
-                          <span className="truncate font-medium text-[var(--text)]">{ev.title}</span>
-                          <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
-                            {ev.ticketPriceLkr === 0 ? "Free" : `LKR ${ev.ticketPriceLkr}`} ·{" "}
-                            {ev.seatsLeft} left
-                          </span>
-                        </Link>
-                      ))
-                    ) : (
-                      <p className="rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-3 text-[13px] text-[var(--text-muted)]">
-                        Explore workshops, hackathons, and campus events across {SL_DISTRICTS.length} districts.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {slideIdx === 4 && (
-                <div className="space-y-3">
-                  <div className="flex items-baseline justify-between">
-                    <span className="font-[family-name:var(--font-brand)] text-[40px] font-extrabold leading-none text-[var(--accent)]">
-                      3.82
-                    </span>
-                    <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-3 py-1 font-mono text-[12px] font-semibold text-[var(--accent)]">
-                      First Class
-                    </span>
-                  </div>
-                  <p className="text-[14px] text-[var(--text-muted)]">
-                    UGC 4.0 &amp; 4.2 scales, Honours thresholds, and target GPA planner.
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-4 text-[13px]">
-                <div className="rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2">
-                  <div className="font-mono text-[16px] font-bold text-[var(--accent)]">
-                    {liveStats.publishedVacancies > 0 ? liveStats.publishedVacancies : "Live"}
-                  </div>
-                  <div className="text-[var(--text-muted)]">Open roles</div>
-                </div>
-                <div className="rounded-[8px] border border-white/10 bg-white/[0.03] px-3 py-2">
-                  <div className="font-mono text-[16px] font-bold text-[var(--text)]">
-                    {liveStats.publishedEvents > 0 ? liveStats.publishedEvents : "Active"}
-                  </div>
-                  <div className="text-[var(--text-muted)]">Campus events</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Carousel Tabs & Controls */}
-          <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-            <div role="tablist" aria-label="Highlight slides" className="flex flex-wrap gap-2">
-              {HERO_SLIDES.map((s, idx) => (
-                <button
-                  key={s.short}
-                  type="button"
-                  role="tab"
-                  aria-selected={slideIdx === idx}
-                  onClick={() => setSlideIdx(idx)}
-                  className={`relative min-h-[44px] overflow-hidden rounded-[8px] border px-3.5 text-[13px] font-medium transition-all ${
-                    slideIdx === idx
-                      ? "border-[var(--accent)]/60 bg-[var(--accent)]/15 text-[var(--accent)]"
-                      : "border-white/10 bg-white/[0.03] text-[var(--text-muted)] hover:border-white/20 hover:text-[var(--text)]"
-                  }`}
-                >
-                  <span>{s.short}</span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10"
-                  >
-                    {slideIdx === idx && (
-                      <span
-                        key={`prog-${slideIdx}`}
-                        className="hero-progress-bar block h-full w-full bg-[var(--accent)]"
-                      />
-                    )}
-                    {idx < slideIdx && (
-                      <span className="block h-full w-full bg-[var(--accent)]/50" />
-                    )}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Previous slide"
-                onClick={() =>
-                  setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-                }
-                className={acrylicButton}
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                aria-label="Next slide"
-                onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
-                className={acrylicButton}
-              >
-                →
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Stats Strip */}
-        <section
-          aria-label="Platform numbers"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
-        >
-          {(
-            [
-              { target: stateUniCount, suffix: "", label: "state universities" },
-              { target: SL_INSTITUTIONS.length, suffix: "+", label: "campuses & institutes" },
-              { target: SL_DISTRICTS.length, suffix: "", label: "districts covered" },
-              { target: 12, suffix: "", label: "tools in one app" },
-              { text: "Free", label: "to join" },
-            ] as const
-          ).map((item) => (
-            <div key={item.label} className={`${acrylicCard} px-5 py-4`}>
-              <div className="font-mono text-[26px] font-bold text-[var(--accent)]">
-                {"text" in item ? (
-                  item.text
+          <div className="relative z-10 flex min-h-[480px] flex-col justify-between p-6 sm:min-h-[540px] sm:p-12">
+            <div className="flex flex-wrap items-start justify-between gap-6">
+              <div key={slide} className="hero-slide-enter max-w-[640px]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[13px] font-bold text-white backdrop-blur-md">
+                  {currentSlide.tag}
+                </span>
+                {slide === 0 ? (
+                  <h1 className="mt-4 text-[36px] font-extrabold leading-[1.06] tracking-tight sm:text-[56px]">
+                    {currentSlide.hPre}
+                    <span className="text-[var(--accent)]">{currentSlide.hHighlight}</span>
+                    {currentSlide.hPost}
+                  </h1>
                 ) : (
-                  <CountUpNumber target={item.target} suffix={item.suffix} />
+                  <h2 className="mt-4 text-[34px] font-extrabold leading-[1.08] tracking-tight sm:text-[52px]">
+                    {currentSlide.hPre}
+                    <span className="text-[var(--accent)]">{currentSlide.hHighlight}</span>
+                    {currentSlide.hPost}
+                  </h2>
                 )}
-              </div>
-              <div className="mt-1 text-[14px] text-[var(--text-muted)]">{item.label}</div>
-            </div>
-          ))}
-        </section>
+                <p className="mt-4 max-w-[44ch] text-[16px] leading-relaxed text-white/85 sm:text-[18px]">
+                  {currentSlide.p}
+                </p>
 
-        {/* Interactive Feature Explorer */}
-        <section id="features" className="scroll-mt-24 space-y-6">
-          <div className="space-y-2">
-            <h2 className="font-[family-name:var(--font-brand)] text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[34px]">
-              Everything a student needs,{" "}
-              <span className="text-[var(--accent)]">in one place</span>
-            </h2>
-            <p className="text-[16px] text-[var(--text-muted)]">
-              Pick a module below to explore what it does.
-            </p>
-          </div>
-
-          <div className="grid gap-5 lg:grid-cols-[360px_1fr]">
-            <div
-              role="tablist"
-              aria-label="UniDesk modules"
-              className="flex flex-col gap-2"
-            >
-              {FEATURES.map((feat, idx) => (
-                <button
-                  key={feat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeFeatureIdx === idx}
-                  onClick={() => setActiveFeatureIdx(idx)}
-                  className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[12px] border px-4 py-3 text-left backdrop-blur-xl transition-all ${
-                    activeFeatureIdx === idx
-                      ? "border-[var(--accent)] bg-[rgba(184,240,30,0.12)] text-[var(--text)] shadow-[0_0_0_1px_rgba(184,240,30,0.3)]"
-                      : "border-white/10 bg-[rgba(23,25,32,0.55)] text-[var(--text-muted)] hover:border-white/20 hover:text-[var(--text)]"
-                  }`}
-                >
-                  <div>
-                    <div className="text-[15px] font-semibold text-[var(--text)]">
-                      {feat.title}
-                    </div>
-                    <div className="text-[13px] text-[var(--text-muted)]">{feat.short}</div>
-                  </div>
-                  <span aria-hidden="true" className="text-[var(--accent)]">
-                    →
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div
-              role="tabpanel"
-              aria-label={activeFeature.title}
-              className={`${acrylicCard} flex flex-col justify-between gap-6 p-6 sm:p-8`}
-            >
-              <div className="space-y-4">
-                <span className="inline-flex rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/12 px-3 py-1 font-mono text-[12px] font-medium text-[var(--accent)]">
-                  {activeFeature.badge}
-                </span>
-                <h3 className="font-[family-name:var(--font-brand)] text-[26px] font-bold text-[var(--text)]">
-                  {activeFeature.title}
-                </h3>
-                <ul className="space-y-3 text-[16px] text-[var(--text-muted)]">
-                  {activeFeature.points.map((pt) => (
-                    <li key={pt} className="flex items-start gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 font-bold text-[var(--accent)]"
-                      >
-                        ✓
-                      </span>
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="space-y-5">
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {activeFeature.previewMetrics.map((m) => (
-                    <div
-                      key={m.label}
-                      className="rounded-[10px] border border-white/10 bg-[rgba(15,16,20,0.55)] px-3.5 py-3"
-                    >
-                      <div className="font-mono text-[14px] font-semibold text-[var(--text)]">
-                        {m.value}
-                      </div>
-                      <div className="mt-0.5 text-[12px] text-[var(--text-muted)]">
-                        {m.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div>
-                  <Link href={activeFeature.ctaHref} className={primaryButton}>
-                    {activeFeature.ctaLabel} →
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* No Sign-Up Needed Split Band */}
-        <section className={`${acrylicCard} grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-2`}>
-          <div className="space-y-4">
-            <span className="inline-flex rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-3 py-1 font-mono text-[12px] font-semibold text-[var(--accent)]">
-              No sign-up needed
-            </span>
-            <h2 className="font-[family-name:var(--font-brand)] text-[28px] font-bold text-[var(--text)]">
-              Scan it now, sign up later
-            </h2>
-            <p className="text-[16px] leading-relaxed text-[var(--text-muted)]">
-              Open the document scanner or PDF tools right in your browser, photograph a lab sheet
-              or merge lecture notes, and download a clean PDF in seconds.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link href="/pdf-tools" className={primaryButton}>
-                Open PDF tools
-              </Link>
-              <Link href="/gpa-calculator" className={acrylicButton}>
-                Try GPA calculator
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              "Automatic page edge detection",
-              "Shadow removal & black-and-white modes",
-              "Merge, split, rotate, compress, watermark",
-              "Files never leave your device",
-            ].map((item) => (
-              <div
-                key={item}
-                className="flex items-start gap-2.5 rounded-[10px] border border-white/10 bg-[rgba(15,16,20,0.58)] p-4 text-[14px] text-[var(--text)]"
-              >
-                <span aria-hidden="true" className="font-bold text-[var(--accent)]">
-                  ✓
-                </span>
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* How Projects Work */}
-        <section id="how-it-works" className="scroll-mt-24 space-y-6">
-          <h2 className="font-[family-name:var(--font-brand)] text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[34px]">
-            How projects work on UniDesk
-          </h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            {[
-              [
-                "01",
-                "Create a project",
-                "Name it, pick a course, set the start date, deadline and budget. You get a team code automatically.",
-              ],
-              [
-                "02",
-                "Bring your team in",
-                "Copy a WhatsApp-ready invite or share the code. Lecturers and mentors join via single-use invite links.",
-              ],
-              [
-                "03",
-                "Ship it together",
-                "Move tasks across the 4-column board, log expenses, track milestones, and discuss in team chat.",
-              ],
-            ].map(([num, title, desc]) => (
-              <div key={num} className={`${acrylicCard} space-y-3 p-6`}>
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--accent)]/40 bg-[var(--accent)]/15 font-mono text-[14px] font-bold text-[var(--accent)]">
-                  {num}
-                </span>
-                <h3 className="text-[19px] font-semibold text-[var(--text)]">{title}</h3>
-                <p className="text-[15px] leading-relaxed text-[var(--text-muted)]">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Chess Arena Preview */}
-        <section className={`${acrylicCard} grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1.1fr_0.9fr]`}>
-          <div className="space-y-4">
-            <span className="inline-flex rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[12px] text-[var(--text-muted)]">
-              Local + Practice Bot + Online Match
-            </span>
-            <h2 className="font-[family-name:var(--font-brand)] text-[28px] font-bold text-[var(--text)]">
-              Study break? Play Chess.
-            </h2>
-            <p className="text-[16px] leading-relaxed text-[var(--text-muted)]">
-              Challenge the practice bot, play pass-and-play with a friend, or create a live
-              server-validated match link with real clocks and PGN export.
-            </p>
-            <div>
-              <Link href="/play" className={primaryButton}>
-                Play chess →
-              </Link>
-            </div>
-          </div>
-
-          <div
-            aria-label="Chess board preview"
-            className="mx-auto grid aspect-square w-full max-w-[280px] grid-cols-8 overflow-hidden rounded-[10px] border border-white/15 shadow-xl"
-          >
-            {CHESS_INIT.flatMap((row, r) =>
-              row.split("").map((ch, c) => {
-                const dark = (r + c) % 2 === 1;
-                const glyph = ch !== "." ? PIECE_GLYPH[ch] : "";
-                const isWhitePiece = ch !== "." && ch === ch.toUpperCase();
-                return (
-                  <div
-                    key={`${r}-${c}`}
-                    className={`flex items-center justify-center text-[20px] leading-none select-none ${
-                      dark ? "bg-[#1A2018]" : "bg-[#2C313D]"
-                    } ${isWhitePiece ? "text-[var(--accent)]" : "text-[var(--text)]"}`}
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link
+                    href={currentSlide.ctaHref}
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#101010] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
                   >
-                    {glyph}
-                  </div>
-                );
-              }),
-            )}
-          </div>
-        </section>
-
-        {/* Sri Lankan Universities Explorer */}
-        <section id="universities" className="scroll-mt-24 space-y-6">
-          <div className="space-y-2">
-            <h2 className="font-[family-name:var(--font-brand)] text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[34px]">
-              Built for <span className="text-[var(--accent)]">Sri Lankan</span> universities &amp;
-              institutes
-            </h2>
-            <p className="text-[16px] text-[var(--text-muted)]">
-              {stateUniCount} state &amp; public universities, {SL_INSTITUTIONS.length - stateUniCount}{" "}
-              campuses, institutes and professional bodies across all {SL_DISTRICTS.length} districts.
-            </p>
-          </div>
-
-          {/* Dual-row scrolling university marquee */}
-          <div
-            aria-hidden="true"
-            className="uni-marquee-wrap uni-marquee-mask space-y-3 overflow-hidden py-1"
-          >
-            {[0, 1].map((row) => {
-              const items = SL_INSTITUTIONS.filter((x) => x.shortName).filter(
-                (_, i) => i % 2 === row,
-              );
-              const doubled = [...items, ...items];
-              return (
-                <div
-                  key={row}
-                  className={row === 0 ? "uni-marquee-track" : "uni-marquee-track-rev"}
-                >
-                  {doubled.map((inst, idx) => (
-                    <span
-                      key={`${inst.name}-${idx}`}
-                      className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/12 bg-[rgba(23,25,32,0.68)] px-3.5 py-2 backdrop-blur-md"
+                    {currentSlide.ctaLabel} →
+                  </Link>
+                  {currentSlide.secondaryLabel && currentSlide.secondaryHref && (
+                    <Link
+                      href={currentSlide.secondaryHref}
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/35 bg-white/12 px-5 text-[15px] font-bold text-white no-underline backdrop-blur-md hover:bg-white/20"
                     >
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] font-mono text-[10px] font-bold text-[var(--accent)]">
-                        {inst.shortName.slice(0, 4)}
-                      </span>
-                      <span className="whitespace-nowrap text-[14px] font-medium text-[var(--text)]">
-                        {inst.name}
-                      </span>
+                      {currentSlide.secondaryLabel}
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              {/* Floating university count card */}
+              <div
+                aria-hidden="true"
+                className="hidden rounded-[22px] border border-white/20 bg-[#171920]/85 p-5 text-white backdrop-blur-md lg:block"
+              >
+                <b className="block text-[32px] font-extrabold leading-none">
+                  {SL_INSTITUTIONS.length}+
+                </b>
+                <span className="mt-1 block text-[13px] text-white/75">
+                  universities, campuses &amp; institutes
+                </span>
+                <div className="mt-3 flex -space-x-2">
+                  {["UoM", "USJ", "UoC", "UoP", "SLIIT", "NSBM"].map((abbr, idx) => (
+                    <span
+                      key={abbr}
+                      className={`inline-grid h-9 w-9 place-items-center rounded-full border-2 border-[#171920] text-[10px] font-extrabold ${
+                        UNI_TILE_COLORS[idx % UNI_TILE_COLORS.length]
+                      }`}
+                    >
+                      {abbr}
                     </span>
                   ))}
                 </div>
+              </div>
+            </div>
+
+            {/* Bottom slide tabs + arrows */}
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+              <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-5" role="tablist">
+                {HERO_SLIDES.map((s, idx) => {
+                  const active = idx === slide;
+                  return (
+                    <button
+                      key={s.short}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setSlide(idx)}
+                      className={`cursor-pointer rounded-[12px] px-2.5 py-2 text-left transition-colors ${
+                        active ? "bg-white/15 text-white" : "bg-white/5 text-white/70 hover:bg-white/10"
+                      }`}
+                    >
+                      <span className="block truncate text-[12.5px] font-bold">{s.short}</span>
+                      <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-white/20">
+                        <span
+                          className={`block h-full bg-[var(--accent-fill,var(--accent))] ${
+                            active
+                              ? "hero-progress-bar w-full"
+                              : idx < slide
+                                ? "w-full"
+                                : "w-0"
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous slide"
+                  onClick={() =>
+                    setSlide((s) => (s - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                  }
+                  className="inline-grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-white/10 text-white hover:bg-white/20"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next slide"
+                  onClick={() => setSlide((s) => (s + 1) % HERO_SLIDES.length)}
+                  className="inline-grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/30 bg-white/10 text-white hover:bg-white/20"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Count-up Stats Strip */}
+      <section className="mx-auto mt-6 grid max-w-[1200px] grid-cols-2 gap-3 px-4 sm:grid-cols-5 sm:px-6">
+        <div className="rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
+          <b className="block text-[28px] font-extrabold leading-tight">
+            <CountUpNumber target={stateUniCount} />
+          </b>
+          <span className="text-[13px] font-semibold text-[var(--text-muted)]">state universities</span>
+        </div>
+        <div className="rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
+          <b className="block text-[28px] font-extrabold leading-tight">
+            <CountUpNumber target={SL_INSTITUTIONS.length} suffix="+" />
+          </b>
+          <span className="text-[13px] font-semibold text-[var(--text-muted)]">campuses &amp; institutes</span>
+        </div>
+        <div className="rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
+          <b className="block text-[28px] font-extrabold leading-tight">
+            <CountUpNumber target={SL_DISTRICTS.length} />
+          </b>
+          <span className="text-[13px] font-semibold text-[var(--text-muted)]">districts covered</span>
+        </div>
+        <div className="rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
+          <b className="block text-[28px] font-extrabold leading-tight">
+            <CountUpNumber target={12} />
+          </b>
+          <span className="text-[13px] font-semibold text-[var(--text-muted)]">
+            {liveStats.publishedVacancies > 0
+              ? `${liveStats.publishedVacancies} live roles · tools in one app`
+              : "tools in one app"}
+          </span>
+        </div>
+        <div className="col-span-2 rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] p-4 text-[var(--on-accent-fill,var(--on-accent))] sm:col-span-1">
+          <b className="block text-[28px] font-extrabold leading-tight">Free</b>
+          <span className="text-[13px] font-bold">to join</span>
+        </div>
+      </section>
+
+      {/* Interactive Feature Explorer */}
+      <section id="lf" className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6">
+        <div className="mb-6">
+          <h2 className="text-[28px] font-extrabold tracking-tight sm:text-[38px]">
+            Everything a student needs, <span className="underline decoration-[var(--accent)] decoration-4 underline-offset-4">in one place</span>
+          </h2>
+          <p className="mt-2 text-[16px] text-[var(--text-muted)]">
+            Pick a feature to see what it does.
+          </p>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+          <div className="flex flex-col gap-2" role="tablist">
+            {FEATURES.map((f, idx) => {
+              const on = idx === activeFeat;
+              return (
+                <button
+                  key={f.t}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setActiveFeat(idx)}
+                  className={`flex cursor-pointer items-center gap-3 rounded-[18px] border-[1.5px] p-3.5 text-left transition-all ${
+                    on
+                      ? "border-[var(--edge)] bg-[var(--surface)] shadow-[0_4px_0_var(--edge)]"
+                      : "border-transparent bg-[var(--surface-2)] hover:border-[var(--border)]"
+                  }`}
+                >
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] border-[1.5px] border-[var(--edge)] text-[14px] font-extrabold ${f.badgeColor}`}>
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-[15px] font-extrabold">{f.t}</b>
+                    <small className="block truncate text-[13px] text-[var(--text-muted)]">
+                      {f.s}
+                    </small>
+                  </span>
+                  <span aria-hidden="true" className="text-[var(--text-muted)]">→</span>
+                </button>
               );
             })}
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <input
-              type="search"
-              value={uniQuery}
-              onChange={(e) => setUniQuery(e.target.value)}
-              placeholder="Find your university, abbreviation or district..."
-              aria-label="Find your university or institute"
-              className="min-h-[44px] w-full rounded-[8px] border border-white/12 bg-[rgba(23,25,32,0.72)] px-4 text-[15px] text-[var(--text)] placeholder:text-[var(--text-muted)] backdrop-blur-md sm:max-w-sm"
+          <div className="overflow-hidden rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)]">
+            {currentFeat.img && (
+              <div className="relative h-56 border-b-[1.5px] border-[var(--edge)] sm:h-64">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={currentFeat.img}
+                  alt=""
+                  style={{ objectPosition: currentFeat.pos ?? "center" }}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
+            <div className="p-6 sm:p-8">
+              <span className={`inline-flex rounded-full border border-[var(--edge)] px-3 py-0.5 text-[12.5px] font-bold ${currentFeat.badgeColor}`}>
+                {currentFeat.s}
+              </span>
+              <h3 className="mt-3 text-[24px] font-extrabold tracking-tight">{currentFeat.t}</h3>
+              <ul className="mt-4 grid gap-2.5 text-[15px]">
+                {currentFeat.pts.map((pt) => (
+                  <li key={pt} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 inline-grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[var(--edge)] bg-[var(--mint)] text-[11px] font-extrabold text-[#101010]">
+                      ✓
+                    </span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href={currentFeat.ctaHref}
+                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-6 text-[15px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+              >
+                {currentFeat.ctaLabel} →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Scan it now, sign up later (Split photo section with lab-coats.jpg) */}
+      <section className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6">
+        <div className="grid items-center gap-8 rounded-[28px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-6 sm:p-10 lg:grid-cols-2">
+          <div>
+            <span className="inline-flex rounded-full border-[1.5px] border-[#101010] bg-[var(--sun)] px-3.5 py-1 text-[12.5px] font-extrabold text-[#101010]">
+              No sign-up needed
+            </span>
+            <h2 className="mt-3 text-[28px] font-extrabold leading-tight tracking-tight sm:text-[36px]">
+              Scan it now, sign up later
+            </h2>
+            <p className="mt-3 text-[16px] text-[var(--text-muted)]">
+              Open the scanner on your phone, photograph your lab sheet and get a clean PDF in seconds. Scanning, PDF tools, and the GPA calculator work right in your browser.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/pdf-tools"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+              >
+                Open the scanner
+              </Link>
+              <Link
+                href="/resources"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-5 text-[15px] font-bold text-[var(--text)] no-underline hover:bg-[var(--mint-bg)]"
+              >
+                Browse lab gear
+              </Link>
+            </div>
+          </div>
+
+          <figure className="relative overflow-hidden rounded-[22px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/lab-coats.jpg"
+              alt="Sri Lankan university science students in lab coats"
+              className="h-64 w-full object-cover sm:h-72"
             />
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  ["", "All"],
-                  ["state", "State universities"],
-                  ["priv", "Private"],
-                  ["inst", "Institutes"],
-                  ["prof", "Professional"],
-                ] as const
-              ).map(([key, label]) => (
+            <figcaption className="grid gap-2 border-t-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4 text-[14px] font-semibold sm:grid-cols-2">
+              {[
+                "Automatic page edge detection",
+                "Manual corner adjustment",
+                "Merge, split, compress, watermark",
+                "Files never leave your device",
+              ].map((item) => (
+                <span key={item} className="flex items-center gap-2">
+                  <span className="inline-grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[var(--edge)] bg-[var(--mint)] text-[11px] font-extrabold text-[#101010]">
+                    ✓
+                  </span>
+                  <span>{item}</span>
+                </span>
+              ))}
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* How projects work (CalmCove .ud-deck stacked cards) */}
+      <section id="lh" className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6">
+        <h2 className="mb-6 text-[28px] font-extrabold tracking-tight sm:text-[36px]">
+          How projects work on UniDesk
+        </h2>
+        <div className="grid gap-6 md:grid-cols-3">
+          {[
+            {
+              title: "Create a project",
+              desc: "Name it, set the deadline and budget. You get a team code and a mentor invite link.",
+              variant: "",
+            },
+            {
+              title: "Bring your team in",
+              desc: "Send the link on WhatsApp or read out the code. Lecturers join with read-only or scoped access.",
+              variant: "mint",
+            },
+            {
+              title: "Ship it together",
+              desc: "Move tasks across the board, log expenses, hit milestones and track your timeline.",
+              variant: "peach",
+            },
+          ].map((step, i) => (
+            <div key={step.title} className={`ud-deck ${step.variant}`}>
+              <div className="h-full rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6">
+                <b className="mb-3 inline-grid h-10 w-10 place-items-center rounded-[12px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] text-[17px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))]">
+                  {i + 1}
+                </b>
+                <h3 className="text-[18px] font-extrabold">{step.title}</h3>
+                <p className="mt-2 text-[15px] text-[var(--text-muted)]">{step.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Live Previews: Events & Career Hub */}
+      {(topEvents.length > 0 || topVacancies.length > 0) && (
+        <section className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            {topVacancies.length > 0 && (
+              <div className="rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <h2 className="text-[20px] font-extrabold">Latest Career Hub roles</h2>
+                  <Link href="/career-hub" className="text-[14px] font-extrabold text-[var(--accent-text)] no-underline hover:underline">
+                    View all →
+                  </Link>
+                </div>
+                <div className="grid gap-3">
+                  {topVacancies.slice(0, 3).map((v) => (
+                    <Link
+                      key={v.id}
+                      href={`/career-hub/${v.id}`}
+                      className="flex items-center justify-between gap-3 rounded-[16px] border-[1.5px] border-[var(--border)] bg-[var(--surface-2)] p-3.5 text-[var(--text)] no-underline hover:border-[var(--edge)]"
+                    >
+                      <div className="min-w-0">
+                        <b className="block truncate text-[15px] font-bold">{v.title}</b>
+                        <span className="text-[13px] text-[var(--text-muted)]">
+                          {v.company} · {v.type}
+                        </span>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-[var(--edge)] bg-[var(--surface)] px-2.5 py-0.5 text-[12px] font-bold">
+                        {v.deadline ?? "Open"}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {topEvents.length > 0 && (
+              <div className="rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <h2 className="text-[20px] font-extrabold">Upcoming campus events</h2>
+                  <Link href="/events" className="text-[14px] font-extrabold text-[var(--accent-text)] no-underline hover:underline">
+                    View all →
+                  </Link>
+                </div>
+                <div className="grid gap-3">
+                  {topEvents.slice(0, 3).map((ev) => (
+                    <Link
+                      key={ev.id}
+                      href={`/e/${ev.id}`}
+                      className="flex items-center justify-between gap-3 rounded-[16px] border-[1.5px] border-[var(--border)] bg-[var(--surface-2)] p-3.5 text-[var(--text)] no-underline hover:border-[var(--edge)]"
+                    >
+                      <div className="min-w-0">
+                        <b className="block truncate text-[15px] font-bold">{ev.title}</b>
+                        <span className="text-[13px] text-[var(--text-muted)]">
+                          {ev.university || "All campuses"} · {ev.seatsLeft} seats left
+                        </span>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-[var(--edge)] bg-[var(--mint-bg)] px-2.5 py-0.5 text-[12px] font-bold text-[var(--mint-ink)]">
+                        {ev.ticketPriceLkr === 0 ? "Free" : `LKR ${ev.ticketPriceLkr}`}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Chess Showcase Band */}
+      <section className="mx-auto mt-10 max-w-[1200px] px-4 sm:px-6">
+        <div className="grid items-center gap-8 rounded-[28px] border-[1.5px] border-[#101010] bg-[#1C1C1F] p-6 text-[#F4F1EA] sm:p-12 lg:grid-cols-[1fr_320px]">
+          <div>
+            <h2 className="text-[30px] font-extrabold tracking-tight sm:text-[40px]">
+              Study break?
+            </h2>
+            <p className="mt-3 max-w-[34ch] text-[17px] text-[#C9C4BA]">
+              Play live chess against students from any campus, challenge the practice bot, or pass and play with friends.
+            </p>
+            <Link
+              href="/play"
+              className="mt-6 inline-flex min-h-[50px] items-center justify-center rounded-full border-[1.5px] border-[#101010] bg-[var(--sun)] px-7 text-[16px] font-extrabold text-[#101010] no-underline shadow-[0_3px_0_#101010] hover:bg-[#F8D06E]"
+            >
+              ♞ Play now
+            </Link>
+          </div>
+
+          <div className="mx-auto grid w-full max-w-[300px] grid-cols-8 overflow-hidden rounded-[16px] border-2 border-[#101010] shadow-[0_14px_30px_rgba(0,0,0,0.4)]">
+            {Array.from({ length: 64 }, (_, i) => {
+              const r = i >> 3;
+              const c = i & 7;
+              const dark = (r + c) % 2 === 1;
+              const piece = CHESS_INIT_PIECES[i];
+              return (
+                <div
+                  key={i}
+                  className={`grid aspect-square place-items-center text-[18px] leading-none sm:text-[20px] ${
+                    dark ? "bg-[#8E8BD3]" : "bg-[#F3EFE4]"
+                  }`}
+                >
+                  {piece && (
+                    <span className={piece.white ? "text-[#1C1C1F]" : "text-[#101010]"}>
+                      {piece.glyph}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Sri Lankan Universities Directory */}
+      <section id="lu" className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6">
+        <h2 className="text-[28px] font-extrabold tracking-tight sm:text-[36px]">
+          Built for Sri Lankan universities &amp; institutes
+        </h2>
+        <p className="mt-2 text-[16px] text-[var(--text-muted)]">
+          {stateUniCount} state universities, {SL_INSTITUTIONS.length - stateUniCount} more campuses, institutes and professional bodies, and all {SL_DISTRICTS.length} districts.
+        </p>
+
+        {/* Marquee */}
+        <div className="uni-marquee-wrap uni-marquee-mask my-6 grid gap-3 overflow-hidden" aria-hidden="true">
+          {marqueeRows.map((row, rIdx) => (
+            <div
+              key={rIdx}
+              className={rIdx === 0 ? "uni-marquee-track" : "uni-marquee-track-rev"}
+            >
+              {[...row, ...row].map((u, idx) => (
+                <span
+                  key={`${u.name}-${idx}`}
+                  className="inline-flex items-center gap-2.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3.5 py-1.5 text-[13.5px] font-bold whitespace-nowrap"
+                >
+                  <span
+                    className={`grid h-7 w-7 place-items-center rounded-full text-[10px] font-extrabold ${
+                      UNI_TILE_COLORS[idx % UNI_TILE_COLORS.length]
+                    }`}
+                  >
+                    {uAbbr(u.name, u.shortName)}
+                  </span>
+                  <span>{u.name}</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Search + Filter */}
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="search"
+            value={uniQuery}
+            onChange={(e) => setUniQuery(e.target.value)}
+            placeholder="Find your university or institute"
+            aria-label="Find your university or institute"
+            className="min-h-[44px] w-full rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 text-[15px] font-semibold sm:max-w-[340px]"
+          />
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["", "All"],
+                ["state", "State universities"],
+                ["priv", "Private"],
+                ["inst", "Institutes"],
+                ["prof", "Professional bodies"],
+              ] as const
+            ).map(([key, label]) => {
+              const active = uniGroup === key;
+              return (
                 <button
-                  key={key}
+                  key={label}
                   type="button"
                   onClick={() => setUniGroup(key)}
-                  className={`min-h-[44px] rounded-full border px-4 text-[13px] font-medium backdrop-blur-md transition-colors ${
-                    uniGroup === key
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
-                      : "border-white/12 bg-[rgba(30,33,41,0.62)] text-[var(--text)] hover:border-white/25"
+                  className={`min-h-[38px] cursor-pointer rounded-full border-[1.5px] px-4 text-[13.5px] font-bold transition-colors ${
+                    active
+                      ? "border-[var(--edge)] bg-[var(--mint)] text-[#101010]"
+                      : "border-[var(--edge)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
                   }`}
                 >
                   {label}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredUnis.slice(0, 12).map((inst) => (
-              <div
-                key={inst.name}
-                className={`${acrylicCard} flex items-center gap-3.5 px-4 py-3.5`}
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {filteredUnis.slice(0, 16).map((u, idx) => (
+            <div
+              key={u.name}
+              className="flex items-center gap-3 rounded-[18px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-3.5"
+            >
+              <span
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-[11px] font-extrabold ${
+                  UNI_TILE_COLORS[idx % UNI_TILE_COLORS.length]
+                }`}
               >
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-white/15 bg-white/[0.06] font-mono text-[12px] font-bold text-[var(--accent)]">
-                  {(inst.shortName || inst.name.slice(0, 3)).slice(0, 4)}
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-[14px] font-semibold text-[var(--text)]">
-                    {inst.name}
-                  </div>
-                  <div className="text-[12px] text-[var(--text-muted)]">
-                    {SL_GROUP_LABELS[inst.group as InstitutionGroup]}
-                    {inst.district ? ` · ${inst.district}` : ""}
-                  </div>
-                </div>
+                {uAbbr(u.name, u.shortName)}
+              </span>
+              <div className="min-w-0">
+                <b className="line-clamp-2 text-[14px] font-bold leading-snug">{u.name}</b>
+                <small className="text-[12px] text-[var(--text-muted)]">
+                  {[SL_GROUP_LABELS[u.group], u.district].filter(Boolean).join(" · ")}
+                </small>
               </div>
-            ))}
-          </div>
-
-          {filteredUnis.length > 12 && (
-            <div>
-              <Link href="/universities" className={acrylicButton}>
-                View all {filteredUnis.length} institutions →
-              </Link>
             </div>
-          )}
-        </section>
-
-        {/* FAQ Accordion */}
-        <section id="faq" className="scroll-mt-24 space-y-5">
-          <h2 className="font-[family-name:var(--font-brand)] text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[34px]">
-            Questions
-          </h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {FAQS.map(([q, a]) => (
-              <details key={q} className={`${acrylicCard} group px-5 py-4`}>
-                <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 text-[16px] font-semibold text-[var(--text)]">
-                  <span>{q}</span>
-                  <span
-                    aria-hidden="true"
-                    className="font-mono text-[18px] text-[var(--accent)] transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 border-t border-white/10 pt-3 text-[15px] leading-relaxed text-[var(--text-muted)]">
-                  {a}
-                </p>
-              </details>
-            ))}
+          ))}
+        </div>
+        {filteredUnis.length > 16 && (
+          <div className="mt-4">
+            <Link
+              href="/universities"
+              className="inline-flex min-h-[40px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 text-[14px] font-bold text-[var(--text)] no-underline hover:bg-[var(--mint-bg)]"
+            >
+              Browse all {filteredUnis.length} institutions →
+            </Link>
           </div>
-        </section>
+        )}
+      </section>
 
-        {/* Bottom CTA Window */}
-        <section className="relative overflow-hidden rounded-[20px] border border-[var(--accent)]/30 bg-[rgba(23,25,32,0.72)] p-8 text-center shadow-[inset_0_1px_0_rgba(242,242,240,0.12)] backdrop-blur-2xl sm:p-12">
-          <div className="mx-auto max-w-2xl space-y-4">
-            <span className="inline-flex rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[12px] text-[var(--accent)]">
+      {/* FAQ */}
+      <section id="lq" className="mx-auto max-w-[820px] px-4 py-8 sm:px-6">
+        <h2 className="mb-5 text-[28px] font-extrabold tracking-tight sm:text-[36px]">
+          Questions
+        </h2>
+        <div className="grid gap-3">
+          {FAQ_ITEMS.map((item) => (
+            <details
+              key={item.q}
+              className="rounded-[18px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4"
+            >
+              <summary className="cursor-pointer list-none text-[16px] font-extrabold">
+                {item.q}
+              </summary>
+              <p className="mt-2.5 text-[15px] text-[var(--text-muted)]">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Final Photo CTA Band */}
+      <section className="mx-auto mt-8 max-w-[1200px] px-4 sm:px-6">
+        <div className="relative overflow-hidden rounded-[28px] border-[1.5px] border-[var(--edge)] bg-[#101014] px-6 py-14 text-center text-white sm:px-12">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/graduation.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-45"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#0F1014]/65"
+          />
+          <div className="relative z-10 mx-auto max-w-[600px]">
+            <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[13px] font-bold">
               From first lecture to convocation
             </span>
-            <h2 className="font-[family-name:var(--font-brand)] text-[30px] font-extrabold text-[var(--text)] sm:text-[38px]">
+            <h2 className="mt-4 text-[30px] font-extrabold tracking-tight sm:text-[42px]">
               Bring your uni life to <span className="text-[var(--accent)]">UniDesk</span>
             </h2>
-            <p className="text-[16px] text-[var(--text-muted)]">
-              Free for every student in Sri Lanka. Set up your workspace in under a minute.
+            <p className="mt-3 text-[16px] text-white/85">
+              Free for every student in Sri Lanka. Set up in under a minute.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link href="/signup" className={primaryButton}>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/signup"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#101010] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+              >
                 Create free account
               </Link>
-              <Link href="/events" className={acrylicButton}>
+              <Link
+                href="/events"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/35 bg-white/12 px-5 text-[15px] font-bold text-white no-underline backdrop-blur-md hover:bg-white/20"
+              >
                 Browse events
               </Link>
             </div>
           </div>
-        </section>
-      </main>
+        </div>
+      </section>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/10 bg-[rgba(15,16,20,0.82)] px-4 py-10 backdrop-blur-xl sm:px-6">
-        <div className="mx-auto grid max-w-[1180px] gap-8 sm:grid-cols-3">
-          <div className="space-y-3">
-            <Logo variant="responsive" size="sm" href="/" />
-            <p className="text-[14px] text-[var(--text-muted)]">
-              The free all-in-one workspace for university students in Sri Lanka.
-            </p>
-          </div>
-          <div className="flex flex-col gap-2 text-[14px]">
-            <h3 className="font-semibold text-[var(--text)]">Tools</h3>
-            <Link href="/gpa-calculator" className="text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
-              Sri Lanka GPA calculator
-            </Link>
-            <Link href="/pdf-tools" className="text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
-              Document scanner &amp; PDF tools
-            </Link>
-            <Link href="/events" className="text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
-              University events &amp; tickets
-            </Link>
-            <Link href="/play" className="text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
-              Free chess
-            </Link>
-          </div>
-          <div className="flex flex-col gap-2 text-[14px]">
-            <h3 className="font-semibold text-[var(--text)]">UniDesk</h3>
-            <Link href="/about" className="text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
-              About
-            </Link>
-            <Link href="/universities" className="text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
-              Universities &amp; institutes
-            </Link>
-            <Link href="/privacy" className="text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
-              Privacy policy
-            </Link>
-            <Link href="/terms" className="text-[var(--text-muted)] no-underline hover:text-[var(--accent)]">
-              Terms of use
-            </Link>
-          </div>
-        </div>
-        <div className="mx-auto mt-8 max-w-[1180px] border-t border-white/10 pt-5 font-mono text-[12px] text-[var(--text-muted)]">
-          © {new Date().getFullYear()} UniDesk · Sri Lankan University Student Workspace
-        </div>
+      <footer className="mx-auto mt-12 flex max-w-[1240px] flex-wrap items-center gap-4 border-t border-[var(--border)] px-4 py-6 text-[14px] text-[var(--text-muted)] sm:px-6">
+        <Logo variant="responsive" size="sm" href="/" />
+        <span>Made for Sri Lankan university students</span>
+        <span className="flex-1" />
+        <Link href="/about" className="font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+          About
+        </Link>
+        <Link href="/privacy" className="font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+          Privacy
+        </Link>
+        <Link href="/terms" className="font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+          Terms
+        </Link>
+        <Link href="/events" className="font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+          Events
+        </Link>
+        <Link href="/gpa-calculator" className="font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+          GPA calculator
+        </Link>
+        <Link href="/pdf-tools" className="font-bold text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+          Scanner
+        </Link>
       </footer>
     </div>
   );

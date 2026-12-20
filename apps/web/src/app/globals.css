@@ -3,25 +3,42 @@
 @import "@unidesk/ui/tokens.css";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  /* Core colour tokens (dark theme baseline) */
-  --bg: #0F1014;
-  --surface: #171920;
-  --surface-2: #1E2129;
-  --border: #22252F;
-  --text: #F2F2F0;
-  --text-muted: #9CA3AF;
-  --accent: #B8F01E;
-  --on-accent: #0F1014;
-  --danger: #D92D20;
-  --danger-text: #FF8A80;
-  --danger-bg: rgba(217, 45, 32, 0.14);
-  --warning: #FFB84D;
-  --focus: #B8F01E;
-  --surface-hover: #262A34;
+  /* CalmCove-style UI kit tokens + UniDesk logo lime accent */
+  --bg: #F6F2F3;
+  --surface: #FFFFFF;
+  --surface-2: #EFEAF0;
+  --border: #E6DFE5;
+  --line2: #CFC7D0;
+  --edge: #101010;
+  --text: #101010;
+  --text-muted: #5B5862;
+  --faint: #8D8994;
 
-  /* 8px spacing scale */
+  --accent: #476600;
+  --accent-fill: #B8F01E;
+  --accent-hover: #A3D916;
+  --on-accent: #FFFFFF;
+  --on-accent-fill: #0F1014;
+  --accent-text: #476600;
+  --accent-bg: #EFF9D6;
+
+  --mint: #5FCF8A;
+  --mint-bg: #E3F7EA;
+  --mint-ink: #22774A;
+  --aqua: #5BD1C1;
+  --peach: #F4B98E;
+  --sun: #F6C453;
+
+  --danger: #C0392B;
+  --danger-text: #B42318;
+  --danger-bg: #FDE8E5;
+  --warning: #9A5A12;
+  --focus: #101010;
+  --surface-hover: #E8E3EA;
+
+  /* Spacing scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -32,8 +49,8 @@
   --space-16: 64px;
 
   /* Radii */
-  --radius-control: 8px;
-  --radius-card: 12px;
+  --radius-control: 14px;
+  --radius-card: 24px;
   --radius-pill: 999px;
 
   /* Motion */
@@ -61,8 +78,8 @@
   --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --radius-control: 8px;
-  --radius-card: 12px;
+  --radius-control: 14px;
+  --radius-card: 24px;
   --radius-pill: 999px;
 }
 
@@ -75,25 +92,36 @@
 html {
   background-color: var(--bg);
   color: var(--text);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-html[data-theme="light"] {
-  color-scheme: light;
-  --bg: #F7F8FA;
-  --surface: #FFFFFF;
-  --surface-2: #F0F2F5;
-  --border: #E2E5EA;
-  --text: #171923;
-  --text-muted: #667085;
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121116;
+  --surface: #1D1C24;
+  --surface-2: #1B1A21;
+  --border: #2E2C37;
+  --line2: #3D3B48;
+  --edge: #4D4A5C;
+  --text: #F3F1F5;
+  --text-muted: #B4B0BE;
+  --faint: #807C8C;
   --accent: #B8F01E;
+  --accent-fill: #B8F01E;
+  --accent-hover: #A3D916;
   --on-accent: #0F1014;
-  --focus: #6B9000;
-  --danger: #D92D20;
-  --danger-text: #B42318;
-  --danger-bg: #FEF3F2;
-  --warning: #A15C00;
-  --surface-hover: #E9EDF2;
+  --on-accent-fill: #0F1014;
+  --accent-text: #B8F01E;
+  --accent-bg: #1F2810;
+  --mint: #5FCF8A;
+  --mint-bg: #163021;
+  --mint-ink: #8FE3B0;
+  --danger: #FF8F82;
+  --danger-text: #FF8A80;
+  --danger-bg: #3A1A17;
+  --warning: #F5B970;
+  --focus: #B8F01E;
+  --surface-hover: #272530;
 }
 
 body {
@@ -103,22 +131,108 @@ body {
   color: var(--text);
   font-family: var(--font-ui), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 16px;
+  font-weight: 500;
   line-height: 1.55;
+  letter-spacing: -0.005em;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Measure rule: body copy stays within 65–75ch when unconstrained */
+/* CalmCove pastel hill backdrop */
+body::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 46vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.9;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cpath d='M0 170C120 120 260 150 330 250S380 400 380 400H0z' fill='%23C4DFBD' opacity='.55'/%3E%3Cpath d='M900 400c20-120 120-210 300-230v230z' fill='%23F4B98E' opacity='.45'/%3E%3Cpath d='M300 400c60-90 220-120 360-70s200 70 280 70z' fill='%235BD1C1' opacity='.22'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;
+}
+
+html[data-theme="dark"] body::before {
+  opacity: 0.14;
+}
+
+body:has([data-auth-surface="dark"])::before {
+  display: none;
+}
+
+/* Preserve /login and /signup dark acrylic windows unchanged */
+[data-auth-surface="dark"] {
+  color-scheme: dark;
+  --bg: #0F1014;
+  --surface: #171920;
+  --surface-2: #1E2129;
+  --border: #22252F;
+  --edge: #22252F;
+  --text: #F2F2F0;
+  --text-muted: #9CA3AF;
+  --accent: #B8F01E;
+  --accent-fill: #B8F01E;
+  --accent-hover: #A3D916;
+  --on-accent: #0F1014;
+  --danger: #D92D20;
+  --danger-text: #FF8A80;
+  --danger-bg: rgba(217, 45, 32, 0.14);
+  --warning: #FFB84D;
+  --focus: #B8F01E;
+  --surface-hover: #262A34;
+  --radius-control: 8px;
+  --radius-card: 12px;
+}
+
+[data-auth-surface="dark"] .ud-btn {
+  border-radius: 8px;
+  border-width: 1px;
+}
+
+[data-auth-surface="dark"] .ud-card {
+  border-radius: 12px;
+  border-width: 1px;
+}
+
+/* Measure rule */
 .prose-measure {
   max-width: 68ch;
 }
 
-/* Visible lime focus ring across all keyboard-focusable elements */
+/* Visible focus ring across all keyboard-focusable elements */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-/* Subtle panel entrance animation (optional, skipped on reduced motion) */
+/* CalmCove stacked deck card */
+.ud-deck {
+  position: relative;
+  isolation: isolate;
+}
+.ud-deck::before,
+.ud-deck::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  border: 1.5px solid var(--edge);
+  z-index: -1;
+}
+.ud-deck::before {
+  background: var(--accent-fill, var(--accent));
+  transform: rotate(-2.2deg) translate(-4px, 5px);
+}
+.ud-deck::after {
+  background: var(--sun);
+  transform: rotate(1.6deg) translate(5px, 3px);
+}
+.ud-deck.mint::before {
+  background: var(--mint);
+}
+.ud-deck.peach::after {
+  background: var(--peach);
+}
+
+/* Auth acrylic styles (kept intact for /login and /signup) */
 @keyframes panel-fade-in {
   from {
     opacity: 0;
@@ -132,7 +246,6 @@ body {
   animation: panel-fade-in var(--duration-fast) ease-out both;
 }
 
-/* Full-screen acrylic surfaces (dark-theme high-contrast translucent layers) */
 .acrylic-grid-backdrop {
   background-image:
     linear-gradient(to right, rgba(242, 242, 240, 0.035) 1px, transparent 1px),
@@ -153,7 +266,6 @@ body {
     0 24px 64px -16px rgba(0, 0, 0, 0.55);
 }
 
-/* Seamless edge feathering so the half-screen tile artwork blends into the grid canvas */
 .auth-tile-bg-right {
   -webkit-mask-image: linear-gradient(to top, black 78%, transparent 100%);
   mask-image: linear-gradient(to top, black 78%, transparent 100%);
@@ -185,27 +297,7 @@ body {
     0 20px 56px -16px rgba(0, 0, 0, 0.5);
 }
 
-html[data-theme="light"] .acrylic-grid-backdrop {
-  background-image:
-    linear-gradient(to right, rgba(23, 25, 35, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 25, 35, 0.045) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-html[data-theme="light"] .acrylic-panel {
-  background-color: rgba(255, 255, 255, 0.78);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
-    0 20px 48px -16px rgba(15, 23, 42, 0.14);
-}
-
-html[data-theme="light"] .acrylic-card {
-  background-color: rgba(255, 255, 255, 0.82);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-    0 18px 44px -16px rgba(15, 23, 42, 0.12);
-}
-
+/* Landing Hero & Marquee animations */
 @keyframes hero-slide-in {
   from {
     opacity: 0;
@@ -232,7 +324,7 @@ html[data-theme="light"] .acrylic-card {
 
 .hero-progress-bar {
   transform-origin: left center;
-  animation: hero-progress-fill 6500ms linear forwards;
+  animation: hero-progress-fill 7000ms linear forwards;
 }
 
 .hero-paused .hero-progress-bar {

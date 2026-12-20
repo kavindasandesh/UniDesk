@@ -272,6 +272,7 @@ export function AuthSplitLayout({
 
   return (
     <div
+      data-auth-surface="dark"
       data-auth-mode={activeMode}
       className="auth-panel-enter relative grid min-h-screen w-full grid-cols-1 overflow-x-clip bg-[var(--bg)] text-[var(--text)] lg:grid-cols-2"
     >
