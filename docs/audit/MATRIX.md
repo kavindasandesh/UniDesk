@@ -15,8 +15,8 @@
 
 | Status | Count | Percentage |
 |---|---:|---:|
-| **Pass** | 23 | 95.8% |
-| **Fail** | 1 | 4.2% |
+| **Pass** | 24 | 100.0% |
+| **Fail** | 0 | 0.0% |
 | **Blocked** | 0 | 0.0% |
 | **Not run** | 0 | 0.0% |
 | **Total** | **24** | **100.0%** |
@@ -52,7 +52,7 @@
 | admin | Security | Unauthenticated `/admin` | Public / Student | Request `/admin` without session or with student session cookie | HTTP 404 | HTTP 404 for both unauthenticated and student session | **Pass** | `admin-audit.spec.ts` #1, `student-and-cross-app.spec.ts` #6 |
 | admin | Login | `/login` | Admin / Super Admin | GET 200 with `Cache-Control: no-store`, `X-Frame-Options: DENY`, `nosniff`, CSP `frame-ancestors 'none'`; wrong password returns generic error | Headers present; generic error on invalid login; lockout after 5 failures | Headers & wrong-password alert verified in browser; lockout & TOTP verified in `integration.db.test.ts` (3/3) & `totp.test.ts` (3/3) | **Pass** | `admin-audit.spec.ts` #1, #2, `integration.db.test.ts` |
 | admin | Accessibility | `/admin`, `/admin/vacancies`, `/admin/reports`, `/admin/users`, `/admin/admins`, `/admin/settings`, `/admin/audit`, `/admin/account` | Super Admin | `axe` WCAG 2.2 AA at `375x812` and `1280x800` with `Cache-Control: no-store` | 0 serious/critical violations | 8 of 9 routes passed with 0 serious/critical violations | **Pass** | `admin-audit.spec.ts` #2 |
-| admin | Accessibility | `/admin/vacancies/new` | Admin / Super Admin | `axe` WCAG 2.2 AA at `375x812` and `1280x800` | 0 serious/critical violations | **Critical `label` violation** on `input[type="file"]` (`accept="image/png,image/jpeg,image/webp"`) — missing `<label>` / `aria-label` | **Fail** | `admin-audit.spec.ts` #2 |
+| admin | Accessibility | `/admin/vacancies/new` | Admin / Super Admin | `axe` WCAG 2.2 AA at `375x812` and `1280x800` | 0 serious/critical violations | Visible `<label htmlFor="vacancy-logo-input">` added; 0 serious/critical violations at 375px and 1280px | **Pass** | PR #35 (commit `5ca6c32`), `vacancy-file-label.spec.ts` and `admin-audit.spec.ts` (4/4 passed) |
 | admin | Role Gating & Security | Admin vs Super Admin API/Actions, Logo Upload, Audit CSV | Admin / Super Admin | Plain `admin` rejected from `super_admin` actions; non-PNG/JPG/WebP magic-byte upload rejected; CSV formula cells (`=`, `+`, `-`, `@`) prefixed | Plain `admin` gets 403/404; invalid magic bytes rejected; CSV escaped | All verified in `admin-audit.spec.ts` #3 and `security-unit.test.ts` (19/19) | **Pass** | `admin-audit.spec.ts` #3, `security-unit.test.ts` |
 | admin | Audit Trigger | `audit_logs` Postgres trigger | System | Attempt `UPDATE` / `DELETE` on `audit_logs` | Postgres raises exception | Verified in `integration.db.test.ts` | **Pass** | `integration.db.test.ts` |
 
@@ -70,5 +70,5 @@
 
 ## 4. Fail & Not Run Rows
 
-- **Fail — Admin Accessibility (`/admin/vacancies/new`):** `axe` reported a critical `label` violation on `<input type="file" accept="image/png,image/jpeg,image/webp">` at 375px and 1280px because the input lacked a `<label>` or `aria-label` (addressed separately in PR #35 on `fix/admin-file-label`).
+- **Fail:** None (`0` rows).
 - **Not run:** None (`0` rows).
