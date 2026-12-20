@@ -291,11 +291,12 @@ export function AuthSplitLayout({
               : "auth-tile-bg-right bottom-0 h-[46%] lg:right-0 lg:left-auto lg:h-full"
           }`}
         >
-          <div
-            className={`h-full w-full ${
-              isSignUp
-                ? "bg-[radial-gradient(ellipse_at_25%_35%,rgba(184,240,30,0.18),transparent_60%),radial-gradient(circle_at_70%_75%,rgba(47,143,91,0.16),transparent_55%)]"
-                : "bg-[radial-gradient(ellipse_at_75%_35%,rgba(184,240,30,0.18),transparent_60%),radial-gradient(circle_at_30%_75%,rgba(47,143,91,0.16),transparent_55%)]"
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/auth-acrylic-bg.jpg"
+            alt=""
+            className={`h-full w-full scale-[1.02] object-cover object-left ${
+              isSignUp ? "" : "lg:scale-x-[-1.02]"
             }`}
           />
           {/* Subtle inner-seam match blending the glow edge into --bg */}
