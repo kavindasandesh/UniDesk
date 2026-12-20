@@ -206,7 +206,7 @@ export function Sidebar({
                 isCollapsed ? "justify-center" : "gap-3"
               } ${
                 item.active
-                  ? "border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] text-[var(--on-accent)]"
+                  ? "border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] text-[var(--on-accent-fill,var(--on-accent))]"
                   : "border-transparent text-[var(--text-muted)] hover:border-[var(--border)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
               }`}
             >

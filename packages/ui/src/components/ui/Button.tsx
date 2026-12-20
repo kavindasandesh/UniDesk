@@ -11,7 +11,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--accent-fill,var(--accent))] text-[var(--on-accent)] font-bold border-[1.5px] border-[var(--edge)] hover:bg-[var(--accent-hover,var(--accent))]",
+    "bg-[var(--accent-fill,var(--accent))] text-[var(--on-accent-fill,var(--on-accent))] font-bold border-[1.5px] border-[var(--edge)] hover:bg-[var(--accent-hover,var(--accent))]",
   secondary:
     "bg-[var(--surface)] text-[var(--text)] font-bold border-[1.5px] border-[var(--edge)] hover:bg-[var(--mint-bg)]",
   ghost:

@@ -19,7 +19,8 @@
   --accent: #476600;
   --accent-fill: #B8F01E;
   --accent-hover: #A3D916;
-  --on-accent: #0F1014;
+  --on-accent: #FFFFFF;
+  --on-accent-fill: #0F1014;
   --accent-text: #476600;
   --accent-bg: #EFF9D6;
 
@@ -109,6 +110,7 @@ html[data-theme="dark"] {
   --accent-fill: #B8F01E;
   --accent-hover: #A3D916;
   --on-accent: #0F1014;
+  --on-accent-fill: #0F1014;
   --accent-text: #B8F01E;
   --accent-bg: #1F2810;
   --mint: #5FCF8A;
