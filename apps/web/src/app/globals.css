@@ -16,10 +16,11 @@
   --text-muted: #5B5862;
   --faint: #8D8994;
 
-  --accent: #B8F01E;
+  --accent: #476600;
+  --accent-fill: #B8F01E;
   --accent-hover: #A3D916;
   --on-accent: #0F1014;
-  --accent-text: #4D6B00;
+  --accent-text: #476600;
   --accent-bg: #EFF9D6;
 
   --mint: #5FCF8A;
@@ -105,6 +106,7 @@ html[data-theme="dark"] {
   --text-muted: #B4B0BE;
   --faint: #807C8C;
   --accent: #B8F01E;
+  --accent-fill: #B8F01E;
   --accent-hover: #A3D916;
   --on-accent: #0F1014;
   --accent-text: #B8F01E;
@@ -165,6 +167,7 @@ body:has([data-auth-surface="dark"])::before {
   --text: #F2F2F0;
   --text-muted: #9CA3AF;
   --accent: #B8F01E;
+  --accent-fill: #B8F01E;
   --accent-hover: #A3D916;
   --on-accent: #0F1014;
   --danger: #D92D20;
@@ -213,7 +216,7 @@ body:has([data-auth-surface="dark"])::before {
   z-index: -1;
 }
 .ud-deck::before {
-  background: var(--accent);
+  background: var(--accent-fill, var(--accent));
   transform: rotate(-2.2deg) translate(-4px, 5px);
 }
 .ud-deck::after {

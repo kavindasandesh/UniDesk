@@ -495,7 +495,7 @@ export function LandingExperience({
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
-                className="inline-flex min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent)] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
               >
                 Dashboard
               </Link>
@@ -509,7 +509,7 @@ export function LandingExperience({
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent)] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-4.5 text-[14.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
                 >
                   Get started
                 </Link>
@@ -575,7 +575,7 @@ export function LandingExperience({
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href={currentSlide.ctaHref}
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#101010] bg-[var(--accent)] px-6 text-[15.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#101010] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
                   >
                     {currentSlide.ctaLabel} →
                   </Link>
@@ -635,7 +635,7 @@ export function LandingExperience({
                       <span className="block truncate text-[12.5px] font-bold">{s.short}</span>
                       <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-white/20">
                         <span
-                          className={`block h-full bg-[var(--accent)] ${
+                          className={`block h-full bg-[var(--accent-fill,var(--accent))] ${
                             active
                               ? "hero-progress-bar w-full"
                               : idx < slide
@@ -704,7 +704,7 @@ export function LandingExperience({
               : "tools in one app"}
           </span>
         </div>
-        <div className="col-span-2 rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--accent)] p-4 text-[var(--on-accent)] sm:col-span-1">
+        <div className="col-span-2 rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] p-4 text-[var(--on-accent)] sm:col-span-1">
           <b className="block text-[28px] font-extrabold leading-tight">Free</b>
           <span className="text-[13px] font-bold">to join</span>
         </div>
@@ -782,7 +782,7 @@ export function LandingExperience({
               </ul>
               <Link
                 href={currentFeat.ctaHref}
-                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent)] px-6 text-[15px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
+                className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-6 text-[15px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
               >
                 {currentFeat.ctaLabel} →
               </Link>
@@ -807,7 +807,7 @@ export function LandingExperience({
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/pdf-tools"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent)] px-6 text-[15.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
               >
                 Open the scanner
               </Link>
@@ -871,7 +871,7 @@ export function LandingExperience({
           ].map((step, i) => (
             <div key={step.title} className={`ud-deck ${step.variant}`}>
               <div className="h-full rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6">
-                <b className="mb-3 inline-grid h-10 w-10 place-items-center rounded-[12px] border-[1.5px] border-[var(--edge)] bg-[var(--accent)] text-[17px] font-extrabold text-[var(--on-accent)]">
+                <b className="mb-3 inline-grid h-10 w-10 place-items-center rounded-[12px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill,var(--accent))] text-[17px] font-extrabold text-[var(--on-accent)]">
                   {i + 1}
                 </b>
                 <h3 className="text-[18px] font-extrabold">{step.title}</h3>
@@ -1146,7 +1146,7 @@ export function LandingExperience({
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
                 href="/signup"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#101010] bg-[var(--accent)] px-6 text-[15.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#101010] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent)] no-underline hover:bg-[var(--accent-hover)]"
               >
                 Create free account
               </Link>
