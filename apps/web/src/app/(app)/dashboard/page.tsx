@@ -361,7 +361,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => router.push(activeSlide.href)}
-            className="mt-1 inline-flex h-[48px] items-center gap-2 rounded-full bg-[var(--accent-fill)] px-6 text-[14px] font-bold text-[var(--on-accent-fill)] shadow-lg transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="mt-1 inline-flex h-[48px] items-center gap-2 rounded-full bg-white px-6 text-[14px] font-bold text-[#111113] shadow-lg transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <span>{activeSlide.cta}</span>
             <span aria-hidden="true">&gt;</span>
@@ -847,6 +847,55 @@ export default function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      {/* Compact Campus Life Photo Banner (v17 Studio .pband.sm) */}
+      <section
+        aria-label="Campus life"
+        className="relative min-h-[168px] overflow-hidden rounded-[28px] bg-[#1C1D22] text-white"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/lecture-qa.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(16,16,20,.92) 0%, rgba(16,16,20,.78) 48%, rgba(16,16,20,.30) 100%)",
+          }}
+        />
+        <div className="relative z-10 flex min-h-[168px] flex-col justify-between gap-4 p-6 sm:flex-row sm:items-end sm:px-8 sm:py-7">
+          <div className="max-w-[540px] space-y-1.5">
+            <span className="inline-flex h-[28px] items-center rounded-full border border-white/15 bg-white/15 px-3 text-[12px] font-semibold text-white backdrop-blur-md">
+              Across Sri Lanka
+            </span>
+            <h2 className="text-[26px] font-normal leading-[1.08] tracking-[-0.03em] text-white sm:text-[32px]">
+              Campus <strong className="font-bold">life</strong>
+            </h2>
+            <p className="text-[14px] text-white/80">
+              Hackathons, tech talks, faculty announcements, and student stories from every campus.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/events"
+              className="inline-flex h-[44px] items-center rounded-full bg-white px-5 text-[13.5px] font-bold text-[#111113] no-underline transition-opacity hover:opacity-90"
+            >
+              Uni events
+            </Link>
+            <Link
+              href="/news"
+              className="inline-flex h-[44px] items-center rounded-full border border-white/25 bg-white/15 px-5 text-[13.5px] font-semibold text-white no-underline backdrop-blur-md transition-colors hover:bg-white/25"
+            >
+              Uni news
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Upcoming Deadlines List */}
       <section aria-labelledby="upcoming-deadlines-heading">

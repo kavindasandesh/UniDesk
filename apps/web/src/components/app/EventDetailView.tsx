@@ -73,7 +73,7 @@ export function EventDetailView({ event }: { event: EventDetailItem }) {
         <div
           role="status"
           aria-live="polite"
-          className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-3 font-mono text-[14px] text-[var(--accent)]"
+          className="rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-4 py-3 font-mono text-[14px] text-[var(--accent)]"
         >
           {notice}
         </div>
@@ -109,7 +109,7 @@ export function EventDetailView({ event }: { event: EventDetailItem }) {
           </p>
         )}
 
-        <div className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-4">
+        <div className="rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] p-4">
           <h2 className="text-[15px] font-semibold text-[var(--text)]">Ticket Types</h2>
           <div className="mt-2 flex items-center justify-between text-[14px]">
             <span className="text-[var(--text-muted)]">

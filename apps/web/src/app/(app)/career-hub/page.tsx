@@ -353,7 +353,7 @@ export default function CareerHubPage() {
                       <div className="flex min-w-0 items-start gap-3">
                         <span
                           aria-hidden="true"
-                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] font-mono text-[13px] font-bold text-[var(--accent-text)]"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-[var(--line2)] bg-[var(--accent-bg)] font-mono text-[13px] font-bold text-[var(--accent-text)]"
                         >
                           {getCompanyInitials(vacancy.company)}
                         </span>
@@ -393,16 +393,16 @@ export default function CareerHubPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-0.5 text-[12px] font-bold text-[var(--text)]">
+                      <span className="rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-0.5 text-[12px] font-bold text-[var(--text)]">
                         {vacancy.type}
                       </span>
                       {vacancy.field && (
-                        <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-0.5 text-[12px] font-medium text-[var(--text-muted)]">
+                        <span className="rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-0.5 text-[12px] font-medium text-[var(--text-muted)]">
                           {vacancy.field}
                         </span>
                       )}
                       {trackedApp && (
-                        <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] px-3 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
+                        <span className="rounded-full border border-[var(--line2)] bg-[var(--accent-bg)] px-3 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
                           {APPLICATION_STATUS_LABELS[trackedApp.status]}
                         </span>
                       )}
@@ -412,7 +412,7 @@ export default function CareerHubPage() {
                       <DeadlineBadge deadline={vacancy.deadline} />
                       <Link
                         href={`/career-hub/${vacancy.id}`}
-                        className="inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                        className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                       >
                         View details
                       </Link>
@@ -444,7 +444,7 @@ export default function CareerHubPage() {
                     required
                     value={extTitle}
                     onChange={(e) => setExtTitle(e.target.value)}
-                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -459,7 +459,7 @@ export default function CareerHubPage() {
                     required
                     value={extCompany}
                     onChange={(e) => setExtCompany(e.target.value)}
-                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -475,7 +475,7 @@ export default function CareerHubPage() {
                     onChange={(e) =>
                       setExtStatus(e.target.value as ApplicationStatusValue)
                     }
-                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   >
                     {APPLICATION_STATUS_VALUES.map((st) => (
                       <option key={st} value={st}>
@@ -497,7 +497,7 @@ export default function CareerHubPage() {
                     value={extUrl}
                     onChange={(e) => setExtUrl(e.target.value)}
                     placeholder="https://"
-                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -509,7 +509,7 @@ export default function CareerHubPage() {
                     value={extNote}
                     onChange={(e) => setExtNote(e.target.value)}
                     placeholder="Contact person, documents sent…"
-                    className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
+                    className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                   />
                 </div>
               </div>
@@ -565,7 +565,7 @@ export default function CareerHubPage() {
                           e.target.value as ApplicationStatusValue,
                         )
                       }
-                      className="min-h-[44px] flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
+                      className="min-h-[44px] flex-1 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 py-2 text-[16px]"
                     >
                       {APPLICATION_STATUS_VALUES.map((st) => (
                         <option key={st} value={st}>
@@ -592,7 +592,7 @@ export default function CareerHubPage() {
                             [app.id]: e.target.value,
                           }))
                         }
-                        className="min-h-[44px] flex-1 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px]"
+                        className="min-h-[44px] flex-1 rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px]"
                       />
                       <Button
                         type="button"

@@ -44,7 +44,7 @@ export function InstallAppBanner() {
   return (
     <aside
       aria-label="Install UniDesk app"
-      className="fixed bottom-20 right-4 z-40 flex max-w-sm items-center gap-3 rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4 shadow-xl lg:bottom-6"
+      className="fixed bottom-20 right-4 z-40 flex max-w-sm items-center gap-3 rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-4 shadow-xl lg:bottom-6"
     >
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-semibold text-[var(--text)]">Install UniDesk</p>
@@ -71,7 +71,7 @@ export function InstallAppBanner() {
             window.localStorage.setItem(DISMISSED_KEY, "1");
             setVisible(false);
           }}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         >
           <span aria-hidden="true">✕</span>
         </button>

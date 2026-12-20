@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import PusherClient from "pusher-js";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
-import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import {
   moveToUci,
   playMoves,
@@ -281,15 +280,15 @@ export default function PlayPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeroBanner
-        image="/images/alumni-talk.jpg"
-        kicker="Live online · practice bot · pass-and-play"
-        titlePrefix="Chess"
-        titleBold="Arena"
-        subtitle="Full legal-move chess with clocks, SAN notation, and solo practice or pass-and-play."
-      />
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-end">
+      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-[32px] font-normal leading-[1.08] tracking-[-0.04em] text-[var(--text)] sm:text-[40px]">
+            Chess
+          </h1>
+          <p className="mt-1.5 text-[14.5px] text-[var(--text-muted)]">
+            Take a break between lectures. Play another student live, against the practice bot, or pass-and-play.
+          </p>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -386,7 +385,7 @@ export default function PlayPage() {
               {flipped ? "White" : vsBot ? "Black (Bot)" : "Black"}
             </span>
             {tc.baseMs !== null && (
-              <span className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[15px] text-[var(--text)]">
+              <span className="rounded-full border border-[var(--line2)] bg-[var(--soft)] px-3.5 py-1 font-mono text-[14px] font-semibold text-[var(--text)]">
                 {formatClock(flipped ? clocks.w : clocks.b)}
               </span>
             )}
@@ -395,7 +394,7 @@ export default function PlayPage() {
           <div
             role="group"
             aria-label="Chess board"
-            className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[14px] border-[1.5px] border-[var(--edge)]"
+            className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[16px] border border-[var(--line2)]"
           >
             {squares.map((sq) => {
               const r = sq >> 3;
@@ -413,22 +412,28 @@ export default function PlayPage() {
                   type="button"
                   onClick={() => handleSquareClick(sq)}
                   aria-label={`${squareName(sq)}${piece ? ` ${piece}` : ""}`}
-                  className={`relative flex items-center justify-center text-[clamp(22px,4vw,36px)] leading-none select-none transition-colors ${
-                    isSelected
-                      ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                      : isLast
-                        ? "bg-[#3A4322]"
-                        : isDark
-                          ? "bg-[#1A1D26]"
-                          : "bg-[#2A2F3D]"
-                  }`}
+                  style={{
+                    backgroundColor: isDark ? "#a8737e" : "#efe3d3",
+                  }}
+                  className="relative flex items-center justify-center text-[clamp(22px,4vw,36px)] leading-none select-none transition-colors"
                 >
+                  {(isSelected || isLast) && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        backgroundColor: isSelected
+                          ? "rgba(240, 190, 40, 0.62)"
+                          : "rgba(240, 190, 40, 0.40)",
+                      }}
+                    />
+                  )}
                   {piece ? (
                     <span
                       className={
                         piece === piece.toUpperCase()
-                          ? "text-[#F2F2F0] drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]"
-                          : "text-[#0F1014] drop-shadow-[0_0_2px_rgba(242,242,240,0.65)]"
+                          ? "relative z-10 text-[#fdfbf7] drop-shadow-[0_1px_2px_rgba(20,20,22,0.85)]"
+                          : "relative z-10 text-[#1e1e22] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]"
                       }
                     >
                       {PIECE_GLYPHS[piece]}
@@ -437,10 +442,10 @@ export default function PlayPage() {
                   {isTarget && (
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute rounded-full ${
+                      className={`pointer-events-none absolute z-10 rounded-full ${
                         piece
-                          ? "inset-1 border-2 border-[var(--accent)]"
-                          : "h-3 w-3 bg-[var(--accent)] opacity-80"
+                          ? "inset-1 border-[3px] border-[#141416]/45"
+                          : "h-3.5 w-3.5 bg-[#141416]/30"
                       }`}
                     />
                   )}
@@ -454,7 +459,7 @@ export default function PlayPage() {
               {flipped ? (vsBot ? "Black (Bot)" : "Black") : "White"}
             </span>
             {tc.baseMs !== null && (
-              <span className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[15px] text-[var(--text)]">
+              <span className="rounded-full border border-[var(--line2)] bg-[var(--soft)] px-3.5 py-1 font-mono text-[14px] font-semibold text-[var(--text)]">
                 {formatClock(flipped ? clocks.b : clocks.w)}
               </span>
             )}
@@ -514,7 +519,7 @@ export default function PlayPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="inline-flex flex-wrap gap-1 rounded-full bg-[var(--soft)] p-1">
               {TIME_CONTROLS.map((t) => (
                 <button
                   key={t.id}
@@ -523,10 +528,10 @@ export default function PlayPage() {
                     setTcId(t.id);
                     resetGame(t.id);
                   }}
-                  className={`min-h-[44px] rounded-[8px] border px-3 text-[14px] font-medium transition-colors ${
+                  className={`min-h-[40px] rounded-full px-4 text-[13.5px] font-semibold transition-colors ${
                     tcId === t.id
-                      ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                      : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
+                      ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   {t.label}

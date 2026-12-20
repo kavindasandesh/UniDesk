@@ -122,10 +122,10 @@ export function CareerCompaniesTab({
           key={co.name}
           type="button"
           onClick={() => onSelectCompany(co.name)}
-          className="flex flex-col items-start gap-3 rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-5 text-left transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          className="flex flex-col items-start gap-3 rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-5 text-left transition-colors hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         >
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] font-mono text-[13px] font-bold text-[var(--accent-text)]">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-[14px] border border-[var(--line2)] bg-[var(--accent-bg)] font-mono text-[13px] font-bold text-[var(--accent-text)]">
               {getCompanyInitials(co.name)}
             </span>
             <div>
@@ -137,7 +137,7 @@ export function CareerCompaniesTab({
           </div>
 
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-            <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-bg)] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
+            <span className="rounded-full border border-[var(--line2)] bg-[var(--accent-bg)] px-2.5 py-0.5 font-mono text-[12px] font-bold text-[var(--accent-text)]">
               {co.open} open
             </span>
             {Array.from(co.locations)
@@ -145,7 +145,7 @@ export function CareerCompaniesTab({
               .map((loc) => (
                 <span
                   key={loc}
-                  className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--text-muted)]"
+                  className="rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--text-muted)]"
                 >
                   {loc}
                 </span>
@@ -174,7 +174,7 @@ export function CareerPrepGuidesTab() {
         <details
           key={title}
           open={idx === 0}
-          className="rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-5"
+          className="rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-5"
         >
           <summary className="cursor-pointer text-[16px] font-semibold text-[var(--text)]">
             {title}

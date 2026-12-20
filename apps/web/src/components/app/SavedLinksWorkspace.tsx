@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
-import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import { useWorkspaceUx } from "@/components/app/WorkspaceUxProvider";
 import {
   deleteSavedLinkAction,
@@ -23,7 +22,7 @@ import {
 import { timeAgo } from "@/lib/ux/format";
 
 const INPUT_CLASS =
-  "min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
+  "min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
 
 export function SavedLinksWorkspace({
   initialLinks,
@@ -213,30 +212,30 @@ export function SavedLinksWorkspace({
 
   return (
     <div className="space-y-6">
-      <PageHeroBanner
-        image="/images/library.jpg"
-        kicker="Lectures · papers · courses · personal bookmarks"
-        titlePrefix="Saved"
-        titleBold="Links"
-        subtitle="Tutorials, papers, lecture videos and sites you want to come back to."
-        actions={
-          <button
-            type="button"
-            onClick={() =>
-              setEditing({
-                url: "",
-                title: "",
-                description: "",
-                category: "",
-                tagsInput: "",
-              })
-            }
-            className="inline-flex h-[46px] items-center rounded-full bg-[var(--accent-fill)] px-5 text-[13.5px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95"
-          >
-            + Add Manually
-          </button>
-        }
-      />
+      <header className="flex flex-wrap items-end justify-between gap-4 pt-1">
+        <div>
+          <h1 className="text-[32px] font-normal leading-[1.08] tracking-[-0.04em] text-[var(--text)] sm:text-[40px]">
+            Saved <strong className="font-bold">Links</strong>
+          </h1>
+          <p className="mt-1.5 text-[14.5px] text-[var(--text-muted)]">
+            Tutorials, papers, lecture videos and sites you want to come back to.
+          </p>
+        </div>
+        <Button
+          type="button"
+          onClick={() =>
+            setEditing({
+              url: "",
+              title: "",
+              description: "",
+              category: "",
+              tagsInput: "",
+            })
+          }
+        >
+          + Add Manually
+        </Button>
+      </header>
 
       {/* Quick Paste Bar */}
       <Card className="p-4">
@@ -299,7 +298,7 @@ export function SavedLinksWorkspace({
           ))}
         </select>
 
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 text-[14px] font-medium text-[var(--text)]">
+        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[14px] border border-[var(--line2)] bg-[var(--surface)] px-3 text-[14px] font-medium text-[var(--text)]">
           <input
             type="checkbox"
             checked={favOnly}
@@ -377,7 +376,7 @@ export function SavedLinksWorkspace({
                     }
                     className="h-4 w-4 accent-[var(--accent)]"
                   />
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] font-mono text-[13px] font-bold text-[var(--accent)]">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] border border-[var(--line2)] bg-[var(--surface-2)] font-mono text-[13px] font-bold text-[var(--accent)]">
                     {link.type === "Video"
                       ? "▶"
                       : link.type === "Paper"
@@ -403,7 +402,7 @@ export function SavedLinksWorkspace({
                     >
                       {link.title}
                     </a>
-                    <span className="rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
                       {link.type}
                     </span>
                   </div>
@@ -440,7 +439,7 @@ export function SavedLinksWorkspace({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Open ${link.title} in new tab`}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[13px] font-medium text-[var(--text)] no-underline hover:bg-[var(--mint-bg)]"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[13px] font-medium text-[var(--text)] no-underline hover:bg-[var(--soft)]"
                   >
                     Open ↗
                   </a>
@@ -481,7 +480,7 @@ export function SavedLinksWorkspace({
                         tagsInput: link.tags.join(", "),
                       })
                     }
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--text)] hover:bg-[var(--mint-bg)]"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--text)] hover:bg-[var(--soft)]"
                   >
                     Edit
                   </button>
@@ -489,7 +488,7 @@ export function SavedLinksWorkspace({
                     type="button"
                     aria-label={`Delete ${link.title}`}
                     onClick={() => setConfirmDelete(link)}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--danger-text)] hover:border-[var(--danger)]"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--danger-text)] hover:border-[var(--danger)]"
                   >
                     Delete
                   </button>
@@ -508,7 +507,7 @@ export function SavedLinksWorkspace({
           aria-labelledby="save-link-dialog-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
-          <div className="w-full max-w-lg rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <h2
                 id="save-link-dialog-title"
@@ -520,7 +519,7 @@ export function SavedLinksWorkspace({
                 type="button"
                 aria-label="Close save link dialog"
                 onClick={() => setEditing(null)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] text-[var(--text)]"
               >
                 ✕
               </button>
@@ -662,7 +661,7 @@ export function SavedLinksWorkspace({
           aria-labelledby="del-link-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
-          <div className="w-full max-w-md rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6 shadow-2xl">
             <h2 id="del-link-title" className="text-[19px] font-bold text-[var(--text)]">
               Delete This Link?
             </h2>
@@ -693,7 +692,7 @@ export function SavedLinksWorkspace({
           aria-labelledby="share-links-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
-          <div className="w-full max-w-md rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-[24px] border border-[var(--line2)] bg-[var(--surface)] p-6 shadow-2xl">
             <h2 id="share-links-title" className="text-[19px] font-bold text-[var(--text)]">
               Share With Other Students?
             </h2>

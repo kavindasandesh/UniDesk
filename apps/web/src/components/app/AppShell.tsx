@@ -906,7 +906,7 @@ function AppShellInner({
                         setMobileMenuOpen(false);
                         mobileMenuTriggerRef.current?.focus();
                       }}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--surface-2)] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                     >
                       <span aria-hidden="true">✕</span>
                     </button>
@@ -919,8 +919,8 @@ function AppShellInner({
                         onClick={() => setMobileMenuOpen(false)}
                         className={`flex min-h-[44px] items-center gap-3 rounded-full px-3.5 py-2 text-[15px] font-bold no-underline transition-colors ${
                           item.active
-                            ? "border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                            : "text-[var(--text-muted)] hover:bg-[var(--mint-bg)] hover:text-[var(--text)]"
+                            ? "border border-[var(--line2)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+                            : "text-[var(--text-muted)] hover:bg-[var(--soft)] hover:text-[var(--text)]"
                         }`}
                       >
                         {item.icon}
@@ -933,7 +933,7 @@ function AppShellInner({
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    className="flex min-h-[44px] w-full items-center justify-between rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 text-[14px] font-bold text-[var(--text)] hover:bg-[var(--mint-bg)]"
+                    className="flex min-h-[44px] w-full items-center justify-between rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 text-[14px] font-bold text-[var(--text)] hover:bg-[var(--soft)]"
                   >
                     <span>{theme === "dark" ? "Light theme" : "Dark theme"}</span>
                     <span className="font-mono text-[12px] text-[var(--text-muted)]">
@@ -943,7 +943,7 @@ function AppShellInner({
                   <Link
                     href="/account"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 text-[14px] font-bold text-[var(--text)] no-underline hover:bg-[var(--mint-bg)]"
+                    className="flex min-h-[44px] items-center rounded-full border border-[var(--line2)] bg-[var(--surface-2)] px-3.5 text-[14px] font-bold text-[var(--text)] no-underline hover:bg-[var(--soft)]"
                   >
                     My Profile
                   </Link>
@@ -953,7 +953,7 @@ function AppShellInner({
                       setMobileMenuOpen(false);
                       void signOutAction();
                     }}
-                    className="flex min-h-[44px] w-full items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--bg)] px-3.5 text-[14px] font-bold text-[var(--text)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)]"
+                    className="flex min-h-[44px] w-full items-center rounded-full border border-[var(--line2)] bg-[var(--bg)] px-3.5 text-[14px] font-bold text-[var(--text)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)]"
                   >
                     Log out
                   </button>
@@ -1003,7 +1003,7 @@ function AppShellInner({
             <Link
               href="/studio?tool=scan"
               aria-label="Scan a document"
-              className="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] px-3 py-1 text-[11px] font-extrabold text-[var(--on-accent-fill)] no-underline shadow-md"
+              className="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full border border-[var(--line2)] bg-[var(--accent-fill)] px-3 py-1 text-[11px] font-extrabold text-[var(--on-accent-fill)] no-underline shadow-md"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
                 <path

@@ -201,7 +201,7 @@ export function CameraScanner({
       {edgeNotice && (
         <p
           role="status"
-          className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-[var(--text-muted)]"
+          className="rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 py-2 text-[13px] text-[var(--text-muted)]"
         >
           {edgeNotice}
         </p>
@@ -223,7 +223,7 @@ export function CameraScanner({
           </>
         )}
 
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]">
+        <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-4 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]">
           <input
             type="file"
             accept="image/*"
@@ -236,7 +236,7 @@ export function CameraScanner({
       </div>
 
       {cameraActive && (
-        <div className="overflow-hidden rounded-[24px] border-[1.5px] border-[var(--edge)] bg-black">
+        <div className="overflow-hidden rounded-[24px] border border-[var(--line2)] bg-black">
           <video
             ref={videoRef}
             playsInline
@@ -257,7 +257,7 @@ export function CameraScanner({
             onPointerMove={handlePointerMove}
             onPointerUp={() => setDraggingIdx(null)}
             onPointerLeave={() => setDraggingIdx(null)}
-            className="relative mx-auto max-w-[540px] select-none overflow-hidden rounded-[24px] border-[1.5px] border-[var(--edge)] bg-black touch-none"
+            className="relative mx-auto max-w-[540px] select-none overflow-hidden rounded-[24px] border border-[var(--line2)] bg-black touch-none"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={capturedUrl} alt="Captured document preview" className="block w-full h-auto" />
@@ -301,7 +301,7 @@ export function CameraScanner({
               <select
                 value={outputFormat}
                 onChange={(e) => setOutputFormat(e.target.value as "pdf" | "jpg" | "png")}
-                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border border-[var(--line2)] bg-[var(--surface-2)] px-3 text-[14px] text-[var(--text)]"
               >
                 <option value="pdf">PDF document</option>
                 <option value="jpg">JPG image</option>
