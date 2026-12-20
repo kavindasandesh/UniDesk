@@ -5,7 +5,7 @@
 <h1 align="center">UniDesk</h1>
 
 <p align="center">
-  The all-in-one workspace for Sri Lankan university students.
+  The All-In-One Workspace For Sri Lankan University Students
 </p>
 
 <p align="center">
