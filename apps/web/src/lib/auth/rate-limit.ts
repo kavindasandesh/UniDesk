@@ -47,6 +47,10 @@ export async function checkPostgresRateLimit({
 
 export async function getClientIp(): Promise<string> {
   const hdrs = await headers();
+  const cfIp = hdrs.get("cf-connecting-ip");
+  if (cfIp) {
+    return cfIp.trim();
+  }
   const netlifyIp = hdrs.get("x-nf-client-connection-ip");
   if (netlifyIp) {
     return netlifyIp.trim();

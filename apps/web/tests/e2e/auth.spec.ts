@@ -252,7 +252,7 @@ test("security headers are present on /login and /signup", async ({ page }) => {
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
     expect(headers["permissions-policy"]).toBe(
-      "camera=(), microphone=(), geolocation=()",
+      "camera=(self), microphone=(), geolocation=()",
     );
     expect(headers["strict-transport-security"]).toBe(
       "max-age=31536000; includeSubDomains",

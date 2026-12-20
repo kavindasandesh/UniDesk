@@ -36,7 +36,7 @@ export function buildSecurityHeaders(options?: {
     },
     {
       key: "Permissions-Policy",
-      value: "camera=(), microphone=(), geolocation=()",
+      value: "camera=(self), microphone=(), geolocation=()",
     },
   );
 
