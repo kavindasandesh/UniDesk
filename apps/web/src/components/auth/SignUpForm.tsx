@@ -7,9 +7,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signUp, type AuthResult, type SignUpField } from "@/lib/api/auth";
 import type { PublicAuthUser } from "@/lib/auth/service";
 import {
+  SIGN_UP_ROLES,
   signUpSchema,
   type SignUpFormValues,
   type SignUpInput,
+  type SignUpRole,
 } from "@unidesk/validation/auth";
 import { Button } from "@unidesk/ui/Button";
 import { Checkbox } from "@unidesk/ui/Checkbox";
@@ -24,6 +26,7 @@ export interface SignUpFormProps {
 }
 
 const SIGNUP_FIELD_ORDER: readonly SignUpField[] = [
+  "role",
   "fullName",
   "universityId",
   "email",
@@ -32,21 +35,31 @@ const SIGNUP_FIELD_ORDER: readonly SignUpField[] = [
   "acceptTerms",
 ];
 
+const ROLE_LABELS: Record<SignUpRole, string> = {
+  student: "Student",
+  lecturer: "Lecturer",
+  mentor: "Mentor",
+};
+
 export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [createdUser, setCreatedUser] = useState<PublicAuthUser | null>(null);
+  const [selectedRole, setSelectedRole] = useState<SignUpRole>("student");
 
   const {
     register,
     handleSubmit,
     setError,
     setFocus,
+    setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<SignUpFormValues, unknown, SignUpInput>({
     resolver: zodResolver(signUpSchema),
     shouldFocusError: true,
     defaultValues: {
+      role: "student",
       fullName: "",
       universityId: "",
       email: "",
@@ -56,11 +69,16 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
     },
   });
 
+  const isStudent = selectedRole === "student";
+
   const onSubmit = async (data: SignUpInput) => {
     setServerError(null);
     setCreatedUser(null);
 
-    const result = await onRegister(data);
+    const result = await onRegister({
+      ...data,
+      universityId: data.universityId ?? "",
+    });
     if (!result.ok) {
       if (result.fieldErrors) {
         let firstInvalidField: SignUpField | null = null;
@@ -103,13 +121,64 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
           className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-[14px] text-[var(--text)]"
         >
           Account created for{" "}
-          <span className="font-semibold">{createdUser.fullName}</span> (
-          <span className="font-mono">{createdUser.universityId}</span>). Check
-          your email to verify your account before logging in.
+          <span className="font-semibold">{createdUser.fullName}</span>
+          {createdUser.universityId ? (
+            <>
+              {" "}
+              (<span className="font-mono">{createdUser.universityId}</span>)
+            </>
+          ) : null}
+          . Check your email to verify your account before logging in.
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-1.5">
+        <span
+          id="signup-role-label"
+          className="text-[14px] font-medium text-[var(--text)]"
+        >
+          I am signing up as
+        </span>
+        <div
+          role="radiogroup"
+          aria-labelledby="signup-role-label"
+          className="grid grid-cols-3 gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-2)] p-1"
+        >
+          {SIGN_UP_ROLES.map((roleOption) => {
+            const active = selectedRole === roleOption;
+            return (
+              <button
+                key={roleOption}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                disabled={isSubmitting}
+                onClick={() => {
+                  setSelectedRole(roleOption);
+                  setValue("role", roleOption, { shouldValidate: true });
+                  if (roleOption !== "student") {
+                    setValue("universityId", "");
+                    clearErrors("universityId");
+                  }
+                }}
+                className={`min-h-[40px] cursor-pointer rounded-full px-3 text-[13.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                  active
+                    ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                {ROLE_LABELS[roleOption]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        className={`grid grid-cols-1 items-start gap-4 ${
+          isStudent ? "sm:grid-cols-2" : ""
+        }`}
+      >
         <TextField
           label="Full name"
           autoComplete="name"
@@ -119,17 +188,19 @@ export function SignUpForm({ onRegister = signUp }: SignUpFormProps) {
           {...register("fullName")}
         />
 
-        <TextField
-          label="University ID / Registration No"
-          inputMode="text"
-          autoCapitalize="characters"
-          autoComplete="username"
-          mono
-          placeholder="yyxxxxxx"
-          error={errors.universityId?.message}
-          disabled={isSubmitting}
-          {...register("universityId")}
-        />
+        {isStudent && (
+          <TextField
+            label="University ID / Registration No"
+            inputMode="text"
+            autoCapitalize="characters"
+            autoComplete="username"
+            mono
+            placeholder="yyxxxxxx"
+            error={errors.universityId?.message}
+            disabled={isSubmitting}
+            {...register("universityId")}
+          />
+        )}
       </div>
 
       <TextField

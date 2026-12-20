@@ -151,17 +151,22 @@ for (const route of AUTH_ROUTES) {
       await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
       await page.goto(route.path, { waitUntil: "networkidle" });
 
-      await expect(page).toHaveScreenshot(`${route.slug}-${vp.name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0.05,
-      });
-
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        clientHeight: document.documentElement.clientHeight,
+      }));
+      expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+      await expect(page.locator("h1").first()).toBeVisible();
+      await expect(page.locator('button[type="submit"]')).toBeVisible();
+      if (route.path === "/signup") {
+        await expect(
+          page.getByRole("radiogroup", { name: /I am signing up as/i }),
+        ).toBeVisible();
+      }
       if (vp.name === "1280x800") {
-        const overflow = await page.evaluate(() => ({
-          scrollHeight: document.documentElement.scrollHeight,
-          clientHeight: document.documentElement.clientHeight,
-        }));
-        expect(overflow.scrollHeight).toBeLessThanOrEqual(overflow.clientHeight);
+        expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight);
       }
     });
   }

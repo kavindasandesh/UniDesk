@@ -13,7 +13,7 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`ud-card rounded-[var(--radius-card)] border-[1.5px] border-[var(--edge)] ${
+      className={`ud-card rounded-[var(--radius-card)] border border-[var(--border)] ${
         elevated ? "bg-[var(--surface-2)]" : "bg-[var(--surface)]"
       } p-5 sm:p-6 ${className}`}
       {...rest}

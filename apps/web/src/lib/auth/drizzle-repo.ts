@@ -68,13 +68,22 @@ export function createDrizzleAuthRepo(): AuthRepository {
     },
 
     async createUser(input) {
+      const profileRole =
+        input.role === "lecturer"
+          ? "A lecturer"
+          : input.role === "mentor"
+            ? "A mentor or alumni"
+            : "A student";
       const [row] = await db
         .insert(users)
         .values({
           fullName: input.fullName,
-          universityId: input.universityId,
+          universityId: input.role === "student" ? input.universityId : null,
           email: input.email,
           passwordHash: input.passwordHash,
+          role: input.role,
+          profileRole,
+          profileCompleted: input.role !== "student",
         })
         .returning();
       return mapUser(row);

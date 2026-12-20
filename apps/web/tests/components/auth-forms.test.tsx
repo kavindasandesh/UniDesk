@@ -215,6 +215,12 @@ describe("SignUpForm & LoginForm component behaviour", () => {
 
     render(<SignUpForm onRegister={mockKeyboardRegister} />);
     await user.tab();
+    expect(screen.getByRole("radio", { name: "Student" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("radio", { name: "Lecturer" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("radio", { name: "Mentor" })).toHaveFocus();
+    await user.tab();
     expect(screen.getByLabelText("Full name")).toHaveFocus();
     await user.keyboard("Kasun Jayawardena");
 
@@ -260,5 +266,53 @@ describe("SignUpForm & LoginForm component behaviour", () => {
       await screen.findByRole("status", {}, { timeout: 2500 }),
     ).toHaveTextContent("Account created for Kasun Jayawardena (EN999).");
     expect(mockRouterPush).toHaveBeenCalledWith("/check-email");
+  });
+
+  it("hides University ID for lecturer and mentor roles and submits with email only", async () => {
+    const user = userEvent.setup();
+    const mockRoleRegister = vi.fn(
+      async (): Promise<AuthResult<SignUpField>> => ({
+        ok: true,
+        user: {
+          id: "u-lec-1",
+          fullName: "Dr. Nimal Silva",
+          universityId: null,
+          email: "nimal@uom.lk",
+          role: "lecturer",
+        },
+      }),
+    );
+
+    render(<SignUpForm onRegister={mockRoleRegister} />);
+    expect(
+      screen.getByLabelText(/^University ID(?: \/ Registration No)?$/i),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "Lecturer" }));
+    expect(
+      screen.queryByLabelText(/^University ID(?: \/ Registration No)?$/i),
+    ).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Full name"), "Dr. Nimal Silva");
+    await user.type(screen.getByLabelText("Email address"), "nimal@uom.lk");
+    await user.type(screen.getByLabelText("Password"), "CampusPass9");
+    await user.type(screen.getByLabelText("Confirm password"), "CampusPass9");
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: /I agree to the UniDesk Terms of Service and Privacy Policy/i,
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: /Create Account/i }));
+
+    await waitFor(() => {
+      expect(mockRoleRegister).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: "lecturer",
+          fullName: "Dr. Nimal Silva",
+          universityId: "",
+          email: "nimal@uom.lk",
+        }),
+      );
+    });
   });
 });

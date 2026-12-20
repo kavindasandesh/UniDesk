@@ -5,36 +5,37 @@
 :root {
   color-scheme: light dark;
 
-  /* CalmCove-style UI kit tokens + UniDesk logo lime accent */
-  --bg: #F6F2F3;
-  --surface: #FFFFFF;
-  --surface-2: #EFEAF0;
-  --border: #E6DFE5;
-  --line2: #CFC7D0;
-  --edge: #101010;
-  --text: #101010;
-  --text-muted: #5B5862;
-  --faint: #8D8994;
+  /* UniDesk-standalone v17 STUDIO + v18 BRAND tokens (Light theme) */
+  --bg: #E4E8E4;
+  --panel: #FFFFFF;
+  --surface: #F5F5F7;
+  --surface-2: #EEEFF2;
+  --card2: #FFFFFF;
+  --soft: #EEEFF2;
+  --border: rgba(16, 16, 20, 0.08);
+  --line2: rgba(16, 16, 20, 0.14);
+  --edge: rgba(16, 16, 20, 0.12);
+  --text: #121214;
+  --text-muted: #5A5C66;
+  --faint: #7A7C85;
 
-  --accent: #476600;
-  --accent-fill: #B8F01E;
-  --accent-hover: #A3D916;
+  --accent: #434EC9;
+  --accent-fill: #141416;
+  --accent-hover: #26262C;
   --on-accent: #FFFFFF;
-  --on-accent-fill: #0F1014;
-  --accent-text: #476600;
-  --accent-bg: #EFF9D6;
+  --on-accent-fill: #FFFFFF;
+  --accent-text: #434EC9;
+  --accent-bg: #ECEDFC;
+  --brand: #B8F21F;
+  --lime: #B8F21F;
 
-  --mint: #5FCF8A;
+  --mint: #E7F4EA;
   --mint-bg: #E3F7EA;
-  --mint-ink: #22774A;
+  --mint-ink: #1F6E43;
   --aqua: #5BD1C1;
   --peach: #FCEDE4;
   --sun: #F6C453;
 
-  /* v17 Studio workspace surface & tint tokens */
-  --panel: #FFFFFF;
-  --card2: #FFFFFF;
-  --soft: #EEEFF2;
   --rail: #131314;
   --dot: rgba(16, 16, 20, 0.075);
   --lav: #ECEDFC;
@@ -50,8 +51,8 @@
   --danger-text: #B42318;
   --danger-bg: #FDE8E5;
   --warning: #9A5A12;
-  --focus: #101010;
-  --surface-hover: #E8E3EA;
+  --focus: #5C67E0;
+  --surface-hover: #E5E7EC;
 
   /* Spacing scale */
   --space-1: 4px;
@@ -113,28 +114,30 @@ html {
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #09090A;
+  --panel: #121214;
   --surface: #1A1B1E;
   --surface-2: #212226;
-  --border: rgba(255, 255, 255, 0.08);
-  --line2: rgba(255, 255, 255, 0.14);
-  --edge: rgba(255, 255, 255, 0.12);
+  --card2: #212226;
+  --soft: #26272B;
+  --border: rgba(255, 255, 255, 0.07);
+  --line2: rgba(255, 255, 255, 0.13);
+  --edge: rgba(255, 255, 255, 0.11);
   --text: #F2F2F4;
   --text-muted: #9C9DA6;
   --faint: #74757E;
-  --accent: #B8F01E;
-  --accent-fill: #B8F01E;
-  --accent-hover: #A3D916;
-  --on-accent: #0F1014;
-  --on-accent-fill: #0F1014;
-  --accent-text: #B8F01E;
-  --accent-bg: #1F2810;
+  --accent: #A9B0FF;
+  --accent-fill: #F2F2F4;
+  --accent-hover: #FFFFFF;
+  --on-accent: #111113;
+  --on-accent-fill: #111113;
+  --accent-text: #A9B0FF;
+  --accent-bg: #23243A;
+  --brand: #B8F21F;
+  --lime: #B8F21F;
   --mint: #1B2A20;
   --mint-bg: #163021;
   --mint-ink: #8FE3B0;
   --peach: #2E231D;
-  --panel: #121214;
-  --card2: #212226;
-  --soft: #26272B;
   --rail: #131314;
   --dot: rgba(255, 255, 255, 0.06);
   --lav: #23243A;
@@ -148,7 +151,7 @@ html[data-theme="dark"] {
   --danger-bg: #3A1A17;
   --warning: #F5B970;
   --focus: #B8F01E;
-  --surface-hover: #27282D;
+  --surface-hover: #2B2C31;
 }
 
 body {
@@ -185,28 +188,29 @@ body:has([data-auth-surface="dark"])::before {
   display: none;
 }
 
-/* Preserve /login and /signup dark acrylic windows unchanged */
+/* Match /login and /signup theme to UniDesk-standalone v17 Studio dark theme (keep image & UX unchanged) */
 [data-auth-surface="dark"] {
   color-scheme: dark;
-  --bg: #0F1014;
-  --surface: #171920;
-  --surface-2: #1E2129;
-  --border: #22252F;
-  --edge: #22252F;
-  --text: #F2F2F0;
-  --text-muted: #9CA3AF;
-  --accent: #B8F01E;
-  --accent-fill: #B8F01E;
-  --accent-hover: #A3D916;
-  --on-accent: #0F1014;
-  --danger: #D92D20;
+  --bg: #09090A;
+  --surface: #1A1B1E;
+  --surface-2: #212226;
+  --border: rgba(255, 255, 255, 0.10);
+  --edge: rgba(255, 255, 255, 0.13);
+  --text: #F2F2F4;
+  --text-muted: #9C9DA6;
+  --accent: #A9B0FF;
+  --accent-fill: #F2F2F4;
+  --accent-hover: #FFFFFF;
+  --on-accent: #111113;
+  --on-accent-fill: #111113;
+  --danger: #FF8F82;
   --danger-text: #FF8A80;
   --danger-bg: rgba(217, 45, 32, 0.14);
-  --warning: #FFB84D;
+  --warning: #F5B970;
   --focus: #B8F01E;
-  --surface-hover: #262A34;
-  --radius-control: 8px;
-  --radius-card: 12px;
+  --surface-hover: #2B2C31;
+  --radius-control: 12px;
+  --radius-card: 24px;
 }
 
 [data-auth-surface="dark"] .ud-btn {

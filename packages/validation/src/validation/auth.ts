@@ -95,10 +95,16 @@ export const loginSchema = z.object({
     .max(128, "Password must be 128 characters or fewer."),
 });
 
+export const SIGN_UP_ROLES = ["student", "lecturer", "mentor"] as const;
+export type SignUpRole = (typeof SIGN_UP_ROLES)[number];
+
+export const signUpRoleSchema = z.enum(SIGN_UP_ROLES);
+
 export const signUpSchema = z
   .object({
+    role: signUpRoleSchema.optional().default("student"),
     fullName: fullNameSchema,
-    universityId: universityIdSchema,
+    universityId: z.string().optional().default(""),
     email: emailSchema,
     password: passwordSchema,
     confirmPassword: z.string().min(1, "Confirm your password."),
@@ -106,10 +112,32 @@ export const signUpSchema = z
       message: "You must accept the terms and privacy policy.",
     }),
   })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match.",
-  });
+  .superRefine((data, ctx) => {
+    if (data.role === "student") {
+      const result = validateUniversityId(data.universityId ?? "");
+      if (!result.ok) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["universityId"],
+          message: result.message,
+        });
+      }
+    }
+    if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["confirmPassword"],
+        message: "Passwords do not match.",
+      });
+    }
+  })
+  .transform((data) => ({
+    ...data,
+    universityId:
+      data.role === "student"
+        ? normalizeUniversityId(data.universityId ?? "")
+        : null,
+  }));
 
 export const forgotPasswordSchema = z.object({
   email: emailSchema,

@@ -40,7 +40,7 @@ export default async function AccountPage() {
   return (
     <AccountWorkspace
       studentName={user.fullName}
-      studentId={user.universityId}
+      studentId={user.universityId ?? ""}
       email={user.email}
       university={user.university}
       faculty={user.faculty}

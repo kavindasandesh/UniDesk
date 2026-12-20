@@ -11,11 +11,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--accent-fill,var(--accent))] text-[var(--on-accent-fill,var(--on-accent))] font-bold border-[1.5px] border-[var(--edge)] hover:bg-[var(--accent-hover,var(--accent))]",
+    "bg-[var(--accent-fill,var(--accent))] text-[var(--on-accent-fill,var(--on-accent))] font-semibold border-0 hover:opacity-90",
   secondary:
-    "bg-[var(--surface)] text-[var(--text)] font-bold border-[1.5px] border-[var(--edge)] hover:bg-[var(--mint-bg)]",
+    "bg-[var(--card2,var(--surface))] text-[var(--text)] font-semibold border border-[var(--line2,var(--border))] hover:bg-[var(--soft,var(--surface-2))]",
   ghost:
-    "bg-transparent text-[var(--text)] font-semibold border border-transparent hover:bg-[var(--surface-2)]",
+    "bg-transparent text-[var(--text)] font-semibold border border-transparent hover:bg-[var(--soft,var(--surface-2))]",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(

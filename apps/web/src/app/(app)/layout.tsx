@@ -24,6 +24,7 @@ export default async function AppGroupLayout({
   const session = await auth();
   const studentName = session?.user?.name || "Student";
   const studentId = session?.user?.universityId || "";
+  const userRole = session?.user?.role || "student";
 
   let initialVacancies: DbVacancyRecord[] = [];
   let initialSavedIds: string[] = [];
@@ -55,6 +56,7 @@ export default async function AppGroupLayout({
       initialProfileSetup={initialProfileSetup}
       studentName={studentName}
       studentId={studentId}
+      userRole={userRole}
     >
       <Suspense fallback={<div className="min-h-screen bg-[var(--bg)]" />}>
         <AppShell studentName={studentName} studentId={studentId}>
