@@ -324,10 +324,10 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
   }, [paletteOpen, notifOpen]);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 py-2.5 shadow-[0_12px_32px_rgba(16,16,16,0.06)]">
       {/* Global Search / Command Palette */}
       <div ref={searchWrapRef} className="relative min-w-[220px] max-w-md flex-1">
-        <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--text-muted)]">
+        <div className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[var(--text-muted)]">
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
             <circle cx="9" cy="9" r="5.8" stroke="currentColor" strokeWidth="1.6" />
             <path d="m16.5 16.5-3-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -344,14 +344,14 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
           }}
           placeholder="Search or jump to… (Ctrl K)"
           aria-label="Search everything"
-          className="min-h-[44px] w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] pr-3 pl-9 text-[15px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          className="min-h-[44px] w-full rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] pr-4 pl-10 text-[15px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         />
 
         {paletteOpen && (
           <div
             role="region"
             aria-label="Quick search results"
-            className="absolute right-0 left-0 top-[calc(100%+6px)] z-40 max-h-80 overflow-y-auto rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-2xl"
+            className="absolute right-0 left-0 top-[calc(100%+8px)] z-40 max-h-80 overflow-y-auto rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-2 shadow-2xl"
           >
             {searchResults.length === 0 ? (
               <p className="px-3 py-2.5 text-[14px] text-[var(--text-muted)]">
@@ -367,9 +367,9 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                     setQuery("");
                     router.push(r.href);
                   }}
-                  className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-left text-[14px] text-[var(--text)] transition-colors hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[14px] px-3.5 py-2 text-left text-[14px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
-                  <span className="truncate font-medium">{r.label}</span>
+                  <span className="truncate font-semibold">{r.label}</span>
                   <span className="shrink-0 font-mono text-[12px] text-[var(--text-muted)]">
                     {r.kind}
                   </span>
@@ -382,13 +382,13 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
 
       {/* Right Utility Actions */}
       <div className="flex items-center gap-2">
-        <span className="hidden items-center gap-1.5 rounded-[999px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 font-mono text-[12px] text-[var(--text-muted)] sm:inline-flex">
+        <span className="hidden items-center gap-1.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-1.5 font-mono text-[12px] font-bold text-[var(--text-muted)] sm:inline-flex">
           {todayLabel}
         </span>
 
         <Link
           href="/play"
-          className="hidden min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] md:inline-flex"
+          className="hidden min-h-[44px] items-center gap-1.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] md:inline-flex"
         >
           <span>♞</span>
           <span>Play chess</span>
@@ -397,7 +397,7 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3.5 py-2 text-[14px] font-semibold text-[var(--on-accent)] transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] px-4 py-2 text-[14px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         >
           <span aria-hidden="true">+</span>
           <span>Create</span>
@@ -416,7 +416,7 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                 return next;
               });
             }}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
               <path
@@ -431,7 +431,7 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-1.5 right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-[999px] bg-[var(--accent)] px-1 font-mono text-[11px] font-bold text-[var(--on-accent)]"
+              className="pointer-events-none absolute -top-0.5 -right-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full border border-[var(--edge)] bg-[var(--accent-fill)] px-1 font-mono text-[11px] font-bold text-[var(--on-accent-fill)]"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
@@ -441,13 +441,13 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
             <div
               role="region"
               aria-label="Notifications panel"
-              className="absolute right-0 top-[calc(100%+6px)] z-40 w-80 max-w-[90vw] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-2xl"
+              className="absolute right-0 top-[calc(100%+8px)] z-40 w-80 max-w-[90vw] rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-3 shadow-2xl"
             >
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-[14px] font-semibold text-[var(--text)]">
+                <h3 className="text-[14px] font-extrabold text-[var(--text)]">
                   Notifications
                 </h3>
-                <span className="font-mono text-[12px] text-[var(--text-muted)]">
+                <span className="font-mono text-[12px] font-bold text-[var(--text-muted)]">
                   {notifications.length}
                 </span>
               </div>
@@ -465,9 +465,9 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                         setNotifOpen(false);
                         router.push(n.href);
                       }}
-                      className="flex w-full flex-col gap-0.5 rounded-[8px] px-3 py-2 text-left transition-colors hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                      className="flex w-full flex-col gap-0.5 rounded-[14px] px-3 py-2 text-left transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                     >
-                      <span className="text-[13px] text-[var(--text)]">{n.text}</span>
+                      <span className="text-[13px] font-medium text-[var(--text)]">{n.text}</span>
                       <span className="font-mono text-[11px] text-[var(--text-muted)]">
                         {n.meta}
                       </span>
@@ -646,7 +646,7 @@ function AppShellInner({
               aria-label="Mobile navigation menu"
               className="fixed inset-0 z-50 flex justify-end bg-black/75 lg:hidden"
             >
-              <div className="flex h-full w-72 max-w-[85vw] flex-col justify-between border-l border-[var(--border)] bg-[var(--surface)] p-4">
+              <div className="flex h-full w-72 max-w-[85vw] flex-col justify-between border-l-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-4">
                 <div className="space-y-4 overflow-y-auto">
                   <div className="flex items-center justify-between">
                     <Logo variant="lockup" size="sm" href="/dashboard" />
@@ -658,7 +658,7 @@ function AppShellInner({
                         setMobileMenuOpen(false);
                         mobileMenuTriggerRef.current?.focus();
                       }}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                     >
                       <span aria-hidden="true">✕</span>
                     </button>
@@ -669,10 +669,10 @@ function AppShellInner({
                         key={item.id}
                         href={item.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex min-h-[44px] items-center gap-3 rounded-[8px] px-3 py-2 text-[15px] font-medium no-underline ${
+                        className={`flex min-h-[44px] items-center gap-3 rounded-full px-3.5 py-2 text-[15px] font-bold no-underline transition-colors ${
                           item.active
-                            ? "border-l-2 border-[var(--accent)] bg-[var(--surface-2)] text-[var(--text)]"
-                            : "text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                            ? "border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+                            : "text-[var(--text-muted)] hover:bg-[var(--mint-bg)] hover:text-[var(--text)]"
                         }`}
                       >
                         {item.icon}
@@ -685,7 +685,7 @@ function AppShellInner({
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    className="flex min-h-[44px] w-full items-center justify-between rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] font-medium text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                    className="flex min-h-[44px] w-full items-center justify-between rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 text-[14px] font-bold text-[var(--text)] hover:bg-[var(--mint-bg)]"
                   >
                     <span>{theme === "dark" ? "Light theme" : "Dark theme"}</span>
                     <span className="font-mono text-[12px] text-[var(--text-muted)]">
@@ -695,9 +695,9 @@ function AppShellInner({
                   <Link
                     href="/account"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[14px] font-medium text-[var(--text)] no-underline"
+                    className="flex min-h-[44px] items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 text-[14px] font-bold text-[var(--text)] no-underline hover:bg-[var(--mint-bg)]"
                   >
-                    Account &amp; Security
+                    My Profile
                   </Link>
                   <button
                     type="button"
@@ -705,7 +705,7 @@ function AppShellInner({
                       setMobileMenuOpen(false);
                       void signOutAction();
                     }}
-                    className="flex min-h-[44px] w-full items-center rounded-[8px] border border-[var(--border)] bg-[var(--bg)] px-3 text-[14px] font-medium text-[var(--text)]"
+                    className="flex min-h-[44px] w-full items-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--bg)] px-3.5 text-[14px] font-bold text-[var(--text)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)]"
                   >
                     Log out
                   </button>
@@ -723,7 +723,7 @@ function AppShellInner({
       {/* Mobile bottom tab bar with center Scan action (matching unidesk.html BNAV) */}
       <nav
         aria-label="Mobile primary navigation"
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)]/95 px-2 py-1.5 backdrop-blur-md transition-transform duration-200 lg:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-30 border-t-[1.5px] border-[var(--edge)] bg-[var(--surface)]/95 px-2 py-1.5 backdrop-blur-md transition-transform duration-200 lg:hidden ${
           hideBottomBar ? "translate-y-full" : "translate-y-0"
         }`}
       >
@@ -733,9 +733,9 @@ function AppShellInner({
               <Link
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
-                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[8px] px-1.5 py-1 text-[11px] font-medium no-underline transition-colors ${
+                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[14px] px-1.5 py-1 text-[11px] font-bold no-underline transition-colors ${
                   item.active
-                    ? "bg-[var(--surface-2)] text-[var(--text)]"
+                    ? "bg-[var(--mint-bg)] text-[var(--text)]"
                     : "text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
                 }`}
               >
@@ -755,7 +755,7 @@ function AppShellInner({
             <Link
               href="/studio?tool=scan"
               aria-label="Scan a document"
-              className="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-[12px] bg-[var(--accent)] px-2.5 py-1 text-[11px] font-bold text-[var(--on-accent)] no-underline shadow-md"
+              className="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] px-3 py-1 text-[11px] font-extrabold text-[var(--on-accent-fill)] no-underline shadow-md"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
                 <path

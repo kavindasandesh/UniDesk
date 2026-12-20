@@ -17,14 +17,14 @@ export function DeadlineBadge({ deadline }: { deadline: string | null }) {
 
   const toneClasses =
     tone === "urgent"
-      ? "border-[rgba(255,184,77,0.4)] bg-[rgba(255,184,77,0.12)] text-[var(--warning)]"
+      ? "border-[var(--warning)]/50 bg-[rgba(255,184,77,0.14)] text-[var(--warning)]"
       : tone === "closed"
-        ? "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)]"
-        : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]";
+        ? "border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text-muted)]"
+        : "border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)]";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[999px] border px-2.5 py-1 font-mono text-[12px] font-medium ${toneClasses}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1 font-mono text-[12px] font-bold ${toneClasses}`}
     >
       <svg
         aria-hidden="true"

@@ -165,7 +165,7 @@ export function EventsWorkspace({
           onClick={() => setActiveTab("browse")}
           className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
             activeTab === "browse"
-              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
               : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
           }`}
         >
@@ -178,7 +178,7 @@ export function EventsWorkspace({
           onClick={() => setActiveTab("tickets")}
           className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
             activeTab === "tickets"
-              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
               : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
           }`}
         >
@@ -190,7 +190,7 @@ export function EventsWorkspace({
       {notice && (
         <div
           role="status"
-          className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 font-mono text-[14px] text-[var(--accent)]"
+          className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-3 font-mono text-[14px] text-[var(--accent)]"
         >
           {notice}
         </div>
@@ -204,12 +204,12 @@ export function EventsWorkspace({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Event title"
               required
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             />
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             >
               {EVENT_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -221,13 +221,13 @@ export function EventsWorkspace({
               value={university}
               onChange={(e) => setUniversity(e.target.value)}
               placeholder="University or institute"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             />
             <select
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
               aria-label="Event district"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             >
               <option value="">District (optional)</option>
               {SL_DISTRICTS.map((d) => (
@@ -241,7 +241,7 @@ export function EventsWorkspace({
               onChange={(e) => setVenue(e.target.value)}
               placeholder="Venue (e.g. Civil Auditorium)"
               required
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--text)]"
             />
             <input
               type="datetime-local"
@@ -249,7 +249,7 @@ export function EventsWorkspace({
               onChange={(e) => setStartsAt(e.target.value)}
               required
               aria-label="Event date and time"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -259,7 +259,7 @@ export function EventsWorkspace({
                 onChange={(e) => setTicketPriceLkr(e.target.value)}
                 placeholder="Price (LKR)"
                 aria-label="Ticket price LKR"
-                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
               />
               <input
                 type="number"
@@ -268,7 +268,7 @@ export function EventsWorkspace({
                 onChange={(e) => setSeatLimit(e.target.value)}
                 placeholder="Seats"
                 aria-label="Seat limit"
-                className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
+                className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 font-mono text-[14px] text-[var(--text)]"
               />
             </div>
             <textarea
@@ -276,7 +276,7 @@ export function EventsWorkspace({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Event details"
               rows={3}
-              className="sm:col-span-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
+              className="sm:col-span-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3 text-[15px] text-[var(--text)]"
             />
             <div>
               <Button type="submit" loading={busy}>
@@ -301,7 +301,7 @@ export function EventsWorkspace({
                 return (
                   <div
                     key={t.id}
-                    className="flex items-center justify-between gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2"
                   >
                     <div>
                       <div className="text-[14px] font-medium text-[var(--text)]">
@@ -331,7 +331,7 @@ export function EventsWorkspace({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search events, venues, or universities..."
               aria-label="Search events"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
             />
             <select
               value={timeFilter}
@@ -339,7 +339,7 @@ export function EventsWorkspace({
                 setTimeFilter(e.target.value as "upcoming" | "week" | "past" | "all")
               }
               aria-label="Filter by time"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
             >
               <option value="upcoming">Upcoming</option>
               <option value="week">This week</option>
@@ -350,7 +350,7 @@ export function EventsWorkspace({
               value={districtFilter}
               onChange={(e) => setDistrictFilter(e.target.value)}
               aria-label="Filter by district"
-              className="min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
+              className="min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-3 text-[14px] text-[var(--text)]"
             >
               <option value="all">All districts</option>
               {SL_DISTRICTS.map((d) => (
@@ -367,7 +367,7 @@ export function EventsWorkspace({
           onClick={() => setCategoryFilter("all")}
           className={`min-h-[44px] rounded-full border px-4 text-[13px] font-medium ${
             categoryFilter === "all"
-              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
               : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
           }`}
         >
@@ -380,7 +380,7 @@ export function EventsWorkspace({
             onClick={() => setCategoryFilter(c)}
             className={`min-h-[44px] rounded-full border px-4 text-[13px] font-medium ${
               categoryFilter === c
-                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
             }`}
           >

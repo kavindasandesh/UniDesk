@@ -385,7 +385,7 @@ export default function PlayPage() {
               {flipped ? "White" : vsBot ? "Black (Bot)" : "Black"}
             </span>
             {tc.baseMs !== null && (
-              <span className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[15px] text-[var(--text)]">
+              <span className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[15px] text-[var(--text)]">
                 {formatClock(flipped ? clocks.w : clocks.b)}
               </span>
             )}
@@ -394,7 +394,7 @@ export default function PlayPage() {
           <div
             role="group"
             aria-label="Chess board"
-            className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[8px] border border-[var(--border)]"
+            className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-[14px] border-[1.5px] border-[var(--edge)]"
           >
             {squares.map((sq) => {
               const r = sq >> 3;
@@ -414,7 +414,7 @@ export default function PlayPage() {
                   aria-label={`${squareName(sq)}${piece ? ` ${piece}` : ""}`}
                   className={`relative flex items-center justify-center text-[clamp(22px,4vw,36px)] leading-none select-none transition-colors ${
                     isSelected
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                      ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                       : isLast
                         ? "bg-[#3A4322]"
                         : isDark
@@ -453,7 +453,7 @@ export default function PlayPage() {
               {flipped ? (vsBot ? "Black (Bot)" : "Black") : "White"}
             </span>
             {tc.baseMs !== null && (
-              <span className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[15px] text-[var(--text)]">
+              <span className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-1 font-mono text-[15px] text-[var(--text)]">
                 {formatClock(flipped ? clocks.b : clocks.w)}
               </span>
             )}
@@ -524,7 +524,7 @@ export default function PlayPage() {
                   }}
                   className={`min-h-[44px] rounded-[8px] border px-3 text-[14px] font-medium transition-colors ${
                     tcId === t.id
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                      ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
                       : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
                   }`}
                 >

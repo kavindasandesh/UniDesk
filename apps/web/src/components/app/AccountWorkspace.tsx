@@ -22,7 +22,7 @@ export interface AccountWorkspaceProps {
 }
 
 const INPUT_CLASS =
-  "mt-1.5 w-full min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
+  "mt-1.5 w-full min-h-[44px] rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3 py-2 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]";
 
 export function AccountWorkspace({
   studentName,
@@ -192,27 +192,27 @@ export function AccountWorkspace({
         </div>
 
         <dl className="grid gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <div className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3">
             <dt className="text-[12px] font-medium text-[var(--text-muted)]">Full Name</dt>
             <dd className="mt-1 text-[15px] font-medium text-[var(--text)]">{studentName}</dd>
           </div>
-          <div className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <div className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3">
             <dt className="text-[12px] font-medium text-[var(--text-muted)]">University ID</dt>
             <dd className="mt-1 font-mono text-[14px] text-[var(--text)]">{studentId}</dd>
           </div>
-          <div className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <div className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3">
             <dt className="text-[12px] font-medium text-[var(--text-muted)]">Email</dt>
             <dd className="mt-1 truncate text-[15px] text-[var(--text)]">{email}</dd>
           </div>
-          <div className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <div className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3">
             <dt className="text-[12px] font-medium text-[var(--text-muted)]">University</dt>
             <dd className="mt-1 text-[14px] text-[var(--text)]">{university || "Not set"}</dd>
           </div>
-          <div className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <div className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3">
             <dt className="text-[12px] font-medium text-[var(--text-muted)]">Faculty / School</dt>
             <dd className="mt-1 text-[14px] text-[var(--text)]">{faculty || "Not set"}</dd>
           </div>
-          <div className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <div className="rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] p-3">
             <dt className="text-[12px] font-medium text-[var(--text-muted)]">Academic Year</dt>
             <dd className="mt-1 font-mono text-[14px] text-[var(--text)]">{academicYear || "Not set"}</dd>
           </div>
@@ -417,7 +417,7 @@ export function AccountWorkspace({
           aria-modal="true"
           aria-labelledby="delete-account-dialog-title"
         >
-          <div className="w-full max-w-md rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2
@@ -434,7 +434,7 @@ export function AccountWorkspace({
                 type="button"
                 onClick={closeDeleteDialog}
                 aria-label="Close delete account dialog"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] hover:bg-[var(--bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
               >
                 <span aria-hidden="true">✕</span>
               </button>
