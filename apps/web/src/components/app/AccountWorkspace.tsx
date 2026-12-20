@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import {
   changeStudentPasswordAction,
   deleteStudentAccountAction,
@@ -160,14 +161,13 @@ export function AccountWorkspace({
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[32px]">
-          Account &amp; Security
-        </h1>
-        <p className="max-w-[70ch] text-[16px] text-[var(--text-muted)]">
-          Manage your university profile, password, and account deletion settings.
-        </p>
-      </header>
+      <PageHeroBanner
+        image="/images/graduation.jpg"
+        kicker="Profile · security · data export"
+        titlePrefix="My"
+        titleBold="Profile"
+        subtitle="Manage your university profile, password, data export, and account settings."
+      />
 
       <Card className="space-y-4 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">

@@ -79,6 +79,8 @@ interface CareerStateContextValue {
   summaryCounts: Record<ApplicationStatusValue, number>;
   savedCount: number;
   trackedCount: number;
+  studentName: string;
+  studentId: string;
   profileSetup: StudentProfileSetup;
   saveProfileSetup: (
     next: Omit<StudentProfileSetup, "completed">,
@@ -94,12 +96,16 @@ export function CareerStateProvider({
   initialSavedIds = [],
   initialApplications = [],
   initialProfileSetup,
+  studentName = "Student",
+  studentId = "",
 }: {
   children: ReactNode;
   initialVacancies?: DbVacancyRecord[];
   initialSavedIds?: string[];
   initialApplications?: DbApplicationRecord[];
   initialProfileSetup?: StudentProfileSetup;
+  studentName?: string;
+  studentId?: string;
 }) {
   const [vacancies] = useState<DbVacancyRecord[]>(initialVacancies);
   const [savedIds, setSavedIds] = useState<string[]>(initialSavedIds);
@@ -294,6 +300,8 @@ export function CareerStateProvider({
       summaryCounts,
       savedCount: savedIds.length,
       trackedCount: applications.length,
+      studentName,
+      studentId,
       profileSetup,
       saveProfileSetup,
       reopenProfileSetup,
@@ -311,6 +319,8 @@ export function CareerStateProvider({
       saveApplicationNote,
       removeApplication,
       summaryCounts,
+      studentName,
+      studentId,
       profileSetup,
       saveProfileSetup,
       reopenProfileSetup,

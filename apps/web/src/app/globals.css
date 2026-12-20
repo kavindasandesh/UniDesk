@@ -28,8 +28,23 @@
   --mint-bg: #E3F7EA;
   --mint-ink: #22774A;
   --aqua: #5BD1C1;
-  --peach: #F4B98E;
+  --peach: #FCEDE4;
   --sun: #F6C453;
+
+  /* v17 Studio workspace surface & tint tokens */
+  --panel: #FFFFFF;
+  --card2: #FFFFFF;
+  --soft: #EEEFF2;
+  --rail: #131314;
+  --dot: rgba(16, 16, 20, 0.075);
+  --lav: #ECEDFC;
+  --sky: #E8EFF4;
+  --pink: #FBE6EE;
+  --lavb: #A6ACF2;
+  --skyb: #BCCAD5;
+  --pinkb: #F5C9D8;
+  --c-or: #F2894E;
+  --c-gr: #4FB477;
 
   --danger: #C0392B;
   --danger-text: #B42318;
@@ -97,15 +112,15 @@ html {
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #121116;
-  --surface: #1D1C24;
-  --surface-2: #1B1A21;
-  --border: #2E2C37;
-  --line2: #3D3B48;
-  --edge: #4D4A5C;
-  --text: #F3F1F5;
-  --text-muted: #B4B0BE;
-  --faint: #807C8C;
+  --bg: #09090A;
+  --surface: #1A1B1E;
+  --surface-2: #212226;
+  --border: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.14);
+  --edge: rgba(255, 255, 255, 0.12);
+  --text: #F2F2F4;
+  --text-muted: #9C9DA6;
+  --faint: #74757E;
   --accent: #B8F01E;
   --accent-fill: #B8F01E;
   --accent-hover: #A3D916;
@@ -113,15 +128,27 @@ html[data-theme="dark"] {
   --on-accent-fill: #0F1014;
   --accent-text: #B8F01E;
   --accent-bg: #1F2810;
-  --mint: #5FCF8A;
+  --mint: #1B2A20;
   --mint-bg: #163021;
   --mint-ink: #8FE3B0;
+  --peach: #2E231D;
+  --panel: #121214;
+  --card2: #212226;
+  --soft: #26272B;
+  --rail: #131314;
+  --dot: rgba(255, 255, 255, 0.06);
+  --lav: #23243A;
+  --sky: #1C252B;
+  --pink: #2E1F26;
+  --lavb: #7C83E6;
+  --skyb: #5E7383;
+  --pinkb: #B7738B;
   --danger: #FF8F82;
   --danger-text: #FF8A80;
   --danger-bg: #3A1A17;
   --warning: #F5B970;
   --focus: #B8F01E;
-  --surface-hover: #272530;
+  --surface-hover: #27282D;
 }
 
 body {
@@ -201,6 +228,52 @@ body:has([data-auth-surface="dark"])::before {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* v17 Studio dot-grid workspace canvas */
+.ud-workspace-canvas {
+  background:
+    radial-gradient(circle, var(--dot) 1.1px, transparent 1.4px) 0 0 / 20px 20px,
+    var(--panel);
+}
+
+/* v17 Studio hatched empty bar */
+.ud-hatch {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--text) 10%, transparent) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+/* v17 Studio photo hero banner */
+.ud-pband {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  color: #ffffff;
+  background-color: #1a1a1f;
+}
+
+.ud-pband-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(12, 12, 16, 0.92) 0%,
+    rgba(12, 12, 16, 0.74) 42%,
+    rgba(12, 12, 16, 0.28) 76%,
+    rgba(12, 12, 16, 0.12) 100%
+  );
+}
+
+@media (max-width: 900px) {
+  .ud-pband-overlay {
+    background: linear-gradient(
+      0deg,
+      rgba(12, 12, 16, 0.94) 0%,
+      rgba(12, 12, 16, 0.8) 55%,
+      rgba(12, 12, 16, 0.5) 100%
+    );
+  }
 }
 
 /* CalmCove stacked deck card */

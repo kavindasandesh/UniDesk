@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import { useWorkspaceUx } from "@/components/app/WorkspaceUxProvider";
 import {
   deleteSavedLinkAction,
@@ -212,31 +213,30 @@ export function SavedLinksWorkspace({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[28px] font-bold tracking-tight text-[var(--text)] sm:text-[32px]">
-            Saved Links
-          </h1>
-          <p className="mt-1 text-[16px] text-[var(--text-muted)]">
-            Tutorials, papers, lecture videos and sites you want to come back to.
-          </p>
-        </div>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() =>
-            setEditing({
-              url: "",
-              title: "",
-              description: "",
-              category: "",
-              tagsInput: "",
-            })
-          }
-        >
-          + Add Manually
-        </Button>
-      </header>
+      <PageHeroBanner
+        image="/images/library.jpg"
+        kicker="Lectures · papers · courses · personal bookmarks"
+        titlePrefix="Saved"
+        titleBold="Links"
+        subtitle="Tutorials, papers, lecture videos and sites you want to come back to."
+        actions={
+          <button
+            type="button"
+            onClick={() =>
+              setEditing({
+                url: "",
+                title: "",
+                description: "",
+                category: "",
+                tagsInput: "",
+              })
+            }
+            className="inline-flex h-[46px] items-center rounded-full bg-[var(--accent-fill)] px-5 text-[13.5px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95"
+          >
+            + Add Manually
+          </button>
+        }
+      />
 
       {/* Quick Paste Bar */}
       <Card className="p-4">

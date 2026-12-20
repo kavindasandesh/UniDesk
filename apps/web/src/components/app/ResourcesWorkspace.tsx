@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import { FormError } from "@unidesk/ui/FormError";
 import {
   createResourceAction,
@@ -225,37 +226,37 @@ export function ResourcesWorkspace({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-            Resource Marketplace
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Lend, share, exchange, or sell lab gear and share lecture notes &amp; past papers.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              setActiveTab("digital");
-              setShowStudyCreate((v) => !v);
-            }}
-          >
-            {showStudyCreate && activeTab === "digital" ? "Close Study Form" : "+ Share Study Resource"}
-          </Button>
-          <Button
-            type="button"
-            onClick={() => {
-              setActiveTab("components");
-              setShowCreate((v) => !v);
-            }}
-          >
-            {showCreate && activeTab === "components" ? "Close Form" : "+ Post Resource"}
-          </Button>
-        </div>
-      </div>
+      <PageHeroBanner
+        image="/images/lab-coats.jpg"
+        kicker="Lab gear · components · lecture notes · past papers"
+        titlePrefix="Resource"
+        titleBold="Marketplace"
+        subtitle="Lend, share, exchange, or sell lab gear and share lecture notes & past papers across Sri Lankan universities."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("digital");
+                setShowStudyCreate((v) => !v);
+              }}
+              className="inline-flex h-[46px] items-center rounded-full border border-white/30 bg-white/15 px-5 text-[13.5px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25"
+            >
+              {showStudyCreate && activeTab === "digital" ? "Close Study Form" : "+ Share Study Resource"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("components");
+                setShowCreate((v) => !v);
+              }}
+              className="inline-flex h-[46px] items-center rounded-full bg-[var(--accent-fill)] px-5 text-[13.5px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95"
+            >
+              {showCreate && activeTab === "components" ? "Close Form" : "+ Post Resource"}
+            </button>
+          </>
+        }
+      />
 
       <div role="tablist" aria-label="Resource Marketplace sections" className="flex flex-wrap gap-2">
         <button
@@ -263,10 +264,10 @@ export function ResourcesWorkspace({
           role="tab"
           aria-selected={activeTab === "components"}
           onClick={() => setActiveTab("components")}
-          className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
+          className={`h-[44px] cursor-pointer rounded-full px-5 text-[13.5px] font-semibold transition-colors ${
             activeTab === "components"
-              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)] font-semibold"
-              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+              ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+              : "bg-[var(--soft)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
           }`}
         >
           Lab Gear &amp; Components ({initialItems.length})

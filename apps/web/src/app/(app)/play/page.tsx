@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import PusherClient from "pusher-js";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import {
   moveToUci,
   playMoves,
@@ -280,15 +281,15 @@ export default function PlayPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-            Chess Arena
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Full legal-move chess with clocks, SAN notation, and solo practice or pass-and-play.
-          </p>
-        </div>
+      <PageHeroBanner
+        image="/images/alumni-talk.jpg"
+        kicker="Live online · practice bot · pass-and-play"
+        titlePrefix="Chess"
+        titleBold="Arena"
+        subtitle="Full legal-move chess with clocks, SAN notation, and solo practice or pass-and-play."
+      />
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-end">
 
         <div className="flex flex-wrap items-center gap-2">
           <Button

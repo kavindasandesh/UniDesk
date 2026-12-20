@@ -53,6 +53,8 @@ export default async function AppGroupLayout({
       initialSavedIds={initialSavedIds}
       initialApplications={initialApplications}
       initialProfileSetup={initialProfileSetup}
+      studentName={studentName}
+      studentId={studentId}
     >
       <Suspense fallback={<div className="min-h-screen bg-[var(--bg)]" />}>
         <AppShell studentName={studentName} studentId={studentId}>

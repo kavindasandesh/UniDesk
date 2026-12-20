@@ -4,13 +4,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Logo } from "@unidesk/ui/Logo";
-import { Sidebar, type SidebarNavItem } from "@unidesk/ui/Sidebar";
+import type { SidebarNavItem } from "@unidesk/ui/Sidebar";
 import { useCareerState } from "@/components/app/CareerStateProvider";
 import { InstallAppBanner } from "@/components/app/InstallAppBanner";
-import {
-  WorkspaceUxProvider,
-  useWorkspaceUx,
-} from "@/components/app/WorkspaceUxProvider";
+import { WorkspaceUxProvider } from "@/components/app/WorkspaceUxProvider";
 import { useTheme } from "@/components/ThemeProvider";
 import { signOutAction } from "@/lib/api/auth";
 import { getDaysRemaining } from "@/lib/vacancies/dates";
@@ -147,28 +144,60 @@ const WORKSPACE_SECTIONS: ReadonlyArray<{
   },
 ];
 
-function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "ST";
+  if (parts.length === 1) return parts[0]!.slice(0, 1).toUpperCase();
+  return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
+}
+
+function TopUtilityBar({
+  navItems,
+  studentName,
+  studentId,
+  onEditProfile,
+}: {
+  navItems: SidebarNavItem[];
+  studentName: string;
+  studentId: string;
+  onEditProfile: () => void;
+}) {
   const router = useRouter();
   const { vacancies, savedIds, trackedCount, profileSetup } = useCareerState();
-  const { openCreateModal } = useWorkspaceUx();
+  const { theme, toggleTheme } = useTheme();
 
   const [query, setQuery] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [whoOpen, setWhoOpen] = useState(false);
   const [notifSeenCount, setNotifSeenCount] = useState(0);
 
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const notifWrapRef = useRef<HTMLDivElement>(null);
+  const whoWrapRef = useRef<HTMLDivElement>(null);
 
-  const todayLabel = useMemo(
-    () =>
-      new Date().toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-      }),
-    [],
-  );
+  const shortUni = useMemo(() => {
+    if (!profileSetup.university) return studentId || "Student";
+    const u = profileSetup.university;
+    if (u.includes("Sri Jayewardenepura")) return "USJ";
+    if (u.includes("Moratuwa")) return "UoM";
+    if (u.includes("Colombo")) return "UoC";
+    if (u.includes("Peradeniya")) return "UoP";
+    if (u.includes("Kelaniya")) return "UoK";
+    if (u.includes("Ruhuna")) return "UoR";
+    if (u.includes("Jaffna")) return "UoJ";
+    if (u.includes("SLIIT")) return "SLIIT";
+    if (u.includes("NSBM")) return "NSBM";
+    if (u.includes("IIT")) return "IIT";
+    if (u.includes("KDU")) return "KDU";
+    return u.slice(0, 14);
+  }, [profileSetup.university, studentId]);
+
+  const firstName = useMemo(() => {
+    const first = studentName.trim().split(/\s+/)[0];
+    return first || "Student";
+  }, [studentName]);
 
   const notifications = useMemo(() => {
     const items: Array<{ id: string; text: string; meta: string; href: string }> = [];
@@ -302,6 +331,9 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
         if (notifOpen) {
           setNotifOpen(false);
         }
+        if (whoOpen) {
+          setWhoOpen(false);
+        }
       }
     };
 
@@ -313,6 +345,9 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
       if (notifWrapRef.current && !notifWrapRef.current.contains(node)) {
         setNotifOpen(false);
       }
+      if (whoWrapRef.current && !whoWrapRef.current.contains(node)) {
+        setWhoOpen(false);
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -321,13 +356,13 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("mousedown", onClickOutside);
     };
-  }, [paletteOpen, notifOpen]);
+  }, [paletteOpen, notifOpen, whoOpen]);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 py-2.5 shadow-[0_12px_32px_rgba(16,16,16,0.06)]">
+    <div className="flex flex-wrap items-center justify-between gap-3 py-1">
       {/* Global Search / Command Palette */}
-      <div ref={searchWrapRef} className="relative min-w-[220px] max-w-md flex-1">
-        <div className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[var(--text-muted)]">
+      <div ref={searchWrapRef} className="relative min-w-[220px] max-w-[340px] flex-1">
+        <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[var(--text-muted)]">
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
             <circle cx="9" cy="9" r="5.8" stroke="currentColor" strokeWidth="1.6" />
             <path d="m16.5 16.5-3-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -344,14 +379,14 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
           }}
           placeholder="Search or jump to… (Ctrl K)"
           aria-label="Search everything"
-          className="min-h-[44px] w-full rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] pr-4 pl-10 text-[15px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          className="h-[46px] w-full rounded-full border border-[var(--line2)] bg-[var(--card2)] pr-4 pl-11 text-[13.5px] text-[var(--text)] placeholder:text-[var(--text-muted)] shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         />
 
         {paletteOpen && (
           <div
             role="region"
             aria-label="Quick search results"
-            className="absolute right-0 left-0 top-[calc(100%+8px)] z-40 max-h-80 overflow-y-auto rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-2 shadow-2xl"
+            className="absolute left-0 top-[52px] z-40 max-h-80 w-[min(520px,85vw)] overflow-y-auto rounded-[20px] border border-[var(--line2)] bg-[var(--surface)] p-2 shadow-2xl"
           >
             {searchResults.length === 0 ? (
               <p className="px-3 py-2.5 text-[14px] text-[var(--text-muted)]">
@@ -367,10 +402,10 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                     setQuery("");
                     router.push(r.href);
                   }}
-                  className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[14px] px-3.5 py-2 text-left text-[14px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                  className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-[12px] px-3.5 py-2 text-left text-[14px] font-medium text-[var(--text)] transition-colors hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                 >
                   <span className="truncate font-semibold">{r.label}</span>
-                  <span className="shrink-0 font-mono text-[12px] text-[var(--text-muted)]">
+                  <span className="shrink-0 font-mono text-[11.5px] text-[var(--text-muted)]">
                     {r.kind}
                   </span>
                 </button>
@@ -380,27 +415,36 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
         )}
       </div>
 
-      {/* Right Utility Actions */}
-      <div className="flex items-center gap-2">
-        <span className="hidden items-center gap-1.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-1.5 font-mono text-[12px] font-bold text-[var(--text-muted)] sm:inline-flex">
-          {todayLabel}
-        </span>
-
-        <Link
-          href="/play"
-          className="hidden min-h-[44px] items-center gap-1.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] md:inline-flex"
-        >
-          <span>♞</span>
-          <span>Play chess</span>
-        </Link>
-
+      {/* Right Utility Actions (v17 Studio: Theme, Notifications, User Pill) */}
+      <div className="ml-auto flex items-center gap-2">
         <button
           type="button"
-          onClick={openCreateModal}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--accent-fill)] px-4 py-2 text-[14px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          className="inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--card2)] text-[var(--text)] transition-colors hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
         >
-          <span aria-hidden="true">+</span>
-          <span>Create</span>
+          {theme === "dark" ? (
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-[18px] w-[18px]">
+              <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+              <path
+                d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : (
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-[18px] w-[18px]">
+              <path
+                d="M15.6 12.2A6.5 6.5 0 0 1 7.8 4.4a6.5 6.5 0 1 0 7.8 7.8Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
         </button>
 
         {/* Notifications Bell */}
@@ -416,9 +460,9 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                 return next;
               });
             }}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] text-[var(--text)] transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+            className="inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--card2)] text-[var(--text)] transition-colors hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
           >
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-[18px] w-[18px]">
               <path
                 d="M5 7a5 5 0 0 1 10 0c0 5.5 2.2 7 2.2 7H2.8S5 12.5 5 7ZM8.5 16.8a1.6 1.6 0 0 0 3 0"
                 stroke="currentColor"
@@ -431,7 +475,7 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-0.5 -right-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full border border-[var(--edge)] bg-[var(--accent-fill)] px-1 font-mono text-[11px] font-bold text-[var(--on-accent-fill)]"
+              className="pointer-events-none absolute top-0.5 right-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--accent-fill)] px-1 font-mono text-[10.5px] font-bold text-[var(--on-accent-fill)]"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
@@ -441,10 +485,10 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
             <div
               role="region"
               aria-label="Notifications panel"
-              className="absolute right-0 top-[calc(100%+8px)] z-40 w-80 max-w-[90vw] rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-3 shadow-2xl"
+              className="absolute right-0 top-[54px] z-40 w-80 max-w-[90vw] rounded-[20px] border border-[var(--line2)] bg-[var(--surface)] p-3 shadow-2xl"
             >
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-[14px] font-extrabold text-[var(--text)]">
+                <h3 className="text-[14px] font-bold text-[var(--text)]">
                   Notifications
                 </h3>
                 <span className="font-mono text-[12px] font-bold text-[var(--text-muted)]">
@@ -465,7 +509,7 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                         setNotifOpen(false);
                         router.push(n.href);
                       }}
-                      className="flex w-full flex-col gap-0.5 rounded-[14px] px-3 py-2 text-left transition-colors hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                      className="flex w-full flex-col gap-0.5 rounded-[12px] px-3 py-2 text-left transition-colors hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
                     >
                       <span className="text-[13px] font-medium text-[var(--text)]">{n.text}</span>
                       <span className="font-mono text-[11px] text-[var(--text-muted)]">
@@ -475,6 +519,80 @@ function TopUtilityBar({ navItems }: { navItems: SidebarNavItem[] }) {
                   ))}
                 </div>
               )}
+            </div>
+          )}
+        </div>
+
+        {/* User Profile Pill */}
+        <div ref={whoWrapRef} className="relative">
+          <button
+            type="button"
+            aria-expanded={whoOpen}
+            aria-haspopup="menu"
+            onClick={() => setWhoOpen((prev) => !prev)}
+            className="inline-flex h-[46px] items-center gap-2.5 rounded-full border border-[var(--line2)] bg-[var(--card2)] py-1 pr-3.5 pl-1 text-[var(--text)] transition-colors hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-[14px] font-bold text-[#141414]"
+              style={{ background: "linear-gradient(140deg, #F4B7CC, #A6ACF2)" }}
+            >
+              {getInitials(studentName)}
+            </span>
+            <span className="hidden min-w-0 text-left sm:block">
+              <span className="block max-w-[110px] truncate text-[13px] font-bold leading-tight text-[var(--text)]">
+                {firstName}
+              </span>
+              <span className="block max-w-[110px] truncate text-[11.5px] leading-tight text-[var(--text-muted)]">
+                {shortUni}
+              </span>
+            </span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              className={`h-3.5 w-3.5 text-[var(--text-muted)] transition-transform ${whoOpen ? "rotate-180" : ""}`}
+            >
+              <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+
+          {whoOpen && (
+            <div
+              role="menu"
+              aria-label="Profile quick menu"
+              className="absolute right-0 top-[54px] z-40 w-52 rounded-[20px] border border-[var(--line2)] bg-[var(--surface)] p-1.5 shadow-2xl"
+            >
+              <Link
+                href="/account"
+                role="menuitem"
+                onClick={() => setWhoOpen(false)}
+                className="flex min-h-[42px] items-center gap-2.5 rounded-[12px] px-3 text-[13.5px] font-semibold text-[var(--text)] no-underline hover:bg-[var(--soft)]"
+              >
+                My Profile
+              </Link>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setWhoOpen(false);
+                  onEditProfile();
+                }}
+                className="flex min-h-[42px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[13.5px] font-semibold text-[var(--text)] hover:bg-[var(--soft)]"
+              >
+                Edit profile
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setWhoOpen(false);
+                  void signOutAction();
+                }}
+                className="flex min-h-[42px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[13.5px] font-semibold text-[var(--danger-text)] hover:bg-[var(--danger-bg)]"
+              >
+                Log out
+              </button>
             </div>
           )}
         </div>
@@ -499,9 +617,29 @@ function AppShellInner({
   const { reopenProfileSetup, vacancies } = useCareerState();
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [railProfileOpen, setRailProfileOpen] = useState(false);
   const [hideBottomBar, setHideBottomBar] = useState(false);
   const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuCloseRef = useRef<HTMLButtonElement>(null);
+  const railProfileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!railProfileOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (railProfileRef.current && !railProfileRef.current.contains(e.target as Node)) {
+        setRailProfileOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setRailProfileOpen(false);
+    };
+    window.addEventListener("mousedown", onOutside);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      window.removeEventListener("mousedown", onOutside);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [railProfileOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -584,43 +722,151 @@ function AppShellInner({
     return [...coreItems, ...extra];
   }, [pathname, activeSection, vacancies.length]);
 
+  const handleEditProfile = () => {
+    reopenProfileSetup();
+    if (pathname !== "/dashboard") {
+      router.push("/dashboard");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-[1440px] gap-4 px-4 py-4 pb-24 lg:px-6 lg:py-6 lg:pb-6">
-        <div className="hidden shrink-0 lg:block">
-          <div className="sticky top-6">
-            <Sidebar
-              items={navItems}
-              studentName={studentName}
-              studentId={studentId}
-              logoutHref="/login"
-              accountHref="/account"
-              theme={theme}
-              onToggleTheme={toggleTheme}
-              onLogout={() => {
-                void signOutAction();
-              }}
-              onEditProfile={() => {
-                reopenProfileSetup();
-                if (pathname !== "/dashboard") {
-                  router.push("/dashboard");
-                }
-              }}
-              className="min-h-[calc(100vh-48px)]"
-            />
+      <div className="mx-auto flex min-h-screen w-full gap-3 p-2 pb-24 lg:p-3 lg:pb-3">
+        {/* Desktop v17 Studio Slim Icon Rail */}
+        <aside
+          aria-label="Primary navigation"
+          className="sticky top-3 z-40 hidden h-[calc(100vh-24px)] w-[84px] shrink-0 flex-col items-center rounded-[26px] bg-[#131314] py-4 text-[#F2F2F4] lg:flex"
+        >
+          <div className="mb-5 flex w-full items-center justify-center">
+            <Logo variant="icon" size="md" href="/dashboard" />
           </div>
-        </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
+          <nav className="flex flex-1 flex-col items-center gap-1.5">
+            {navItems.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-label={item.label}
+                aria-current={item.active ? "page" : undefined}
+                className={`group relative grid h-[48px] w-[48px] place-items-center rounded-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                  item.active
+                    ? "bg-[#2B2C30] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                    : "text-[#8E8F98] hover:bg-[#1F2023] hover:text-white"
+                }`}
+              >
+                {item.icon}
+                {item.id === "play" && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#F2894E]"
+                  />
+                )}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none invisible absolute left-[62px] top-1/2 z-50 -translate-y-1/2 -translate-x-1 whitespace-nowrap rounded-[10px] bg-[#131314] px-3 py-1.5 text-[12.5px] font-medium text-white opacity-0 shadow-xl transition-all group-hover:visible group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:visible group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                >
+                  {item.label}
+                </span>
+              </Link>
+            ))}
+          </nav>
+
+          {/* Bottom Profile Icon + My Profile / Log out Popover */}
+          <div ref={railProfileRef} className="relative mt-auto pt-2">
+            <button
+              type="button"
+              aria-label="My Profile and account menu"
+              aria-expanded={railProfileOpen}
+              onClick={() => setRailProfileOpen((prev) => !prev)}
+              className={`group relative grid h-[48px] w-[48px] place-items-center rounded-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+                railProfileOpen || pathname.startsWith("/account")
+                  ? "bg-[#2B2C30] text-white"
+                  : "text-[#8E8F98] hover:bg-[#1F2023] hover:text-white"
+              }`}
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-5 w-5">
+                <circle cx="10" cy="6.8" r="3.1" stroke="currentColor" strokeWidth="1.6" />
+                <path
+                  d="M4.2 16.2c.9-2.8 3.1-4.2 5.8-4.2s4.9 1.4 5.8 4.2"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+              {!railProfileOpen && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none invisible absolute left-[62px] top-1/2 z-50 -translate-y-1/2 -translate-x-1 whitespace-nowrap rounded-[10px] bg-[#131314] px-3 py-1.5 text-[12.5px] font-medium text-white opacity-0 shadow-xl transition-all group-hover:visible group-hover:translate-x-0 group-hover:opacity-100"
+                >
+                  My Profile
+                </span>
+              )}
+            </button>
+
+            {railProfileOpen && (
+              <div
+                role="region"
+                aria-label="Account actions"
+                className="absolute bottom-0 left-[62px] z-50 min-w-[205px] rounded-[20px] border border-[rgba(255,255,255,0.12)] bg-[#1A1B1E] p-2 text-[#F2F2F4] shadow-2xl"
+              >
+                <div className="mb-1.5 border-b border-[rgba(255,255,255,0.08)] px-3 py-1.5">
+                  <p className="truncate text-[13px] font-bold text-white">{studentName}</p>
+                  <p className="truncate font-mono text-[11px] text-[#9C9DA6]">{studentId}</p>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Link
+                    href="/account"
+                    onClick={() => setRailProfileOpen(false)}
+                    className="flex min-h-[40px] items-center gap-2.5 rounded-[12px] px-3 text-[13.5px] font-semibold text-[#F2F2F4] no-underline hover:bg-[#2B2C30]"
+                  >
+                    My Profile
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRailProfileOpen(false);
+                      handleEditProfile();
+                    }}
+                    className="flex min-h-[40px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[13.5px] font-semibold text-[#F2F2F4] hover:bg-[#2B2C30]"
+                  >
+                    Edit profile
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toggleTheme();
+                    }}
+                    className="flex min-h-[40px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[13.5px] font-semibold text-[#F2F2F4] hover:bg-[#2B2C30]"
+                  >
+                    {theme === "dark" ? "Light theme" : "Dark theme"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRailProfileOpen(false);
+                      void signOutAction();
+                    }}
+                    className="flex min-h-[40px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[13.5px] font-semibold text-[#FF8A80] hover:bg-[#3A1A17]"
+                  >
+                    Log out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* Main Dotted Workspace Canvas */}
+        <div className="ud-workspace-canvas flex min-w-0 flex-1 flex-col gap-5 rounded-[30px] px-4 py-4 sm:px-8 sm:py-6">
           {/* Mobile top header */}
-          <header className="flex min-h-[56px] items-center justify-between gap-3 rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 py-2.5 lg:hidden">
+          <header className="flex min-h-[52px] items-center justify-between gap-3 lg:hidden">
             <Logo variant="lockup" size="sm" href="/dashboard" />
             <div className="flex items-center gap-2">
               <Link
                 href="/account"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--card2)] px-3.5 py-2 text-[13.5px] font-bold text-[var(--text)] no-underline transition-colors hover:bg-[var(--soft)]"
               >
-                Account
+                Profile
               </Link>
               <button
                 ref={mobileMenuTriggerRef}
@@ -628,15 +874,20 @@ function AppShellInner({
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-sheet"
                 onClick={() => setMobileMenuOpen(true)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px] font-bold text-[var(--text)] transition-colors duration-150 hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--card2)] px-3.5 py-2 text-[13.5px] font-bold text-[var(--text)] transition-colors hover:bg-[var(--soft)]"
               >
                 Menu
               </button>
             </div>
           </header>
 
-          {/* Global search, Create new, Chess shortcut & Notifications */}
-          <TopUtilityBar navItems={navItems} />
+          {/* Seamless v17 Top Utility Bar */}
+          <TopUtilityBar
+            navItems={navItems}
+            studentName={studentName}
+            studentId={studentId}
+            onEditProfile={handleEditProfile}
+          />
 
           {mobileMenuOpen && (
             <div
