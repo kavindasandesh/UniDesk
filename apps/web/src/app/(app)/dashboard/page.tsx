@@ -89,6 +89,7 @@ export default function DashboardPage() {
     summaryCounts,
     savedIds,
     studentName,
+    userRole,
     profileSetup,
     saveProfileSetup,
   } = useCareerState();
@@ -413,8 +414,8 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* First-time Profile Setup */}
-      {!profileSetup.completed && (
+      {/* First-time Profile Setup (students only) */}
+      {userRole === "student" && !profileSetup.completed && (
         <section aria-labelledby="profile-setup-heading">
           <Card className="flex flex-col gap-5 p-6">
             <div className="flex flex-col gap-1">

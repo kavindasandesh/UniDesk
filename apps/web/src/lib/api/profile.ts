@@ -43,6 +43,7 @@ export async function getMyProfileSetup(): Promise<PersistedProfileSetup> {
 
   const [row] = await db
     .select({
+      role: users.role,
       profileRole: users.profileRole,
       university: users.university,
       country: users.country,
@@ -59,9 +60,11 @@ export async function getMyProfileSetup(): Promise<PersistedProfileSetup> {
   }
 
   const role =
-    row.profileRole === "A lecturer" || row.profileRole === "A mentor or alumni"
-      ? row.profileRole
-      : "A student";
+    row.profileRole === "A lecturer" || row.role === "lecturer"
+      ? "A lecturer"
+      : row.profileRole === "A mentor or alumni" || row.role === "mentor"
+        ? "A mentor or alumni"
+        : "A student";
 
   return {
     role,
@@ -69,7 +72,7 @@ export async function getMyProfileSetup(): Promise<PersistedProfileSetup> {
     country: row.country ?? "Sri Lanka",
     faculty: row.faculty ?? "",
     academicYear: row.academicYear ?? "",
-    completed: row.profileCompleted,
+    completed: row.role !== "student" ? true : row.profileCompleted,
   };
 }
 

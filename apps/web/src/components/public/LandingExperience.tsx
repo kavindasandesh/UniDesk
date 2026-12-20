@@ -519,7 +519,7 @@ export function LandingExperience({
         </div>
       </header>
 
-      {/* Hero Photo Carousel */}
+      {/* Hero Photo Carousel (UniDesk-standalone landing v2 .lh2) */}
       <section
         aria-roledescription="carousel"
         aria-label="UniDesk highlights"
@@ -531,58 +531,66 @@ export function LandingExperience({
           if (e.key === "ArrowLeft")
             setSlide((s) => (s - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
         }}
-        className={`relative mx-auto mt-3 max-w-[1200px] overflow-hidden rounded-[28px] border-[1.5px] border-[var(--edge)] bg-[#101014] text-white sm:mt-5 ${
+        className={`relative mx-2 mt-2 overflow-hidden rounded-[34px] bg-[#111113] text-white sm:mx-4 ${
           paused ? "hero-paused" : ""
         }`}
       >
-        <div className="relative min-h-[480px] sm:min-h-[540px]">
+        <div className="relative min-h-[540px] sm:min-h-[620px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={currentSlide.img}
             src={currentSlide.img}
             alt=""
             style={{ objectPosition: currentSlide.pos }}
-            className="absolute inset-0 h-full w-full object-cover opacity-55 transition-opacity duration-300"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#0F1014]/92 via-[#0F1014]/68 to-[#0F1014]/25"
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(8,8,12,0.86) 0%, rgba(8,8,12,0.56) 48%, rgba(8,8,12,0.10) 84%), linear-gradient(0deg, rgba(8,8,12,0.80) 0%, rgba(8,8,12,0) 48%)",
+            }}
           />
 
-          <div className="relative z-10 flex min-h-[480px] flex-col justify-between p-6 sm:min-h-[540px] sm:p-12">
+          <div className="relative z-10 flex min-h-[540px] flex-col justify-between p-6 sm:min-h-[620px] sm:p-14">
             <div className="flex flex-wrap items-start justify-between gap-6">
-              <div key={slide} className="hero-slide-enter max-w-[640px]">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[13px] font-bold text-white backdrop-blur-md">
+              <div key={slide} className="hero-slide-enter max-w-[700px]">
+                <span className="inline-flex h-[34px] items-center gap-2 rounded-full border border-white/22 bg-white/16 px-3.5 text-[13px] font-semibold text-white backdrop-blur-md">
                   {currentSlide.tag}
                 </span>
                 {slide === 0 ? (
-                  <h1 className="mt-4 text-[36px] font-extrabold leading-[1.06] tracking-tight sm:text-[56px]">
+                  <h1 className="mt-4 text-[38px] font-normal leading-[1.03] tracking-[-0.045em] text-white sm:text-[68px]">
                     {currentSlide.hPre}
-                    <span className="text-[var(--accent)]">{currentSlide.hHighlight}</span>
+                    <strong className="font-extrabold text-white">
+                      {currentSlide.hHighlight}
+                    </strong>
                     {currentSlide.hPost}
                   </h1>
                 ) : (
-                  <h2 className="mt-4 text-[34px] font-extrabold leading-[1.08] tracking-tight sm:text-[52px]">
+                  <h2 className="mt-4 text-[36px] font-normal leading-[1.04] tracking-[-0.045em] text-white sm:text-[62px]">
                     {currentSlide.hPre}
-                    <span className="text-[var(--accent)]">{currentSlide.hHighlight}</span>
+                    <strong className="font-extrabold text-white">
+                      {currentSlide.hHighlight}
+                    </strong>
                     {currentSlide.hPost}
                   </h2>
                 )}
-                <p className="mt-4 max-w-[44ch] text-[16px] leading-relaxed text-white/85 sm:text-[18px]">
+                <p className="mt-4 max-w-[540px] text-[15.5px] leading-relaxed text-[#E1E2E8] sm:text-[18px]">
                   {currentSlide.p}
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href={currentSlide.ctaHref}
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#101010] bg-[var(--accent-fill,var(--accent))] px-6 text-[15.5px] font-extrabold text-[var(--on-accent-fill,var(--on-accent))] no-underline hover:bg-[var(--accent-hover)]"
+                    className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[#111113] no-underline transition-transform hover:-translate-y-0.5"
                   >
-                    {currentSlide.ctaLabel} →
+                    {currentSlide.ctaLabel} &gt;
                   </Link>
                   {currentSlide.secondaryLabel && currentSlide.secondaryHref && (
                     <Link
                       href={currentSlide.secondaryHref}
-                      className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/35 bg-white/12 px-5 text-[15px] font-bold text-white no-underline backdrop-blur-md hover:bg-white/20"
+                      className="inline-flex h-[52px] items-center justify-center rounded-full border border-white/30 bg-white/14 px-6 text-[15px] font-semibold text-white no-underline backdrop-blur-md transition-transform hover:-translate-y-0.5 hover:bg-white/22"
                     >
                       {currentSlide.secondaryLabel}
                     </Link>
@@ -590,22 +598,22 @@ export function LandingExperience({
                 </div>
               </div>
 
-              {/* Floating university count card */}
+              {/* Floating university count card (.lh-card) */}
               <div
                 aria-hidden="true"
-                className="hidden rounded-[22px] border border-white/20 bg-[#171920]/85 p-5 text-white backdrop-blur-md lg:block"
+                className="hidden w-[236px] rounded-[24px] border border-white/22 bg-white/14 p-5 text-white backdrop-blur-lg lg:block"
               >
-                <b className="block text-[32px] font-extrabold leading-none">
+                <b className="block text-[42px] font-semibold leading-none tracking-[-0.04em]">
                   {SL_INSTITUTIONS.length}+
                 </b>
-                <span className="mt-1 block text-[13px] text-white/75">
+                <span className="mt-1.5 block text-[13px] text-[#E8E9EE]">
                   universities, campuses &amp; institutes
                 </span>
                 <div className="mt-3 flex -space-x-2">
                   {["UoM", "USJ", "UoC", "UoP", "SLIIT", "NSBM"].map((abbr, idx) => (
                     <span
                       key={abbr}
-                      className={`inline-grid h-9 w-9 place-items-center rounded-full border-2 border-[#171920] text-[10px] font-extrabold ${
+                      className={`inline-grid h-10 w-10 place-items-center rounded-full text-[10.5px] font-extrabold shadow-[0_0_0_2px_rgba(20,20,24,0.55)] ${
                         UNI_TILE_COLORS[idx % UNI_TILE_COLORS.length]
                       }`}
                     >

@@ -63,7 +63,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           id: result.user.id,
           name: result.user.fullName,
           email: result.user.email,
-          universityId: result.user.universityId,
+          universityId: result.user.universityId ?? "",
           role: result.user.role,
           tokenVersion: result.user.tokenVersion,
         };

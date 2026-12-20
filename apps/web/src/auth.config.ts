@@ -3,7 +3,7 @@ import type { NextAuthConfig } from "next-auth";
 declare module "next-auth" {
   interface User {
     universityId?: string;
-    role?: "student" | "admin" | "super_admin";
+    role?: "student" | "lecturer" | "mentor" | "admin" | "super_admin";
     tokenVersion?: number;
   }
 
@@ -13,7 +13,7 @@ declare module "next-auth" {
       name?: string | null;
       email?: string | null;
       universityId?: string;
-      role?: "student" | "admin" | "super_admin";
+      role?: "student" | "lecturer" | "mentor" | "admin" | "super_admin";
     };
   }
 }
@@ -61,6 +61,8 @@ export const authConfig = {
         session.user.role =
           token.role === "admin" ||
           token.role === "super_admin" ||
+          token.role === "lecturer" ||
+          token.role === "mentor" ||
           token.role === "student"
             ? token.role
             : "student";

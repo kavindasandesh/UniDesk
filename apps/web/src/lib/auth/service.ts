@@ -26,13 +26,20 @@ export const UNVERIFIED_LOGIN_ERROR =
 export const TAKEN_UNIVERSITY_ID_ERROR =
   "This university ID is already registered. If it is yours, log in or reset your password.";
 
+export type AppUserRole =
+  | "student"
+  | "lecturer"
+  | "mentor"
+  | "admin"
+  | "super_admin";
+
 export interface DbUserRecord {
   id: string;
-  universityId: string;
+  universityId: string | null;
   email: string;
   fullName: string;
   passwordHash: string;
-  role: "student" | "admin" | "super_admin";
+  role: AppUserRole;
   emailVerifiedAt: Date | null;
   failedLogins: number;
   lockedUntil: Date | null;
@@ -51,9 +58,9 @@ export interface DbAuthTokenRecord {
 export interface PublicAuthUser {
   id: string;
   fullName: string;
-  universityId: string;
+  universityId: string | null;
   email: string;
-  role: "student" | "admin" | "super_admin";
+  role: AppUserRole;
   tokenVersion?: number;
 }
 
@@ -63,9 +70,10 @@ export interface AuthRepository {
   findUserByIdentifier(identifier: string): Promise<DbUserRecord | null>;
   createUser(input: {
     fullName: string;
-    universityId: string;
+    universityId: string | null;
     email: string;
     passwordHash: string;
+    role: "student" | "lecturer" | "mentor";
   }): Promise<DbUserRecord>;
   updateLoginFailure(
     userId: string,
@@ -100,6 +108,7 @@ export type AuthFieldErrors<TFields extends string> = Partial<
 >;
 
 export type SignUpField =
+  | "role"
   | "fullName"
   | "universityId"
   | "email"
@@ -151,9 +160,11 @@ export async function signUpWithService(
     };
   }
 
-  const { fullName, universityId, email, password } = parsed.data;
+  const { role, fullName, universityId, email, password } = parsed.data;
 
-  const existingId = await deps.repo.findUserByUniversityId(universityId);
+  const existingId = universityId
+    ? await deps.repo.findUserByUniversityId(universityId)
+    : null;
   const existingEmail = await deps.repo.findUserByEmail(email);
   if (existingId || existingEmail) {
     return {
@@ -163,7 +174,7 @@ export async function signUpWithService(
         fullName,
         universityId,
         email,
-        role: "student",
+        role,
       },
     };
   }
@@ -174,6 +185,7 @@ export async function signUpWithService(
     universityId,
     email,
     passwordHash,
+    role,
   });
 
   const now = (deps.now ?? (() => new Date()))();

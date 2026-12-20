@@ -17,6 +17,8 @@ import {
 
 export const userRole = pgEnum("user_role", [
   "student",
+  "lecturer",
+  "mentor",
   "admin",
   "super_admin",
 ]);
@@ -25,7 +27,7 @@ export const adminRole = pgEnum("admin_role", ["admin", "super_admin"]);
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
-  universityId: text("university_id").notNull().unique(), // stored normalised (trimmed, uppercase, no spaces/hyphens)
+  universityId: text("university_id").unique(), // stored normalised (trimmed, uppercase, no spaces/hyphens); null for lecturers/mentors
   email: text("email").notNull().unique(), // stored lowercase
   fullName: text("full_name").notNull(),
   passwordHash: text("password_hash").notNull(),

@@ -155,6 +155,55 @@ describe("password, email, and fullName validation", () => {
   });
 });
 
+describe("role-based signUpSchema (student vs lecturer/mentor)", () => {
+  it("requires a valid universityId for student role and normalises it", () => {
+    const missingId = signUpSchema.safeParse({
+      role: "student",
+      fullName: "Kavinda Perera",
+      universityId: "",
+      email: "kavinda@uom.lk",
+      password: "Password1",
+      confirmPassword: "Password1",
+      acceptTerms: true,
+    });
+    expect(missingId.success).toBe(false);
+
+    const validStudent = signUpSchema.safeParse({
+      role: "student",
+      fullName: "Kavinda Perera",
+      universityId: "en-121 385",
+      email: "kavinda@uom.lk",
+      password: "Password1",
+      confirmPassword: "Password1",
+      acceptTerms: true,
+    });
+    expect(validStudent.success).toBe(true);
+    if (validStudent.success) {
+      expect(validStudent.data.role).toBe("student");
+      expect(validStudent.data.universityId).toBe("EN121385");
+    }
+  });
+
+  it("allows lecturer and mentor sign-ups with email only and sets universityId to null", () => {
+    for (const role of ["lecturer", "mentor"] as const) {
+      const res = signUpSchema.safeParse({
+        role,
+        fullName: "Dr. Nimal Silva",
+        universityId: "",
+        email: `${role}@uom.lk`,
+        password: "Password1",
+        confirmPassword: "Password1",
+        acceptTerms: true,
+      });
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.data.role).toBe(role);
+        expect(res.data.universityId).toBeNull();
+      }
+    }
+  });
+});
+
 describe("clean removal of old university config and pattern", () => {
   it("has deleted src/config/university.ts and removed the old fixed regex", () => {
     expect(
