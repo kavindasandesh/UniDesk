@@ -527,11 +527,11 @@ function TopUtilityBar({
         <div ref={whoWrapRef} className="relative">
           <button
             type="button"
-            aria-label={`${studentName} account menu`}
             aria-expanded={whoOpen}
             onClick={() => setWhoOpen((prev) => !prev)}
             className="inline-flex h-[46px] items-center gap-2.5 rounded-full border border-[var(--line2)] bg-[var(--card2)] py-1 pr-3.5 pl-1 text-[var(--text)] transition-colors hover:bg-[var(--soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
           >
+            <span className="sr-only">{studentName} </span>
             <span
               aria-hidden="true"
               className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-[14px] font-bold text-[#141414]"
