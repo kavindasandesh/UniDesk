@@ -613,12 +613,12 @@ function AppShellInner({
 
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           {/* Mobile top header */}
-          <header className="flex min-h-[56px] items-center justify-between gap-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 lg:hidden">
+          <header className="flex min-h-[56px] items-center justify-between gap-3 rounded-[20px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] px-4 py-2.5 lg:hidden">
             <Logo variant="lockup" size="sm" href="/dashboard" />
             <div className="flex items-center gap-2">
               <Link
                 href="/account"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[14px] font-medium text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px] font-bold text-[var(--text)] no-underline transition-colors duration-150 hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
               >
                 Account
               </Link>
@@ -628,7 +628,7 @@ function AppShellInner({
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-sheet"
                 onClick={() => setMobileMenuOpen(true)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px] font-medium text-[var(--text)] transition-colors duration-150 hover:bg-[#262A34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2 text-[14px] font-bold text-[var(--text)] transition-colors duration-150 hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
               >
                 Menu
               </button>

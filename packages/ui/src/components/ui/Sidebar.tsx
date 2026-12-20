@@ -150,8 +150,8 @@ export function Sidebar({
     <aside
       aria-label={ariaLabel}
       data-collapsed={isCollapsed ? "true" : "false"}
-      className={`flex flex-col justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 transition-[width] duration-200 ${
-        isCollapsed ? "w-[76px]" : "w-[248px]"
+      className={`flex flex-col justify-between rounded-[24px] border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-3.5 transition-[width] duration-200 ${
+        isCollapsed ? "w-[76px]" : "w-[252px]"
       } ${className}`}
     >
       <div className="flex flex-col gap-4">
@@ -202,28 +202,21 @@ export function Sidebar({
                   : undefined
               }
               title={isCollapsed ? item.label : undefined}
-              className={`relative flex min-h-[44px] min-w-[44px] items-center rounded-[8px] px-3 py-2.5 text-[14px] font-medium no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+              className={`relative flex min-h-[44px] min-w-[44px] items-center rounded-full border-[1.5px] px-3.5 py-2 text-[14.5px] font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
                 isCollapsed ? "justify-center" : "gap-3"
               } ${
                 item.active
-                  ? "bg-[var(--surface-2)] text-[var(--text)]"
-                  : "text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                  ? "border-[var(--edge)] bg-[var(--accent)] text-[var(--on-accent)]"
+                  : "border-transparent text-[var(--text-muted)] hover:border-[var(--border)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
               }`}
             >
-              {item.active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-[var(--accent)] shadow-[0_0_10px_rgba(184,240,30,0.65)]"
-                />
-              )}
-
               <span className="shrink-0">{item.icon}</span>
 
               {!isCollapsed && (
                 <>
                   <span className="truncate">{item.label}</span>
                   {item.badge !== undefined && (
-                    <span className="ml-auto inline-flex items-center rounded-[999px] border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--text)]">
+                    <span className="ml-auto inline-flex items-center rounded-full border border-[var(--edge)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[12px] font-bold text-[var(--text)]">
                       {item.badge}
                     </span>
                   )}

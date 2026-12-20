@@ -305,6 +305,9 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.1188.0
         version: 3.1188.0
+      '@fontsource/mulish':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@hookform/resolvers':
         specifier: ^7.0.12
         version: 7.0.12(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
@@ -1284,6 +1287,9 @@ packages:
 
   '@fontsource/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
+
+  '@fontsource/mulish@5.3.1':
+    resolution: {integrity: sha512-W8ZrGEzA0bb7WtdX4yG0lP5cWj+6dpmqLwEB0ScQfWrSP8Dbc8tHak0fGWIgNnTnBrMcRckIelhszUKJPvv0gQ==}
 
   '@fontsource/nunito@5.3.1':
     resolution: {integrity: sha512-3/rJbalkzyF1Hj6lXnS15AJc+B8fLWLmSGtseDLYFKaNyamJXz6fMNUMbvpnkAQShRaLiS+su5t7oap4UpvlIA==}
@@ -6179,6 +6185,8 @@ snapshots:
   '@fontsource/inter@5.3.1': {}
 
   '@fontsource/jetbrains-mono@5.3.1': {}
+
+  '@fontsource/mulish@5.3.1': {}
 
   '@fontsource/nunito@5.3.1': {}
 
