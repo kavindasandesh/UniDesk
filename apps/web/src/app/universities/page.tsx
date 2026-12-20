@@ -44,7 +44,7 @@ export default function UniversitiesPage() {
             </Link>
             <Link
               href="/signup"
-              className="inline-flex min-h-[44px] items-center rounded-[8px] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] no-underline"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--accent-fill)] px-4 text-[14px] font-semibold text-[var(--on-accent-fill)] no-underline"
             >
               Create account
             </Link>
