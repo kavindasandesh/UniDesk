@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import {
   calculateGpa,
   calculateRequiredAverage,
@@ -165,15 +166,15 @@ export default function GpaPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-            GPA Calculator
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Uses the Sri Lankan 4.0 UGC scale by default, with 4.2 and international scales.
-          </p>
-        </div>
+      <PageHeroBanner
+        image="/images/graduation.jpg"
+        kicker="UGC 4.0 · 4.2 · international scales"
+        titlePrefix="GPA"
+        titleBold="Tracker"
+        subtitle="Uses the Sri Lankan 4.0 UGC scale by default, with 4.2 and international scales."
+      />
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-end">
 
         <label className="flex flex-col gap-1.5 sm:min-w-[300px]">
           <span className="text-[13px] font-medium text-[var(--text-muted)]">

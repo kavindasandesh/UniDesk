@@ -7,6 +7,7 @@ import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
 import { FormError } from "@unidesk/ui/FormError";
 import { CameraScanner } from "@/components/app/CameraScanner";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 
 type StudioTool =
   | "scan"
@@ -323,14 +324,13 @@ export default function StudioPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-          Document Studio
-        </h1>
-        <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-          Merge, split, rotate, watermark, and convert images to PDF directly in your browser. Files never leave your device.
-        </p>
-      </div>
+      <PageHeroBanner
+        image="/images/campus-collage.jpg"
+        kicker="Scan · merge · split · compress · private in your browser"
+        titlePrefix="Document"
+        titleBold="Studio"
+        subtitle="Merge, split, rotate, watermark, and convert images to PDF directly in your browser. Files never leave your device."
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {TOOLS.map((t) => (

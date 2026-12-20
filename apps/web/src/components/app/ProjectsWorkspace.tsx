@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import { FormError } from "@unidesk/ui/FormError";
 import {
   addMilestoneAction,
@@ -442,24 +443,31 @@ export function ProjectsWorkspace({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-            Projects
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Plan group and final-year projects together: tasks, budget, timeline and a mentor, in one place.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="secondary" onClick={() => setJoinModalOpen(true)}>
-            Join with code
-          </Button>
-          <Button type="button" onClick={openCreateProjectModal}>
-            + New project
-          </Button>
-        </div>
-      </div>
+      <PageHeroBanner
+        image="/images/library.jpg"
+        kicker="Team workspace · Kanban · budgets · mentors"
+        titlePrefix="Project"
+        titleBold="Manager"
+        subtitle="Plan group and final-year projects together: tasks, budget, timeline and a mentor, in one place."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setJoinModalOpen(true)}
+              className="inline-flex h-[46px] items-center rounded-full border border-white/30 bg-white/15 px-5 text-[13.5px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25"
+            >
+              Join with code
+            </button>
+            <button
+              type="button"
+              onClick={openCreateProjectModal}
+              className="inline-flex h-[46px] items-center rounded-full bg-[var(--accent-fill)] px-5 text-[13.5px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95"
+            >
+              + New project
+            </button>
+          </>
+        }
+      />
 
       <FormError message={error} />
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import { FormError } from "@unidesk/ui/FormError";
 import { bookEventTicketAction, createEventAction } from "@/lib/events/actions";
 import { SL_DISTRICTS } from "@/lib/lanka/institutions";
@@ -143,19 +144,22 @@ export function EventsWorkspace({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-            Campus Events &amp; Tickets
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Discover workshops, hackathons, and university events across Sri Lanka.
-          </p>
-        </div>
-        <Button type="button" onClick={() => setShowCreate((v) => !v)}>
-          {showCreate ? "Close Form" : "+ Host Event"}
-        </Button>
-      </div>
+      <PageHeroBanner
+        image="/images/lecture-qa.jpg"
+        kicker="Workshops · hackathons · talks · campus tickets"
+        titlePrefix="Uni"
+        titleBold="Events"
+        subtitle="Discover workshops, hackathons, and university events across Sri Lanka."
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowCreate((v) => !v)}
+            className="inline-flex h-[46px] items-center rounded-full bg-[var(--accent-fill)] px-5 text-[13.5px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95"
+          >
+            {showCreate ? "Close Form" : "+ Host Event"}
+          </button>
+        }
+      />
 
       <div role="tablist" aria-label="Events sections" className="flex flex-wrap gap-2">
         <button
@@ -163,10 +167,10 @@ export function EventsWorkspace({
           role="tab"
           aria-selected={activeTab === "browse"}
           onClick={() => setActiveTab("browse")}
-          className={`min-h-[44px] rounded-[8px] border px-4 text-[14px] font-medium ${
+          className={`h-[44px] cursor-pointer rounded-full px-5 text-[13.5px] font-semibold transition-colors ${
             activeTab === "browse"
-              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+              ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+              : "bg-[var(--soft)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
           }`}
         >
           Browse Events ({initialEvents.length})

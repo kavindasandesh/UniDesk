@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@unidesk/ui/Button";
 import { Card } from "@unidesk/ui/Card";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 import { FormError } from "@unidesk/ui/FormError";
 import {
   addNewsCommentAction,
@@ -147,19 +148,22 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-[var(--text)]">
-            Campus News &amp; Community
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Share campus updates, study notes, and club announcements.
-          </p>
-        </div>
-        <Button type="button" onClick={() => setShowCreate((v) => !v)}>
-          {showCreate ? "Close" : "+ New Post"}
-        </Button>
-      </div>
+      <PageHeroBanner
+        image="/images/alumni-talk.jpg"
+        kicker="University announcements · community · educational guides"
+        titlePrefix="Uni"
+        titleBold="News"
+        subtitle="Share campus updates, study notes, and club announcements."
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowCreate((v) => !v)}
+            className="inline-flex h-[46px] items-center rounded-full bg-[var(--accent-fill)] px-5 text-[13.5px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95"
+          >
+            {showCreate ? "Close" : "+ New Post"}
+          </button>
+        }
+      />
 
       <FormError message={error} />
 
@@ -169,10 +173,10 @@ export function NewsWorkspace({ initialPosts }: { initialPosts: NewsPostItem[] }
           role="tab"
           aria-selected={activeSection === "all"}
           onClick={() => setActiveSection("all")}
-          className={`min-h-[44px] rounded-[8px] border px-3 text-[13px] font-medium ${
+          className={`h-[42px] cursor-pointer rounded-full px-4 text-[13px] font-semibold transition-colors ${
             activeSection === "all"
-              ? "border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+              ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+              : "bg-[var(--soft)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
           }`}
         >
           All ({initialPosts.length})

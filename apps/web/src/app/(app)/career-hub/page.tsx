@@ -23,6 +23,7 @@ import {
   CareerCompaniesTab,
   CareerPrepGuidesTab,
 } from "@/components/app/CareerPrepAndCompanies";
+import { PageHeroBanner } from "@/components/app/PageHeroBanner";
 
 type SortOption = "deadline-asc" | "deadline-desc" | "newest";
 type HubTab = "vacancies" | "applications" | "companies" | "guides";
@@ -142,77 +143,54 @@ export default function CareerHubPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-[var(--text)] sm:text-[32px]">
-            Career Hub
-          </h1>
-          <p className="prose-measure text-[16px] text-[var(--text-muted)]">
-            Browse verified internships, industrial training placements, and
-            graduate roles across Sri Lanka.
-          </p>
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Career Hub sections"
-          className="inline-flex flex-wrap gap-1 rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface)] p-1.5"
-        >
+    <div className="flex flex-col gap-5">
+      <PageHeroBanner
+        image="/images/career-booth.jpg"
+        kicker="Internships · industrial training · graduate roles"
+        titlePrefix="Career"
+        titleBold="Hub"
+        subtitle="Roles from Sri Lankan companies, a tracker for every application, and interview preparation."
+        actions={
           <button
             type="button"
-            role="tab"
-            aria-selected={tab === "vacancies"}
-            onClick={() => setTab("vacancies")}
-            className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-              tab === "vacancies"
-                ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text)]"
-            }`}
-          >
-            Opportunities ({vacancies.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "applications"}
             onClick={() => setTab("applications")}
-            className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-              tab === "applications"
-                ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text)]"
-            }`}
+            className="inline-flex h-[46px] items-center gap-2 rounded-full bg-[var(--accent-fill)] px-5 text-[13.5px] font-bold text-[var(--on-accent-fill)] transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            My Applications ({applications.length})
+            <span aria-hidden="true">+</span>
+            <span>Track an application</span>
           </button>
+        }
+      />
+
+      <div
+        role="tablist"
+        aria-label="Career Hub sections"
+        className="flex flex-wrap items-center gap-2"
+      >
+        {(
+          [
+            ["vacancies", `Opportunities (${vacancies.length})`],
+            ["applications", `My applications (${applications.length})`],
+            ["companies", "Companies"],
+            ["guides", "Prep guides"],
+          ] as const
+        ).map(([key, label]) => (
           <button
+            key={key}
             type="button"
             role="tab"
-            aria-selected={tab === "companies"}
-            onClick={() => setTab("companies")}
-            className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-              tab === "companies"
-                ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text)]"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={`inline-flex h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[13.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
+              tab === key
+                ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+                : "bg-[var(--soft)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
             }`}
           >
-            Companies
+            {label}
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "guides"}
-            onClick={() => setTab("guides")}
-            className={`min-h-[44px] rounded-full px-4 py-2 text-[14px] font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)] ${
-              tab === "guides"
-                ? "border border-[var(--edge)] bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text)]"
-            }`}
-          >
-            Prep Guides
-          </button>
-        </div>
-      </section>
+        ))}
+      </div>
 
       {tab === "companies" ? (
         <CareerCompaniesTab
@@ -226,136 +204,140 @@ export default function CareerHubPage() {
         <CareerPrepGuidesTab />
       ) : tab === "vacancies" ? (
         <>
-          <Card className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="career-search"
-                  className="text-[14px] font-medium text-[var(--text)]"
-                >
-                  Search vacancies
-                </label>
-                <input
-                  id="career-search"
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Role, company, or location"
-                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
-                />
+          {/* Inline v17 Filter Bar */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative min-w-[240px] max-w-[420px] flex-1">
+              <div className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[var(--text-muted)]">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                  <circle cx="9" cy="9" r="5.8" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="m16.5 16.5-3-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
               </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="career-type-filter"
-                  className="text-[14px] font-medium text-[var(--text)]"
-                >
-                  Type
-                </label>
-                <select
-                  id="career-type-filter"
-                  value={selectedType}
-                  onChange={(event) => setSelectedType(event.target.value)}
-                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
-                >
-                  <option value="all">All types</option>
-                  {VACANCY_TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="career-field-filter"
-                  className="text-[14px] font-medium text-[var(--text)]"
-                >
-                  Field
-                </label>
-                <select
-                  id="career-field-filter"
-                  value={selectedField}
-                  onChange={(event) => setSelectedField(event.target.value)}
-                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
-                >
-                  <option value="all">All fields</option>
-                  {availableFields.map((field) => (
-                    <option key={field} value={field}>
-                      {field}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="career-sort"
-                  className="text-[14px] font-medium text-[var(--text)]"
-                >
-                  Sort by
-                </label>
-                <select
-                  id="career-sort"
-                  value={sortBy}
-                  onChange={(event) =>
-                    setSortBy(event.target.value as SortOption)
-                  }
-                  className="min-h-[44px] w-full rounded-[14px] border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-3.5 py-2.5 text-[16px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
-                >
-                  <option value="deadline-asc">Closing date (soonest)</option>
-                  <option value="deadline-desc">Closing date (latest)</option>
-                  <option value="newest">Newest posted</option>
-                </select>
-              </div>
+              <input
+                id="career-search"
+                type="search"
+                aria-label="Search vacancies"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search roles, companies or places"
+                className="h-[46px] w-full rounded-full border border-[var(--line2)] bg-[var(--card2)] pr-4 pl-11 text-[14px] text-[var(--text)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+              />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
-              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[14px] text-[var(--text)]">
-                <input
-                  type="checkbox"
-                  checked={hideClosed}
-                  onChange={(event) => setHideClosed(event.target.checked)}
-                  className="h-5 w-5 accent-[var(--accent)]"
-                />
-                <span>Hide closed vacancies</span>
-              </label>
+            <select
+              id="career-field-filter"
+              aria-label="Filter by field"
+              value={selectedField}
+              onChange={(event) => setSelectedField(event.target.value)}
+              className="h-[46px] rounded-full border border-[var(--line2)] bg-[var(--card2)] px-4 text-[13.5px] font-medium text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+            >
+              <option value="all">All fields</option>
+              {availableFields.map((field) => (
+                <option key={field} value={field}>
+                  {field}
+                </option>
+              ))}
+            </select>
 
-              <p className="font-mono text-[14px] text-[var(--text-muted)]">
-                {filteredVacancies.length}{" "}
-                {filteredVacancies.length === 1 ? "vacancy" : "vacancies"}
-              </p>
-            </div>
-          </Card>
+            <select
+              id="career-sort"
+              aria-label="Sort vacancies"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as SortOption)}
+              className="h-[46px] rounded-full border border-[var(--line2)] bg-[var(--card2)] px-4 text-[13.5px] font-medium text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
+            >
+              <option value="deadline-asc">Closing soonest</option>
+              <option value="deadline-desc">Closing latest</option>
+              <option value="newest">Newest posted</option>
+            </select>
+
+            <label className="inline-flex h-[46px] cursor-pointer items-center gap-2 px-2 text-[13.5px] font-medium text-[var(--text)]">
+              <input
+                type="checkbox"
+                checked={hideClosed}
+                onChange={(event) => setHideClosed(event.target.checked)}
+                className="h-4 w-4 accent-[var(--accent)]"
+              />
+              <span>Hide closed</span>
+            </label>
+          </div>
+
+          {/* Type Filter Chips */}
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by opportunity type">
+            <button
+              type="button"
+              onClick={() => setSelectedType("all")}
+              className={`h-[36px] cursor-pointer rounded-full px-4 text-[13px] font-semibold transition-colors ${
+                selectedType === "all"
+                  ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+                  : "bg-[var(--soft)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
+              }`}
+            >
+              All types
+            </button>
+            {VACANCY_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setSelectedType(type)}
+                className={`h-[36px] cursor-pointer rounded-full px-4 text-[13px] font-semibold transition-colors ${
+                  selectedType === type
+                    ? "bg-[var(--accent-fill)] text-[var(--on-accent-fill)]"
+                    : "bg-[var(--soft)] text-[var(--text)] hover:bg-[var(--surface-hover)]"
+                }`}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
 
           {filteredVacancies.length === 0 ? (
-            <Card className="flex flex-col items-start gap-3 p-8">
+            <div className="flex flex-col items-center justify-center gap-3 rounded-[24px] border border-dashed border-[var(--line2)] bg-[var(--surface)]/50 px-6 py-14 text-center">
+              <span
+                aria-hidden="true"
+                className="grid h-12 w-12 place-items-center rounded-full bg-[var(--soft)] text-[var(--text-muted)]"
+              >
+                <svg viewBox="0 0 20 20" fill="none" className="h-6 w-6">
+                  <rect x="2.5" y="6" width="15" height="11" rx="2" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h3A1.5 1.5 0 0 1 13 4.5V6M2.5 10.5h15" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+              </span>
               <h2 className="text-[18px] font-semibold text-[var(--text)]">
                 {vacancies.length === 0
-                  ? "No published vacancies yet"
-                  : "No matching vacancies"}
+                  ? "No opportunities posted yet"
+                  : "No opportunities match your filters"}
               </h2>
-              <p className="text-[16px] text-[var(--text-muted)]">
+              <p className="max-w-md text-[14px] text-[var(--text-muted)]">
                 {vacancies.length === 0
-                  ? "Published opportunities from Career Hub will appear here. You can still track applications you made elsewhere under My Applications."
-                  : "Try clearing your search query or switching the type and field filters."}
+                  ? "Verified administrators publish internships and graduate roles here. You can still track applications you made elsewhere."
+                  : "Try clearing one of your filters or search terms to see more listings."}
               </p>
-              {vacancies.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setSelectedType("all");
-                    setSelectedField("all");
-                    setHideClosed(false);
-                  }}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border-[1.5px] border-[var(--edge)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-bold text-[var(--text)] cursor-pointer hover:bg-[var(--mint-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus)]"
-                >
-                  Reset filters
-                </button>
-              )}
-            </Card>
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                {vacancies.length === 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setTab("applications")}
+                    className="inline-flex h-[44px] items-center gap-2 rounded-full border border-[var(--line2)] bg-[var(--card2)] px-5 text-[13.5px] font-semibold text-[var(--text)] hover:bg-[var(--soft)]"
+                  >
+                    <span aria-hidden="true">+</span>
+                    <span>Track an application</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setSelectedType("all");
+                      setSelectedField("all");
+                      setHideClosed(false);
+                    }}
+                    className="inline-flex h-[44px] items-center justify-center rounded-full border border-[var(--line2)] bg-[var(--card2)] px-5 text-[13.5px] font-semibold text-[var(--text)] hover:bg-[var(--soft)]"
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
+            </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {filteredVacancies.map((vacancy) => {
