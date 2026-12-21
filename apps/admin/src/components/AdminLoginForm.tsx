@@ -13,38 +13,53 @@ export function AdminLoginForm() {
   const searchParams = useSearchParams();
   const [mode, setMode] = useState<"password" | "totp" | "setup">("password");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [manualKey, setManualKey] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
 
   async function submitPassword(formData: FormData) {
     setError("");
-    const result = await beginAdminLogin(formData);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    if (result.mode === "setup") {
-      setQrDataUrl(result.qrDataUrl);
-      setManualKey(result.manualKey);
-      setMode("setup");
-    } else {
-      setMode("totp");
+    setSubmitting(true);
+    try {
+      const result = await beginAdminLogin(formData);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      if (result.mode === "setup") {
+        setQrDataUrl(result.qrDataUrl);
+        setManualKey(result.manualKey);
+        setMode("setup");
+      } else {
+        setMode("totp");
+      }
+    } catch {
+      setError("Unable to sign in right now. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
   async function submitTotp(formData: FormData) {
     setError("");
-    const result = await confirmAdminTotp(formData);
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    setSubmitting(true);
+    try {
+      const result = await confirmAdminTotp(formData);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      if ("recoveryCodes" in result && result.recoveryCodes) {
+        setRecoveryCodes(result.recoveryCodes);
+        return;
+      }
+      router.push("/admin");
+    } catch {
+      setError("Unable to verify authenticator code. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-    if ("recoveryCodes" in result && result.recoveryCodes) {
-      setRecoveryCodes(result.recoveryCodes);
-      return;
-    }
-    router.push("/admin");
   }
 
   if (recoveryCodes.length > 0) {
@@ -119,8 +134,8 @@ export function AdminLoginForm() {
                 className="admin-input"
               />
             </div>
-            <button type="submit" className="admin-btn-primary">
-              Continue
+            <button type="submit" disabled={submitting} className="admin-btn-primary">
+              {submitting ? "Signing in..." : "Continue"}
             </button>
           </form>
         </>
@@ -172,8 +187,8 @@ export function AdminLoginForm() {
                 className="admin-input admin-mono-input"
               />
             </div>
-            <button type="submit" className="admin-btn-primary">
-              Confirm
+            <button type="submit" disabled={submitting} className="admin-btn-primary">
+              {submitting ? "Verifying..." : "Confirm"}
             </button>
           </form>
         </>
